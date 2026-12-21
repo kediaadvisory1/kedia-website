@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>KEDIA ADVISORY</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23153158'/%3E%3Ctext x='32' y='46' font-size='40' font-family='Arial' font-weight='700' text-anchor='middle' fill='%23E8A317'%3EK%3C/text%3E%3C/svg%3E">
+<style>
+:root{--navy:#153158;--gold:#E8A317;--goldt:#8F4F04;--cream:#FBF0D2;--page:#F4F6FA;--ink:#1F2937;--mut:#566072;--line:#DCE2EB;--edge:#8793A6;--ok:#2E7D32;--bad:#B3261E;--r:10px;--fs:16px}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{font:var(--fs)/1.45 "Century Gothic",CenturyGothic,"Segoe UI",system-ui,sans-serif;color:var(--ink);background:var(--page);min-height:100vh;min-height:100dvh}
+[hidden]{display:none!important}
+img{display:block}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.b{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:8px 18px;border:1.5px solid var(--navy);border-radius:8px;color:var(--navy);background:#fff;font-weight:700;text-align:center;text-decoration:none}
+.b:hover{background:var(--cream)}.b.f{background:var(--navy);color:#fff}.b.f:hover{background:#1F4478}
+.b.bad{border-color:var(--bad);color:var(--bad)}.b.s{min-height:40px;padding:6px 14px;font-size:.94em}.b.w{width:100%}
+.b[disabled]{opacity:.55;cursor:default}
+.lk{color:var(--goldt);font-weight:700;text-decoration:underline;text-underline-offset:3px;min-height:44px;padding:0 6px}
+label.l{display:block;font-weight:700;color:var(--navy);margin:16px 0 6px}
+input.i,select.i{width:100%;min-height:50px;border:1.5px solid var(--edge);border-radius:8px;background:#fff;padding:0 14px;font-size:max(16px,1em)}
+.pin{letter-spacing:.35em}.pin::placeholder{letter-spacing:normal}
+h1,h2,h3{color:var(--navy);line-height:1.25}
+.mut{color:var(--mut)}.err{color:var(--bad);font-weight:700;margin-top:14px}.note{background:var(--cream);border-radius:8px;padding:10px 14px;margin-top:14px}
+#test{position:fixed;left:0;bottom:0;z-index:60;background:var(--cream);color:#6B3A02;font-size:13px;font-weight:700;padding:3px 10px;border-top-right-radius:8px;pointer-events:none}
+#frames:not([hidden])~#test{display:none}#fbar i{font-style:normal;font-size:13px;font-weight:700;color:#6B3A02;background:var(--cream);border-radius:6px;padding:3px 8px;white-space:nowrap}
+#toast{position:fixed;left:50%;bottom:34px;transform:translateX(-50%);z-index:80;background:var(--navy);color:#fff;border-radius:8px;padding:12px 20px;max-width:min(92vw,560px);box-shadow:0 6px 24px rgba(21,49,88,.3)}
+#toast.bad{background:var(--bad)}
+/* header + footer */
+.hd{background:#fff;border-bottom:3px solid var(--gold);display:flex;align-items:center;gap:10px 18px;padding:10px clamp(14px,2.8vw,44px);flex-wrap:wrap}
+.hd img{height:clamp(32px,3.4vw,46px)}.hd .t{font-weight:700;font-size:1.25em;color:var(--navy)}
+.hd .r{margin-left:auto;display:flex;align-items:center;gap:10px}.hd .who{color:var(--mut)}.hd .who b{color:var(--ink)}
+.ft{text-align:center;font-size:14px;color:var(--mut);background:#fff;border-top:1px solid var(--line);padding:12px 14px 30px}
+.pg{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}.pg>main{flex:1}
+/* login */
+.lg{display:grid;grid-template-columns:1fr}
+.lg .sd{background:var(--navy);color:#fff;padding:26px 22px;display:flex;flex-direction:column;justify-content:center}
+.lg .sd img{width:min(300px,76vw);margin-left:-18px;clip-path:inset(5px)}.lg .sd p{font-size:1.15em;margin-top:8px;max-width:30ch}
+.lg .fm{padding:26px 22px 40px;display:flex;justify-content:center;align-items:center}.lg form{width:100%;max-width:440px}
+.lg h1{font-size:1.75em}.lg .act{display:grid;gap:12px;margin-top:24px}.lg .ct{text-align:center;margin-top:12px}
+/* home */
+.hm{padding:clamp(22px,4vw,58px) clamp(14px,5vw,80px)}.hm h1{font-size:clamp(1.5em,2.6vw,2.3em)}.hm>p{margin:6px 0 clamp(18px,2.4vw,36px);font-size:1.08em}
+.cs{display:grid;gap:14px;grid-template-columns:1fr}
+.c{background:#fff;border:1px solid var(--line);border-top:4px solid var(--gold);border-radius:var(--r);padding:18px;display:grid;grid-template-columns:52px 1fr;column-gap:16px;align-items:start}
+.c svg{width:48px;height:48px;grid-row:span 2}.c h2{font-size:1.25em}.c p{color:var(--mut);margin-top:4px}.c .st{color:var(--goldt);font-weight:700}
+.c .bt{grid-column:1/-1;display:grid;gap:10px;margin-top:16px}.c.lkd{border-top-color:var(--edge)}
+/* tool frame */
+#frames{position:fixed;inset:0;display:flex;flex-direction:column;background:var(--page);z-index:20}
+#fbar{display:flex;align-items:center;gap:12px;background:#fff;border-bottom:2px solid var(--gold);padding:4px 12px;flex:none}#fbar .t{font-weight:700;color:var(--navy);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#fbar .who{margin-left:auto;color:var(--mut);font-size:.92em;white-space:nowrap}
+#fbox{flex:1;position:relative;min-height:0}#fbox iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff}
+#fwait{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;color:var(--mut)}
+/* back panel */
+.pn{display:block}
+.mn{display:flex;overflow-x:auto;background:#fff;border-bottom:1px solid var(--line);scrollbar-width:thin}
+.mn button{white-space:nowrap;padding:0 16px;min-height:48px;color:var(--navy);border-bottom:4px solid transparent;display:flex;align-items:center;gap:8px}
+.mn button.on{background:var(--cream);border-color:var(--gold);font-weight:700}
+.bdg{background:var(--bad);color:#fff;border-radius:12px;padding:0 9px;font-size:14px;font-weight:700}
+.ls{padding:18px clamp(12px,2vw,32px) 50px;min-width:0}
+.hdr{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:16px}.hdr h1{font-size:1.5em;margin-right:auto}
+.fl{display:flex;gap:10px;margin-bottom:14px}.fl input{max-width:380px;min-height:44px}
+table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line)}
+th{background:var(--navy);color:#fff;border-bottom:3px solid var(--gold);padding:11px 10px;font-size:.94em;line-height:1.25;text-align:center}
+th:first-child,td:first-child{text-align:left}
+label.l+.k{margin:0}div.l{font-weight:700;color:var(--navy);margin:16px 0 2px}td{padding:10px;border-bottom:1px solid var(--line);text-align:center;vertical-align:middle}
+td small,.pr small{display:block;color:var(--mut);font-size:.9em}tr.sel td{background:var(--cream)}
+.nm{font-weight:700;color:var(--navy);text-decoration:underline;text-underline-offset:3px;text-align:left;min-height:32px}
+.sw{width:52px;height:30px;border-radius:15px;background:#8390A3;position:relative;vertical-align:middle}.sw:after{content:"";position:absolute;width:24px;height:24px;border-radius:50%;background:#fff;left:3px;top:3px;transition:left .12s}
+.sw[aria-checked=true]{background:var(--ok)}.sw[aria-checked=true]:after{left:25px}.sw[disabled]{opacity:.5;cursor:default}
+.ask{color:var(--goldt)!important;font-weight:700}
+.tl{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}.tl button,.tl div{background:#fff;border:1px solid var(--line);border-top:3px solid var(--gold);border-radius:var(--r);padding:14px 16px;text-align:left}.tl b{display:block;font-size:1.9em;color:var(--navy);line-height:1.2}
+.cd{background:#fff;border:1px solid var(--line);border-top:3px solid var(--gold);border-radius:var(--r);padding:16px 18px;margin-bottom:14px}
+.cd .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+.dt{background:#fff;padding:18px 20px 60px}
+.dt h2{font-size:1.3em;overflow-wrap:anywhere}.dt h3{font-size:1em;color:var(--goldt);margin:20px 0 4px}
+.k{display:flex;align-items:center;gap:12px;min-height:42px;cursor:pointer}.k input{width:22px;height:22px;accent-color:var(--navy);flex:none}.kk{display:flex;flex-wrap:wrap;gap:0 24px}
+.dt .bt{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}.dw{position:fixed;inset:0;z-index:30;overflow:auto;background:#fff}
+.pinbox{font-size:1.9em;font-weight:700;letter-spacing:.18em;color:var(--navy)}
+.ch{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}.ch button{min-height:42px;padding:6px 14px;border:1.5px solid var(--edge);border-radius:8px;background:#fff;color:var(--navy)}.ch button.on{background:var(--navy);border-color:var(--navy);color:#fff;font-weight:700}
+.h{margin-top:24px}h2.h,.hdr h2{font-size:1.2em}h2.h{margin-bottom:12px}.hdr h2{margin-right:auto}.hdr.h{margin-bottom:10px}.p{margin:-4px 0 14px;max-width:80ch}
+.tl button{display:flex;flex-direction:column;justify-content:flex-start;align-items:flex-start}.fl .k{white-space:nowrap}@media(max-width:700px){.hdr h1,.hdr h2{flex-basis:100%}}.tl.sm{margin-bottom:16px}.tl.sm b{font-size:1.4em}.fl.wr{flex-wrap:wrap}.fl.wr .i,.fl select.i{min-height:44px}.fl.wr .k .i{width:auto}
+.pl{display:inline-block;border-radius:12px;padding:2px 12px;background:#E9EDF3;color:var(--navy);font-weight:700;font-size:.92em}.pl.g{background:#E3F1E4;color:#1E5E22}.pl.y{background:var(--cream);color:#6B3A02}.pl.r{background:#FBE7E5;color:#8E1B14}
+.pln{display:flex;gap:10px;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding:10px 0;margin-top:8px}.pln small{display:block;color:var(--mut)}
+.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0 14px}textarea.i{width:100%;border:1.5px solid var(--edge);border-radius:8px;padding:10px 14px;font:inherit;font-size:max(16px,1em);resize:vertical}
+.ms{border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-top:8px;white-space:pre-wrap;overflow-wrap:anywhere;background:#fff}.ms small{display:block;color:var(--mut)}.ms.tm{background:var(--cream);border-color:var(--cream)}.ms.nt{background:var(--page);border-style:dashed}
+.cx{display:block;width:100%;text-align:left;border:1px solid var(--line);border-radius:8px;min-height:44px;padding:8px 12px;margin-top:6px;background:#fff}.cx:hover{background:var(--cream)}
+.hw summary{cursor:pointer;min-height:28px}.hw>div:not(.row){margin-top:12px;overflow-wrap:anywhere}.hw ul,.hw ol{padding-left:22px}.hw li{margin:4px 0}.nws{padding:8px 0;border-top:1px solid var(--line);margin-top:8px}.nws a,.tb a,.dt a{color:var(--navy);overflow-wrap:anywhere}
+.br{display:flex;align-items:flex-end;gap:6px;overflow-x:auto}.br div{flex:1;min-width:52px;text-align:center}.br i{display:block;max-width:56px;margin:4px auto;background:var(--navy);border-radius:4px 4px 0 0}.br small,.br span{font-size:.86em;white-space:nowrap}
+input.dy{width:110px;min-height:42px;text-align:center}.tb td{overflow-wrap:break-word}.tb td.x{white-space:nowrap}
+/* people as cards on a phone */
+@media(max-width:759px){
+ table.pp,table.pp tbody,table.pp tr,table.pp td{display:block}table.pp{border:0;background:none}table.pp thead{display:none}
+ table.pp tr{background:#fff;border:1px solid var(--line);border-top:3px solid var(--gold);border-radius:var(--r);padding:12px 14px;margin-bottom:12px}
+ table.pp td{border:0;padding:6px 0;text-align:left;display:grid;grid-template-columns:1fr auto;align-items:center;gap:0 12px;min-height:44px}table.pp td:first-child{display:block;padding-bottom:8px;border-bottom:1px solid var(--line);margin-bottom:4px}
+ table.pp td[data-l]:before{content:attr(data-l)}table.pp td[data-l]:not(:has(.sw)){grid-template-columns:minmax(90px,auto) 1fr;text-align:right}table.pp td[data-l]:not(:has(.sw)):before{text-align:left;color:var(--mut)}table.pp td[data-l] small{grid-column:1/-1}table.pp td.x{display:flex;gap:16px;border-top:1px solid var(--line);margin-top:4px}table.pp td:first-child:last-child{border:0}table.pp tr.sel td{background:none}
+ .hd .who{display:none}#fbar .who{display:none}
+}
+@media(max-width:480px){.hd{gap:8px}.hd img{height:27px}.hd .t{font-size:1.05em}}
+@media(min-width:760px){
+ .cs{grid-template-columns:1fr 1fr;gap:22px}.c{display:flex;flex-direction:column;padding:28px 26px}.c svg{width:62px;height:62px;margin-bottom:16px}.c .bt{margin-top:auto;padding-top:22px}
+ .dw{left:auto;width:min(460px,92vw);box-shadow:-10px 0 40px rgba(21,49,88,.25)}
+ .lg{grid-template-columns:1fr 1fr}.lg .sd{padding:0 clamp(28px,5.5vw,90px)}.lg .sd img{width:min(440px,38vw);margin-left:-26px}.lg .sd p{font-size:1.45em;margin-top:24px}
+}
+@media(min-width:1180px){
+ .cs{grid-template-columns:repeat(4,1fr)}.cs.n2,.cs.n3{grid-template-columns:repeat(3,1fr)}.c{min-height:380px}
+ .pn{display:grid;grid-template-columns:220px minmax(0,1fr);flex:1}.pn.op{grid-template-columns:220px minmax(0,1fr) 400px}
+ .mn{flex-direction:column;border:0;border-right:1px solid var(--line);padding:20px 0;overflow:visible}.mn button{border-bottom:0;border-left:4px solid transparent;padding:0 24px;min-height:52px}.mn .bdg{margin-left:auto}
+ .dw{position:static;width:auto;box-shadow:none;border-left:1px solid var(--line)}
+}
+@media(min-width:1700px){:root{--fs:18px}}
+@media(min-width:2300px){:root{--fs:22px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="frames" hidden><div id="fbar"><button class="b s" data-a="home">Home</button><span class="t"></span><button class="b s f" id="fnew" data-a="fresh" hidden>New version ready: refresh</button><span class="who"></span></div><div id="fbox"><div id="fwait"></div></div></div>
+<div id="toast" role="status" hidden></div>
+<script>
+var API_URL = 'https://script.google.com/macros/s/AKfycbxRONe1YPqA-rgqkPnO1E3Eo5CxY_H31zKZrhvQOIPAplsR3aHNCFGYMFkcrWofZwdknw/exec';                                                     /* on the internet: the Google web app link */
+var COMMODITY_PANEL = 'https://kediaadvisory1.github.io/kedia-live/admin.html', PAGE_VER = 'bf073cc00e';
+var LOGO = 'data:image/png;base64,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';
+(function () {
+'use strict';
+var $ = function (s, r) { return (r || document).querySelector(s); }, TEST = !!window.KP_TEST;
+var ROLE = { 'new': 'New account', client: 'Client', analyst: 'Analyst', rm: 'RM', admin: 'Admin' };
+var SEC = { calls: 'Calls', markets: 'Markets & Calendars', reports: 'Reports & Charts', team: 'Team Work', admin: 'Admin uploads' };
+var S = { me: null, tok: null, busy: false, codeId: '', codeMail: '', codeKind: '', oldPin: '', P: null, tab: '', sel: null, q: '', msg: '' }, frames = {};
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+function put(k, v) { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} }
+function toast(m, bad) { var t = $('#toast'); t.textContent = m; t.className = bad ? 'bad' : ''; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(function () { t.hidden = true; }, bad ? 6000 : 3500); }
+function device() { var u = navigator.userAgent, b = /Edg\//.test(u) ? 'Edge' : /OPR\//.test(u) ? 'Opera' : /Chrome\//.test(u) ? 'Chrome' : /Firefox\//.test(u) ? 'Firefox' : /Safari\//.test(u) ? 'Safari' : 'Browser'; return b + ' on ' + (/iPhone|iPad/.test(u) ? 'iPhone / iPad' : /Android/.test(u) ? 'Android' : /Windows/.test(u) ? 'Windows' : /Mac/.test(u) ? 'Mac' : 'computer'); }
+
+/* ---------- server ---------- */
+function api(fn) {
+  var args = [].slice.call(arguments, 1);
+  return fetch(API_URL, { method: 'POST', body: JSON.stringify({ fn: fn, args: args }), redirect: 'follow', cache: 'no-store' })
+    .then(function (r) { if (!r.ok) throw new Error('NET'); return r.json(); }, function () { throw new Error('NET'); })
+    .then(function (d) { if (!d.ok) throw new Error(d.err || 'Something went wrong.'); return d.r; })
+    .catch(function (e) { if (e.message === 'NET') throw new Error('Could not reach the KEDIA server. Please check your internet and try again.'); if (e.message === 'SESSION') { ended(); throw new Error('Please log in again.'); } throw e; });
+}
+function call(fn) { return api.apply(null, [fn, S.tok].concat([].slice.call(arguments, 1))); }
+function ended() { if (!S.tok) return; out('Please log in again.'); }
+function out(msg) { S.tok = S.me = S.P = null; S.sel = null; B.R = {}; B.E = {}; B.dr = B.up = B.ap = null; put('kp-token', null); dropFrames(); try { caches.delete('kedia-desk-v1'); } catch (e) {} S.msg = msg || ''; go('login'); }
+function inside(r) { S.tok = r.token; S.me = r.me; S.msg = ''; put('kp-token', r.token); go(r.me.must ? 'pin' : 'home'); }
+
+/* ---------- pages (the address after # is the page, so the phone's Back button works) ---------- */
+function go(p) { if (location.hash === '#' + p) route(); else location.hash = p; }
+function page() { return location.hash.slice(1).split('/')[0]; }
+window.addEventListener('hashchange', route);
+function route() {
+  var p = page(); document.title = 'KEDIA ADVISORY';
+  if (!S.me) { if (['login', 'new', 'code', 'forgot'].indexOf(p) < 0 || (p === 'code' && !S.codeId)) return go('login'); showFrame(null); return drawLogin(p); }
+  if (S.me.must && p !== 'pin') return go('pin');
+  if (TOOLS[p]) return openTool(p);
+  showFrame(null);
+  if (p === 'pin') return drawPin();
+  if (p === 'me') return drawMe();
+  if (p === 'panel' && S.me.menus.length) return openPanel();
+  if (p !== 'home') return go('home');
+  drawHome(); refreshMe();
+}
+function refreshMe() { call('me').then(function (m) { var a = JSON.stringify(S.me), b = JSON.stringify(m); if (a !== b) { if (sig(S.me) !== sig(m)) { dropFrames(); S.me = m; return route(); } S.me = m; if (page() === 'home') drawHome(); newer(); } if (page() === 'home' && m.ver.site && m.ver.site.v !== PAGE_VER && get('kp-ver') !== m.ver.site.v) { put('kp-ver', m.ver.site.v); location.reload(); } }).catch(function () {}); }
+setInterval(function () { if (S.me && !document.hidden) refreshMe(); }, 120000);
+document.addEventListener('visibilitychange', function () { if (S.me && !document.hidden) refreshMe(); });
+function foot() { return '<footer class="ft">Kedia Stocks and Commodities Research Pvt Ltd · SEBI Reg. No. INH000006156</footer>'; }
+function head(title, right) { return '<header class="hd"><img src="' + LOGO + '" alt="KEDIA ADVISORY">' + (title ? '<span class="t">' + title + '</span>' : '') + '<div class="r"><span class="who">Logged in as <b>' + esc(S.me.name) + '</b></span>' + right + '</div></header>'; }
+
+/* ---------- login, create account, code ---------- */
+function drawLogin(p) {
+  var h = '', side = 'All KEDIA tools, with one login.', err = '<div class="err" id="er" role="alert"' + (S.msg ? '' : ' hidden') + '>' + esc(S.msg) + '</div>';
+  var pin = function (id, l, ac) { return '<label class="l" for="' + id + '">' + l + '</label><input class="i pin" id="' + id + '" type="password" inputmode="numeric" maxlength="6" autocomplete="' + ac + '" placeholder="6 digits">'; };
+  if (p === 'login') h = '<form data-f="login"><h1>Log in</h1><label class="l" for="u">Email or mobile number</label><input class="i" id="u" autocomplete="username" maxlength="100" value="' + esc(get('kp-last') || '') + '">' + pin('p', 'PIN', 'current-password') + err +
+    '<div class="act"><button class="b f w">Log in</button><button type="button" class="b w" data-a="go" data-v="new">Create account</button></div><div class="ct"><button type="button" class="lk" data-a="go" data-v="forgot">Forgot PIN?</button></div><p class="mut ct">You stay logged in on this browser.</p></form>';
+  if (p === 'new') { side = 'Create your account to open Commodity Live.';
+    h = '<form data-f="new"><h1>Create account</h1><label class="l" for="n">Name</label><input class="i" id="n" autocomplete="name" maxlength="40" placeholder="Your full name"><label class="l" for="m">Mobile number</label><input class="i" id="m" type="tel" autocomplete="tel" maxlength="16" placeholder="10-digit mobile number"><label class="l" for="e">Email ID</label><input class="i" id="e" type="email" autocomplete="email" maxlength="100" placeholder="name@example.com">' + pin('p', 'Choose a 6-digit PIN', 'new-password') + err +
+    '<div class="act"><button class="b f w">Create account</button></div><p class="mut ct">We will send a code to your email to check it.</p><div class="ct"><button type="button" class="lk" data-a="go" data-v="login">Already have an account? Log in</button></div></form>'; }
+  if (p === 'forgot') h = '<form data-f="forgot"><h1>Forgot PIN</h1><label class="l" for="u">Email or mobile number</label><input class="i" id="u" autocomplete="username" maxlength="100">' + err + '<div class="act"><button class="b f w">Send code</button></div><p class="mut ct">We will send a code to your saved email.</p><div class="ct"><button type="button" class="lk" data-a="go" data-v="login">Back to log in</button></div></form>';
+  if (p === 'code') h = '<form data-f="code"><h1>Enter the code</h1><p class="mut" style="margin-top:8px">We sent a 6-digit code to ' + esc(S.codeMail) + '. It works for 15 minutes.</p><div class="note" id="tc" hidden></div><label class="l" for="c">Code</label><input class="i pin" id="c" inputmode="numeric" autocomplete="one-time-code" maxlength="6">' + (S.codeKind === 'forgot' ? pin('p', 'Choose a new 6-digit PIN', 'new-password') : '') + err + '<div class="act"><button class="b f w">Continue</button></div><div class="ct"><button type="button" class="lk" data-a="go" data-v="login">Back to log in</button></div></form>';
+  $('#app').innerHTML = '<div class="pg"><main class="lg"><div class="sd"><img src="' + LOGO + '" alt="KEDIA ADVISORY"><p>' + side + '</p></div><div class="fm">' + h + '</div></main>' + foot() + '</div>';
+  S.msg = '';
+  if (p === 'code' && TEST) fetch('/__code?id=' + encodeURIComponent(S.codeId)).then(function (r) { return r.text(); }).then(function (t) { var x = $('#tc'); if (x && t) { x.innerHTML = 'Test copy: no email is sent. The code is <b>' + esc(t) + '</b>.'; x.hidden = false; } });
+  var f = $('#app input'); if (f && matchMedia('(hover:hover)').matches) (f.value && $('#p') || f).focus();
+}
+function v(id) { var e = document.getElementById(id); return e ? e.value.trim() : ''; }
+function showErr(m) { var e = $('#er'); if (e) { e.textContent = m; e.hidden = false; } else toast(m, true); }
+var FORMS = {
+  login: function () { if (!v('u') || !v('p')) throw new Error('Please enter your email or mobile number, and your PIN.'); var pin = v('p'); return api('login', v('u'), pin, device()).then(function (r) { put('kp-last', v('u')); S.oldPin = r.me.must ? pin : ''; inside(r); }); },
+  'new': function () { return api('signup', v('n'), v('m'), v('e'), v('p')).then(function (r) { S.codeId = r.id; S.codeMail = r.email; S.codeKind = 'signup'; put('kp-last', r.email); go('code'); }); },
+  forgot: function () { return api('forgot', v('u')).then(function (r) { S.codeId = r.id; S.codeMail = r.email; S.codeKind = 'forgot'; go('code'); }); },
+  code: function () { return (S.codeKind === 'forgot' ? api('forgotSet', S.codeId, v('c'), v('p'), device()) : api('signupCode', S.codeId, v('c'), device())).then(function (r) { S.codeId = ''; inside(r); }); },
+  pin: function () { if (v('p1') !== v('p2')) throw new Error('The two new PINs are not the same.'); return call('setPin', S.oldPin || v('p0'), v('p1'), device()).then(function (r) { S.oldPin = ''; inside(r); toast('Your new PIN is saved.'); }); },
+  info: function () { return call('myInfo', v('m'), v('e')).then(function (m) { S.me = m; toast('Saved. You can now log in with these.'); drawMe(); }); }
+};
+document.addEventListener('submit', function (ev) {
+  var f = ev.target.dataset.f; if (!f || !FORMS[f]) return; ev.preventDefault(); if (S.busy) return;
+  var b = $('button.f', ev.target), t = b && b.textContent; S.busy = true; if (b) { b.disabled = true; b.textContent = 'Please wait…'; }
+  Promise.resolve().then(FORMS[f]).catch(function (e) { showErr(e.message); }).then(function () { S.busy = false; if (b && b.isConnected) { b.disabled = false; b.textContent = t; } });
+});
+function pinForm(first) {
+  var i = function (id, l, ac) { return '<label class="l" for="' + id + '">' + l + '</label><input class="i pin" id="' + id + '" type="password" inputmode="numeric" maxlength="6" autocomplete="' + ac + '" placeholder="6 digits">'; };
+  return '<form data-f="pin">' + (first && S.oldPin ? '' : i('p0', 'Present PIN', 'current-password')) + i('p1', 'New 6-digit PIN', 'new-password') + i('p2', 'New PIN again', 'new-password') + '<div class="err" id="er" role="alert" hidden></div><div class="act" style="margin-top:20px"><button class="b f">Save new PIN</button></div></form>';
+}
+function drawPin() { $('#app').innerHTML = '<div class="pg">' + head('', '<button class="b s" data-a="out">Log out</button>') + '<main class="hm"><h1>Choose your own PIN</h1><p class="mut">You logged in with a starting PIN. Please choose a new one that only you know.</p><div class="cd" style="max-width:480px">' + pinForm(true) + '</div></main>' + foot() + '</div>'; }
+function drawMe() {
+  var m = S.me;
+  $('#app').innerHTML = '<div class="pg">' + head('', '<button class="b s" data-a="home">Home</button>') + '<main class="hm"><h1>My account</h1><p class="mut">' + esc(m.name) + ' · ' + ROLE[m.role] + (m.main ? ' (main admin)' : '') + '</p><div class="cs" style="align-items:start"><div class="cd"><h2 style="font-size:1.2em">Login details</h2><form data-f="info"><label class="l" for="m">Mobile number</label><input class="i" id="m" type="tel" autocomplete="tel" maxlength="16" value="' + esc(m.mobile) + '"><label class="l" for="e">Email ID</label><input class="i" id="e" type="email" autocomplete="email" maxlength="100" value="' + esc(m.email) + '"><div style="margin-top:20px"><button class="b f">Save details</button></div></form></div><div class="cd"><h2 style="font-size:1.2em">Change PIN</h2>' + pinForm(false) + '</div></div></main>' + foot() + '</div>';
+}
+
+/* ---------- home ---------- */
+var IC = {
+  cl: '<path d="M6 60h54M14 50V30M14 24v-8M33 50V24M33 18V8M52 50V36M52 30V20"/><path stroke="#E8A317" fill="#E8A317" d="M10 24h8v14h-8zM29 14h8v18h-8zM48 26h8v14h-8z"/>',
+  ka: '<rect x="5" y="9" width="56" height="38" rx="4"/><path d="M22 59h22M33 47v12"/><path stroke="#E8A317" d="M14 37l11-11 9 7 17-15"/>',
+  tm: '<rect x="10" y="10" width="46" height="50" rx="4"/><path d="M24 6h18v9H24zM32 32h16M32 47h16"/><path stroke="#E8A317" d="M17 31l4 4 6-8M17 46l4 4 6-8"/>',
+  bp: '<circle cx="25" cy="21" r="12"/><path d="M5 57c0-12 9-19 20-19 5 0 9 1 12 4"/><path stroke="#E8A317" d="M39 51l7 7 14-16"/>',
+  lock: '<rect x="12" y="29" width="42" height="31" rx="4"/><path d="M21 29V19a12 12 0 0 1 24 0v10M33 41v8"/>'
+};
+function card(ic, t, p, bt, locked) { return '<section class="c' + (locked ? ' lkd' : '') + '"><svg viewBox="0 0 66 66" fill="none" stroke="' + (locked ? '#566072' : '#153158') + '" stroke-width="4" aria-hidden="true">' + IC[locked ? 'lock' : ic] + '</svg><div><h2>' + t + '</h2><p>' + p + '</p></div><div class="bt">' + bt + '</div></section>'; }
+function askBtn(tool) {
+  var name = tool === 'ka' ? 'the KA Technical Dashboard' : 'Commodity Live', wa = 'https://wa.me/' + S.me.wa + '?text=' + encodeURIComponent('Hello KEDIA ADVISORY, please give me access to ' + name + '. My name is ' + S.me.name + (S.me.mobile ? ', mobile ' + S.me.mobile : '') + '.');
+  return S.me.asked.indexOf(tool) >= 0 ? '<span class="st">Request sent. The admin will check it.</span><a class="b" target="_blank" rel="noopener" href="' + esc(wa) + '">Message on WhatsApp</a>' : '<button class="b" data-a="ask" data-v="' + tool + '">Contact admin</button>';
+}
+function drawHome() {
+  var m = S.me, c = [], op = function (x) { return '<button class="b f" data-a="go" data-v="' + x + '">Open</button>'; }, web = function (u) { return '<a class="b f" target="_blank" rel="noopener" href="' + u + '">Open</a>'; };
+  c.push(m.cl ? card('cl', 'Commodity Live', 'Live prices, charts, stocks, news and KEDIA View for all commodities.', op('live')) : card('cl', 'Commodity Live', 'Live prices, charts, stocks, news and KEDIA View. <span class="st">' + (m.clEnd ? 'Your access has ended.' : 'Locked.') + '</span>', askBtn('cl'), true));
+  c.push(m.ka !== 'no' ? card('ka', 'KA Technical Dashboard', 'Calls, market scanners, option reports and technical reports.' + (m.ka === 'view' ? ' <span class="st">View only.</span>' : ''), op('desk')) : card('ka', 'KA Technical Dashboard', 'Calls, market scanners, option reports and technical reports. <span class="st">Locked.</span>', askBtn('ka'), true));
+  if (m.tm) c.push(card('tm', 'Task Manager', 'Give tasks to the team, submit work and approve it.', op('tasks')));
+  if (m.menus.length) c.push(card('bp', 'Back Panel', m.role === 'admin' ? 'People, plans, client queries, uploads, website data and reports.' : m.role === 'rm' ? 'Your own clients and their queries.' : 'Client queries, uploads, desk notes and source links.', op('panel')));
+  $('#app').innerHTML = '<div class="pg">' + head('', '<button class="b s" data-a="go" data-v="me">My account</button><button class="b s" data-a="out">Log out</button>') + '<main class="hm"><h1>What do you want to open?</h1><p class="mut">' + (m.ka === 'no' || !m.cl ? 'Locked pages open after the admin gives you access.' : 'You see only the pages you have access to.') + '</p><div class="cs n' + c.length + '">' + c.join('') + '</div></main>' + foot() + '</div>';
+}
+
+/* ---------- tools inside the website ---------- */
+var TOOLS = { live: 'Commodity Live', desk: 'KA Technical Dashboard', tasks: 'Task Manager' };
+function allowed(m, k) { return k === 'live' ? m.cl : k === 'desk' ? m.ka !== 'no' : m.tm; }
+function sig(m) { return m ? [m.id, m.role, m.cl, m.ka, m.kaSec.join('+'), m.tm, m.src, (m.comm || []).join('+')].join('|') : ''; }
+/* a live page was changed: the open copy says so, nothing typed is lost */
+function newer() { var k = page(), f = frames[k], b = $('#fnew'); b.hidden = !(f && S.me && S.me.ver[k] && S.me.ver[k].v !== f.ver); }
+function dropFrames() { Object.keys(frames).forEach(function (k) { frames[k].el.remove(); if (frames[k].url) URL.revokeObjectURL(frames[k].url); }); frames = {}; }
+function showFrame(k) { $('#frames').hidden = !k; $('#app').hidden = !!k; Object.keys(frames).forEach(function (x) { frames[x].el.hidden = x !== k; }); }
+function unpack(b64) { var s = atob(b64), u = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).text(); }
+function getPage(tool) { return call('page', tool, 0).then(function (p) { var a = [p.data], l = []; for (var i = 1; i < p.n; i++) l.push(i); return l.reduce(function (q, i) { return q.then(function () { return call('page', tool, i); }).then(function (x) { a.push(x.data); }); }, Promise.resolve()).then(function () { return unpack(a.join('')); }); }); }
+/* one computer, two people: the desk's saved copy of the first person is cleared before the second one opens it */
+function cleanDesk(m) {
+  var now = sig(m); if (get('kp-desk') === now) return Promise.resolve();
+  try { Object.keys(localStorage).forEach(function (k) { if (/^(kedia-|rc\.|kca\.|ui_kfb)/.test(k)) localStorage.removeItem(k); }); } catch (e) {}
+  return new Promise(function (res) { var r; try { r = indexedDB.deleteDatabase('kedia-desk-cache'); } catch (e) { return res(); } r.onsuccess = r.onerror = r.onblocked = function () { res(); }; setTimeout(res, 3000); }).then(function () { put('kp-desk', now); });
+}
+function openTool(k) {
+  var m = S.me, t = TOOLS[k];
+  if (!allowed(m, k)) return go('home');
+  showFrame(k); $('#fbar .t').textContent = t + (k === 'desk' && m.ka === 'view' ? ' · View only' : ''); $('#fbar .who').textContent = m.name; if (TEST && !$('#fbar i')) $('#fbar .t').insertAdjacentHTML('afterend', '<i>THIS PC ONLY</i>'); document.title = t + ' · KEDIA ADVISORY'; newer();
+  if (frames[k]) return;
+  $('#fwait').innerHTML = 'Opening ' + t + '…';
+  var ver = (m.ver[k] || {}).v;
+  (k === 'live' ? Promise.resolve('') : (k === 'desk' ? cleanDesk(m) : Promise.resolve()).then(function () { return getPage(k); })).then(function (html) {
+    if (!S.me || frames[k]) return;
+    var f = document.createElement('iframe'), url = html ? URL.createObjectURL(new Blob([html], { type: 'text/html;charset=utf-8' })) : '';
+    f.title = t; f.allow = 'clipboard-write; clipboard-read; fullscreen'; f.setAttribute('allowfullscreen', ''); f.src = url || 'live.html?v=' + ver; frames[k] = { el: f, url: url, ver: ver }; f.hidden = page() !== k; $('#fbox').appendChild(f);
+  }).catch(function (e) { $('#fwait').innerHTML = '<div><p>' + esc(e.message) + '</p><p style="margin-top:14px"><button class="b" data-a="again">Try again</button></p></div>'; });
+}
+/* the only doors the two pages have to the server */
+window.__kpDesk = { me: function () { return S.me; }, call: function (kind, method, query, body) { return call('desk', kind, method, query, body); }, calls: deskCalls };
+window.__kpLive = { me: function () { return S.me; }, call: function (path) { return call('live', path); } };
+window.__kpTask = { call: function (fn, args) { return call('task', fn, args); }, home: function () { go('home'); } };
+
+var ACT = {
+  go: function (b) { S.msg = ''; go(b.dataset.v); }, home: function () { go('home'); }, again: function () { route(); },
+  fresh: function () { var k = page(), f = frames[k]; if (f) { f.el.remove(); if (f.url) URL.revokeObjectURL(f.url); delete frames[k]; } route(); },
+  out: function () { call('logout').catch(function () {}); out(); },
+  ask: function (b) { return call('ask', b.dataset.v).then(function (m) { S.me = m; drawHome(); toast('Your request is sent to the admin.'); }); }
+};
+var WAIT = ['ask'];                                                       /* buttons that wait for the server: one press only */
+/* ---------- one common Back Panel (21-Dec-2026): people, plans, client queries, uploads, website data, reports ----------
+   build.py puts this file inside portal.html. Rights are checked by the server; here only the allowed menus are shown. */
+var MENU = [['dash', 'Dashboard'], ['people', 'People'], ['queries', 'Client queries'], ['upload', 'Uploads'], ['data', 'Website data'], ['reports', 'Reports and settings']];
+var DATA_SUB = [['notes', 'Desk notes'], ['links', 'Source links'], ['news', 'News rules'], ['duty', 'Import duty'], ['how', 'How it works']], REP_SUB = [['sales', 'Sales by RM'], ['plans', 'Plan history'], ['log', 'Login history'], ['set', 'Settings']];
+var FREE = '3 Months Access', MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+var B = { at: 0, sub: '', R: {}, T: {}, E: {}, wait: {}, dr: null, q: { type: 'view', st: 'open', mine: false, s: '' }, ap: null, link: { ck: '', s: '' }, up: null, sp: { from: '', to: '', by: 'srm', k: 'tm' }, pl: { m: '', s: '' }, how: '' };
+var isAdm = function () { return S.me.role === 'admin'; }, isAn = function () { return S.me.role === 'analyst'; };
+
+/* ---------- small helpers ---------- */
+function dt(d) { var p = String(d == null ? '' : d).slice(0, 10).split('-'); return p.length < 3 ? '' : +p[2] + ' ' + MON[p[1] - 1] + ' ' + p[0]; }
+function dtt(d) { return d ? dt(d) + ' ' + esc(String(d).slice(11, 16)) : ''; }
+function dn(d) { return Date.parse(d + 'T00:00:00Z') / 86400000; }
+function plus(d, n) { return new Date((dn(d) + n) * 86400000).toISOString().slice(0, 10); }
+function plusM(d, n) { var x = new Date(d + 'T00:00:00Z'), k = x.getUTCDate(); x.setUTCDate(1); x.setUTCMonth(x.getUTCMonth() + n); x.setUTCDate(Math.min(k, new Date(Date.UTC(x.getUTCFullYear(), x.getUTCMonth() + 1, 0)).getUTCDate())); return plus(x.toISOString().slice(0, 10), -1); }
+function inr(n) { return '₹' + Number(n || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 }); }
+function isTeam(u) { return u.role === 'admin' || u.role === 'analyst' || u.role === 'rm'; }
+function left(u) { return u.clEnd ? dn(u.clEnd) - dn(S.P.today) : null; }
+function soon(u) { var n = left(u); return !isTeam(u) && u.cl && u.status === 'active' && n != null && n >= 0 && n <= 7; }
+function over(u) { var n = left(u); return !isTeam(u) && (!u.cl || (n != null && n < 0)); }
+function needs(u) { return u.asked.length > 0 && u.status === 'active'; }
+function U(id) { return S.P.users.filter(function (u) { return u.id === id; })[0]; }
+function nameOf(id) { var x = S.P.names.filter(function (n) { return n.id === id; })[0]; return x ? x.name : ''; }
+function plansOf(id) { return S.P.plans.filter(function (p) { return p.uid === id; }); }
+function opt(l, cur, first) { return (first == null ? '' : '<option value="">' + first + '</option>') + l.map(function (x) { var a = Array.isArray(x) ? x : [x, x]; return '<option value="' + esc(a[0]) + '"' + (a[0] === cur ? ' selected' : '') + '>' + esc(a[1]) + '</option>'; }).join(''); }
+function fld(id, l, inner) { return '<div><label class="l" for="' + id + '">' + l + '</label>' + inner + '</div>'; }
+function inp(id, l, val, more) { return fld(id, l, '<input class="i" id="' + id + '" value="' + esc(val == null ? '' : val) + '" ' + (more || '') + '>'); }
+function sel(id, l, list, cur, first) { return fld(id, l, '<select class="i" id="' + id + '">' + opt(list, cur, first) + '</select>'); }
+function ext(u, t) { return /^https?:\/\//i.test(u) ? '<a target="_blank" rel="noopener noreferrer" href="' + esc(u) + '">' + esc(t) + '</a>' : esc(t); }
+function pill(t, c) { return '<span class="pl ' + (c || '') + '">' + esc(t) + '</span>'; }
+function share(id, csv) { return '<button class="b s" data-a="copy" data-v="' + id + '">Copy</button><button class="b s" data-a="img" data-v="' + id + '">Download image</button>' + (csv ? '<button class="b s" data-a="csv" data-v="' + id + '">Excel file</button>' : ''); }
+function chips(l, cur, act) { return '<div class="ch">' + l.map(function (x) { return '<button class="' + (x[0] === cur ? 'on' : '') + '" data-a="' + act + '" data-v="' + esc(x[0]) + '">' + esc(x[1]) + (x[2] == null ? '' : ' <b>' + x[2] + '</b>') + '</button>'; }).join('') + '</div>'; }
+function tiles(id, title, l) { return '<div class="tl" id="x-' + id + '" data-title="' + title + '">' + l.map(function (x) { return x[2] ? '<button data-a="go" data-v="panel/' + x[2] + '"><b>' + x[1] + '</b>' + x[0] + '</button>' : '<div><b>' + x[1] + '</b>' + x[0] + '</div>'; }).join('') + '</div>'; }
+/* a table that turns into cards on a phone; the last heading '' = buttons, left out of copies and pictures */
+function table(id, title, heads, rows, none) {
+  return rows.length ? '<table class="pp tb" id="x-' + id + '" data-title="' + esc(title) + '"><thead><tr>' + heads.map(function (h) { return '<th' + (h ? '' : ' class="x"') + '>' + h + '</th>'; }).join('') + '</tr></thead><tbody>' + rows.map(function (r) { return '<tr' + (r.c ? ' class="' + r.c + '"' : '') + '>' + r.t.map(function (c, i) { return '<td' + (i ? heads[i] ? ' data-l="' + heads[i] + '"' : ' class="x"' : '') + '>' + c + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table>' : '<div class="cd mut">' + none + '</div>';
+}
+
+/* ---------- frame ---------- */
+function openPanel() {
+  var h = location.hash.slice(1).split('/').map(decodeURIComponent), m = S.me.menus, tab = m.indexOf(h[1]) >= 0 ? h[1] : m[0], sub = h[2] || '';
+  if (tab !== S.tab) { S.sel = null; B.dr = null; B.ap = null; S.pin = ''; }
+  if (sub !== B.sub) B.dr = null;
+  S.tab = tab; B.sub = sub;
+  if (S.P) drawPanel(); else $('#app').innerHTML = '<div class="pg">' + head('Back Panel', '<button class="b s" data-a="home">Home</button>') + '<main class="ls mut">Loading…</main></div>';
+  window.scrollTo(0, 0);
+  if (!S.P || Date.now() - B.at > 30000) loadPanel();
+  var k = tab === 'queries' || tab === 'dash' ? 'queries' : tab === 'data' ? B.sub || 'notes' : ''; if (k && B.R[k] && Date.now() - B.T[k] > 60000) getPart(k);
+}
+function typing() { var e = document.activeElement; return !!(e && e.id !== 'q' && /INPUT|TEXTAREA|SELECT/.test(e.tagName) && e.closest('#app') && e.value); }
+/* data came in the background: draw again, but never wipe what is being typed */
+function later() { if (!S.me || !S.P || page() !== 'panel' || typing() || (B.dr && B.dr !== vQuery && B.dr !== vNewQ)) return; readOne(); readQ(); drawPanel(); }
+function loadPanel(quiet) { return call('panel').then(function (p) { S.P = p; B.at = Date.now(); if (!quiet) later(); }).catch(function (e) { toast(e.message, true); }); }
+function drawPanel() {
+  var P = S.P, nr = P.users.filter(needs).length, Q = B.R.queries, nq = Q ? Q.queries.filter(function (q) { return qOpen(q) && q.canAct; }).length : 0, sc = $('.mn') ? $('.mn').scrollLeft : 0, dw = $('.dw') ? $('.dw').scrollTop : 0, keep = document.activeElement && document.activeElement.id === 'q', drawer = S.sel ? vOne() : B.dr ? B.dr() : '';
+  $('#app').innerHTML = '<div class="pg">' + head('Back Panel', '<button class="b s" data-a="home">Home</button>') + '<main class="pn' + (drawer ? ' op' : '') + '"><nav class="mn" aria-label="Back Panel">' + MENU.filter(function (m) { return P.menus.indexOf(m[0]) >= 0; }).map(function (m) { var n = m[0] === 'people' ? nr : m[0] === 'queries' ? nq : 0; return '<button class="' + (S.tab === m[0] ? 'on' : '') + '" data-a="go" data-v="panel/' + m[0] + '">' + m[1] + (n ? ' <span class="bdg">' + n + '</span>' : '') + '</button>'; }).join('') + '</nav><section class="ls">' + ({ dash: vDash, people: vPeople, queries: vQueries, upload: vUpload, data: vData, reports: vReports }[S.tab])() + '</section>' + (drawer ? '<aside class="dw"><div class="dt">' + drawer + '</div></aside>' : '') + '</main></div>';
+  $('.mn').scrollLeft = sc; if ($('.dw')) $('.dw').scrollTop = dw; if (keep && $('#q')) { var q = $('#q'); q.focus(); q.setSelectionRange(q.value.length, q.value.length); }
+}
+function drawer(f) { S.sel = null; B.dr = f; drawPanel(); if ($('.dw')) { $('.dw').scrollTop = 0; if (matchMedia('(min-width:1180px)').matches) window.scrollTo(0, 0); } }
+
+/* ---------- parts kept in the Commodity Live sheet ---------- */
+var PART = { queries: ['qa_list', {}], notes: ['admin_notes', { op: 'list' }], links: ['admin_sources', { op: 'list' }], news: ['admin_news', { op: 'list' }], duty: ['admin_settings', { op: 'get' }] };
+function staff(act, a) { return call('staff', act, a); }
+function errTxt(m) { return m === 'NOTREADY' ? 'This part is built and ready. It opens after one small update of the Commodity Live Google script.' : m; }
+function getPart(k) {
+  if (B.wait[k]) return B.wait[k]; B.E[k] = '';
+  return (B.wait[k] = (k === 'how' ? call('howto') : k === 'cfg' ? call('live', '/api/config') : staff(PART[k][0], PART[k][1])).then(function (j) { B.R[k] = j; B.T[k] = Date.now(); }, function (e) { B.E[k] = errTxt(e.message); }).then(function () { B.wait[k] = null; later(); }));
+}
+function part(k, draw) {
+  if (B.R[k]) return draw(B.R[k]);
+  if (B.E[k]) return '<div class="cd">' + esc(B.E[k]) + '<div class="row"><button class="b s" data-a="reload" data-v="' + k + '">Try again</button></div></div>';
+  getPart(k); return '<div class="cd mut">Loading…</div>';
+}
+function commName(k) { var c = B.R.cfg && B.R.cfg[k]; return k === 'ALL' ? 'All commodities' : c && (c.name || c.tab) ? String(c.name || c.tab).replace(/&amp;/g, '&') : String(k).charAt(0) + String(k).slice(1).toLowerCase(); }
+function inComm(j, k) { var x = (j.comm || []).filter(function (c) { return c[0] === k; })[0]; return k === 'ALL' ? 'All commodities' : x ? x[1] : k; }
+
+/* ---------- 1 dashboard ---------- */
+function vDash() {
+  var a = S.P.users, n = function (f) { return a.filter(f).length; }, Q = B.R.queries, oq = Q ? Q.queries.filter(qOpen) : null, cl = function (u) { return !isTeam(u); }, m = S.P.today.slice(0, 7), h = '';
+  if (!Q && !B.E.queries) getPart('queries');
+  var qn = oq ? oq.length : '–', t = isAdm() ? [['Everyone', a.length, 'people'], ['Clients', n(function (u) { return u.role === 'client'; }), 'people/client'], ['New accounts', n(function (u) { return u.role === 'new'; }), 'people/new'], ['Asked for access', n(needs), 'people/ask'], ['Ending in 7 days', n(soon), 'people/soon'], ['Open client queries', qn, 'queries'], ['Logged in today', n(function (u) { return String(u.lastLogin).slice(0, 10) === S.P.today; }), 'reports/log'], ['Received this month', inr(S.P.plans.reduce(function (s, p) { return s + (String(p.at).slice(0, 7) === m ? p.amount : 0); }, 0)), 'reports/plans']]
+    : [['My clients', n(cl), 'people'], ['Ending in 7 days', n(soon), 'people/soon'], ['Access ended', n(over), 'people/ended'], ['Open client queries', qn, 'queries']];
+  h = '<div class="hdr"><h1>Dashboard</h1>' + share('dash') + '</div>' + tiles('dash', 'Back Panel summary', t);
+  var ask = a.filter(needs), so = a.filter(soon).sort(function (x, y) { return x.clEnd < y.clEnd ? -1 : 1; });
+  if (ask.length) h += '<h2 class="h">Asked for access</h2>' + ask.map(askCard).join('');
+  h += '<div class="hdr h"><h2>Plans ending in 7 days</h2>' + (so.length ? share('soon') : '') + '</div>' + table('soon', 'Plans ending in 7 days', ['Client', 'Plan', 'Till', 'Sales RM'], so.map(function (u) { return { t: [nm(u), esc(u.plan || '–'), dt(u.clEnd) + '<small>' + daysTxt(left(u)) + '</small>', esc(nameOf(u.srm) || '–')] }; }), 'No plan ends in the next 7 days.');
+  if (oq) h += '<div class="hdr h"><h2>Client queries waiting</h2>' + (oq.length ? share('oq') : '') + '</div>' + table('oq', 'Client queries waiting', ['Question', 'Client', 'With', 'Waiting'], oq.slice(0, 8).map(function (q) { return { t: ['<button class="nm" data-a="qopen" data-v="' + esc(q.ID) + '">' + esc(q.Subject || q.ID) + '</button><small>' + esc(q.ID) + '</small>', esc(q.Name), esc(q.Assigned), ageTxt(q)] }; }), 'No open query.');
+  else if (B.E.queries) h += '<h2 class="h">Client queries waiting</h2><div class="cd mut">' + esc(B.E.queries) + '</div>';
+  return h + (isAdm() ? vPages() : '');
+}
+function daysTxt(n) { return n === 0 ? 'last day today' : n === 1 ? '1 day left' : n + ' days left'; }
+function askCard(u) { return '<div class="cd"><b>' + esc(u.name) + '</b> <span class="mut">' + ROLE[u.role] + ' · ' + esc([u.mobile, u.email].filter(Boolean).join(' · ')) + '</span><div>Asked for: ' + askTxt(u) + '</div><div class="row"><button class="b f s" data-a="one" data-v="' + u.id + '">Give access</button><button class="b s" data-a="noreq" data-v="' + u.id + '">Close request</button></div></div>'; }
+function askTxt(u) { return u.asked.map(function (a) { return a === 'ka' ? 'KA Technical Dashboard' : 'Commodity Live'; }).join(', '); }
+function nm(u) { return '<button class="nm" data-a="one" data-v="' + u.id + '">' + esc(u.name) + '</button>'; }
+function vPages() { var g = S.P.pages || {}; return '<div class="cd" style="margin-top:20px"><b>Pages on the website</b><div class="mut">After a live page is changed, double-click Update KEDIA Website.bat on the KEDIA PC.</div>' + Object.keys(TOOLS).map(function (k) { var x = g[k] || {}; return '<div style="margin-top:8px">' + TOOLS[k] + ': <span class="mut">last change ' + dtt(x.at) + '</span>' + (x.err ? ' <span style="color:var(--bad);font-weight:700">The newest change is not taken yet: ' + esc(x.err) + '</span>' : '') + '</div>'; }).join('') + '</div>'; }
+
+/* ---------- 2 people ---------- */
+var SEG = { all: ['Everyone', function () { return true; }], team: ['Team', isTeam], client: ['Clients', function (u) { return u.role === 'client'; }], 'new': ['New accounts', function (u) { return u.role === 'new'; }], ask: ['Asked for access', needs], soon: ['Ending in 7 days', soon], ended: ['Access ended', over], blocked: ['Blocked', function (u) { return u.status !== 'active'; }] };
+function sw(u, k, on, l, dis) { return '<button class="sw" role="switch" aria-checked="' + !!on + '" aria-label="' + esc(l + ' for ' + u.name) + '" data-a="sw" data-k="' + k + '" data-v="' + u.id + '"' + (dis ? ' disabled' : '') + '></button>'; }
+function vPeople() {
+  var adm = isAdm(), seg = SEG[B.sub] ? B.sub : 'all', q = S.q.toLowerCase(), all = S.P.users, qd = q.replace(/\D/g, '');
+  var l = all.filter(function (u) { return SEG[seg][1](u) && (!q || (u.name + ' ' + u.email + ' ' + (u.city || '')).toLowerCase().indexOf(q) >= 0 || (qd.length > 2 && u.mobile.indexOf(qd) >= 0)); });
+  var ord = { 'new': 0, admin: 1, analyst: 2, rm: 3, client: 4 }; l.sort(function (a, b) { return (needs(b) - needs(a)) || (b.main - a.main) || (ord[a.role] - ord[b.role]) || a.name.localeCompare(b.name); });
+  var ch = (adm ? Object.keys(SEG) : ['all', 'soon', 'ended']).map(function (k) { return [k, k === 'all' && !adm ? 'All my clients' : SEG[k][0], all.filter(SEG[k][1]).length]; }).filter(function (x) { return x[2] || /all|team|client/.test(x[0]) || x[0] === seg; });
+  var t = adm ? seg === 'all' ? 'Who can open what' : SEG[seg][0] : 'My clients', h = '<div class="hdr"><h1>' + t + '</h1>' + (l.length ? share('users', !adm) : '') + (adm ? '<button class="b f s" data-a="add">+ Add person</button>' : '') + '</div>' + chips(ch, seg, 'seg') + '<div class="fl"><input class="i" id="q" placeholder="Search name, mobile or email" aria-label="Search" value="' + esc(S.q) + '"></div>';
+  if (!adm) return h + table('users', t, ['Client', 'Mobile', 'Plan', 'Access till', 'Service'], l.map(function (u) { return { c: S.sel && S.sel.id === u.id ? 'sel' : '', t: [nm(u) + '<small>' + esc(u.city || ROLE[u.role]) + '</small>', esc(u.mobile || '–'), esc(u.plan || '–'), u.clEnd ? dt(u.clEnd) + '<small>' + (left(u) < 0 ? 'ended' : daysTxt(left(u))) + '</small>' : 'No end date', esc(nameOf(u.vrm) || '–')] }; }), 'No clients here. An admin can give you clients in their Back Panel.');
+  return h + table('users', t, ['Person', 'Commodity Live', 'KA Technical Dashboard', 'Task Manager', 'Back Panel'], l.map(function (u) {
+    var b = u.status !== 'active', team = isTeam(u), lock = u.main && !S.me.main;
+    return { c: S.sel && S.sel.id === u.id ? 'sel' : '', t: [nm(u) + '<small>' + ROLE[u.role] + (u.main ? ' (main)' : '') + (!team && u.plan ? ' · ' + esc(u.plan) : '') + (b ? ' · Blocked' : '') + (u.must ? ' · Not logged in yet' : '') + '</small>',
+      sw(u, 'cl', u.cl && !b, 'Commodity Live', b || lock) + (u.cl && u.clEnd ? '<small>' + (u.clEnd < S.P.today ? 'Ended ' : 'Till ') + dt(u.clEnd) + '</small>' : u.asked.indexOf('cl') >= 0 ? '<small class="ask">Asked for access</small>' : ''),
+      sw(u, 'ka', u.ka !== 'no' && !b, 'KA Technical Dashboard', b || lock) + (u.ka !== 'no' ? '<small>' + (u.ka === 'full' ? 'Full' : 'View only') + '</small>' : u.asked.indexOf('ka') >= 0 ? '<small class="ask">Asked for access</small>' : ''),
+      sw(u, 'tm', u.tm && !b, 'Task Manager', b || !team || lock),
+      sw(u, 'bp', u.bp !== 'no' && !b, 'Back Panel', b || !team || u.role === 'admin') + (u.bp !== 'no' ? '<small>' + (u.bp === 'full' ? 'Full' : u.role === 'rm' ? 'Own clients' : 'Limited') + '</small>' : '')] };
+  }), 'Nobody found.');
+}
+function rb(n, val, t, cur, dis) { return '<label class="k"><input type="radio" name="' + n + '" value="' + val + '"' + (cur === val ? ' checked' : '') + (dis ? ' disabled' : '') + '>' + t + '</label>'; }
+function ck(k, t, on, dis) { return '<label class="k"><input type="checkbox" data-c="' + esc(k) + '"' + (on ? ' checked' : '') + (dis ? ' disabled' : '') + '>' + t + '</label>'; }
+function planBox(u, ro) {
+  var l = plansOf(u.id), paid = l.reduce(function (s, p) { return s + p.amount; }, 0), h = '<h3>Plan</h3><div><b>' + esc(u.plan || 'No plan yet') + '</b>' + (u.clEnd ? ' till ' + dt(u.clEnd) + (left(u) < 0 ? ' <span class="err" style="margin:0">(ended)</span>' : ' (' + daysTxt(left(u)) + ')') : '') + '</div>' + (paid ? '<div class="mut">Paid in all: ' + inr(paid) + '</div>' : '');
+  h += l.map(function (p) { return '<div class="pln"><div><b>' + esc(p.plan) + '</b>' + (p.amount ? ' · <b>' + inr(p.amount) + '</b>' + (p.mode ? ' ' + esc(p.mode) : '') : '') + '<small>' + dt(p.start) + ' to ' + dt(p.end) + '</small><small>Given ' + dt(p.at) + ' by ' + esc(p.by) + (p.note ? ' · ' + esc(p.note) : '') + '</small></div>' + (ro ? '' : '<button class="lk" data-a="delplan" data-v="' + p.id + '">Delete</button>') + '</div>'; }).join('');
+  if (ro) return h; if (!B.ap) return h + '<div class="bt" style="margin-top:12px"><button class="b s f" data-a="addplan">+ Add plan</button></div>';
+  var a = B.ap;
+  return h + '<div class="note" id="apx"><b>Add plan</b><div class="g2">' + sel('apP', 'Plan', S.P.planNames, a.plan) + sel('apR', 'Period', [['7d', '7 days'], ['1', '1 month'], ['2', '2 months'], ['3', '3 months'], ['6', '6 months'], ['12', '1 year'], ['own', 'Own dates']], a.per) + inp('apS', 'Start', a.start, 'type="date"') + inp('apE', 'End', a.end, 'type="date"') + inp('apA', 'Amount received (₹)', a.amount, 'inputmode="decimal" placeholder="0" maxlength="12"') + sel('apM', 'Paid by', S.P.modes, a.mode, 'Choose') + '</div>' + inp('apN', 'Payment note (UTR or receipt no.)', a.note, 'maxlength="200"') + '<div class="mut" id="apT" style="margin-top:8px">' + apTxt() + '</div><div class="bt" style="margin-top:12px"><button class="b f s" data-a="saveplan">Save plan</button><button class="b s" data-a="noplan">Cancel</button></div></div>';
+}
+function apTxt() { var a = B.ap; return !a.start || !a.end ? 'Please choose the dates.' : a.end < a.start ? 'The end date is before the start date.' : esc(a.plan) + ' from ' + dt(a.start) + ' to ' + dt(a.end) + ', ' + (dn(a.end) - dn(a.start) + 1) + ' days' + (a.cont ? '. It starts after the present plan, so no day is lost.' : '.'); }
+function apEnd() { var a = B.ap; if (a.per !== 'own' && a.start) a.end = a.per === '7d' ? plus(a.start, 6) : plusM(a.start, +a.per); }
+function vOne() {
+  var u = S.sel, team = isTeam(u), adm = isAdm();
+  if (!adm) return '<h2>' + esc(u.name) + '</h2><div class="mut">' + ROLE[u.role] + ' · ' + (u.status === 'active' ? 'Active' : 'Blocked') + '</div><h3>Contact</h3><div>' + (u.mobile ? '<a href="tel:+91' + esc(u.mobile) + '">' + esc(u.mobile) + '</a>' : 'No mobile') + '</div><div style="overflow-wrap:anywhere">' + esc(u.email || 'No email') + '</div><div>' + esc([u.city, u.state].filter(Boolean).join(', ')) + '</div>' + planBox(u, true) + '<h3>RM</h3><div>Sales: ' + esc(nameOf(u.srm) || '–') + '</div><div>Service: ' + esc(nameOf(u.vrm) || '–') + '</div>' + (u.remarks ? '<h3>Remarks</h3><div>' + esc(u.remarks) + '</div>' : '') + '<div class="bt"><button class="b f" data-a="qnew" data-v="' + u.id + '">New query</button><button class="b" data-a="close">Close</button></div>';
+  var ro = u.main && !S.me.main, self = u.id === S.me.id, rms = S.P.names.filter(function (n) { return n.role === 'rm' || n.role === 'admin'; }).map(function (n) { return [n.id, n.name]; });
+  if (S.pin) return '<h2>' + esc(u.name) + '</h2><div class="note"><div>Starting PIN</div><div class="pinbox">' + esc(S.pin) + '</div><div>Please give it to ' + esc(u.name) + ' yourself. It is shown only once, and a new PIN is asked at the first login.</div></div><div class="bt"><button class="b" data-a="cpin">Copy PIN</button><button class="b f" data-a="close">Done</button></div>';
+  return '<h2>' + (u.id ? esc(u.name) : 'Add person') + '</h2><div class="mut">' + (u.id ? ROLE[U(u.id).role] + (u.main ? ' (main admin)' : '') + ' · ' + (u.status === 'active' ? 'Active' : 'Blocked') + (u.created ? ' · made ' + dt(u.created) : '') : 'They get a starting PIN from you.') + '</div>' +
+    (u.asked.length ? '<div class="note">Asked for: <b>' + askTxt(u) + '</b> <button class="lk" data-a="noreq" data-v="' + u.id + '">Close request</button></div>' : '') +
+    (ro ? '<div class="note">Only the main admin can change this person.</div>' : '') + '<fieldset style="border:0"' + (ro ? ' disabled' : '') + '>' +
+    '<h3>Who is this person?</h3><div class="kk">' + ['client', 'analyst', 'rm', 'admin'].map(function (r) { return rb('role', r, ROLE[r], u.role, u.main || self); }).join('') + '</div>' +
+    inp('xn', 'Name', u.name, 'maxlength="40"') + inp('xm', 'Mobile number', u.mobile, 'type="tel" maxlength="16"') + inp('xe', 'Email ID', u.email, 'type="email" maxlength="100"') +
+    (u.id && !team ? planBox(u, false) : '') +
+    '<h3>Commodity Live</h3>' + ck('cl', 'Can open', u.cl) + (u.cl && !team ? inp('xd', 'Access till (empty = no end)', u.clEnd, 'type="date"') + '<div class="l">Which commodities?</div><div class="kk">' + rb('comm', 'all', 'All', u.pickComm || u.comm.length ? 'some' : 'all') + rb('comm', 'some', 'Only some groups', u.pickComm || u.comm.length ? 'some' : 'all') + '</div>' + (u.pickComm || u.comm.length ? '<div class="kk">' + S.P.groups.map(function (g) { return ck('g:' + g, esc(g), u.comm.indexOf(g) >= 0); }).join('') + '</div>' : '') : '') +
+    '<h3>KA Technical Dashboard</h3><div class="kk">' + rb('ka', 'no', 'No access', u.ka) + rb('ka', 'view', 'View only', u.ka) + rb('ka', 'full', 'Full (team)', u.ka, !team) + '</div>' + (u.ka !== 'no' ? '<div class="kk">' + Object.keys(SEC).map(function (s) { return s === 'admin' && u.ka !== 'full' ? '' : ck('s:' + s, SEC[s], u.kaSec.indexOf(s) >= 0); }).join('') + '</div>' + (team ? inp('xk', 'Name shown in the dashboard', u.deskName, 'maxlength="40"') : '') : '') +
+    '<h3>Task Manager</h3>' + ck('tm', team ? 'Can open' : 'Only for the team', u.tm, !team) +
+    '<h3>Back Panel</h3>' + (u.role === 'admin' ? '<div class="k">Full (admin)</div>' : ck('bp', u.role === 'rm' ? 'Own clients and their queries' : u.role === 'analyst' ? 'Client queries, uploads, desk notes and source links' : 'Only for the team', u.bp !== 'no', !team)) +
+    '<h3>More details</h3><div class="g2">' + inp('xc', 'City', u.city, 'maxlength="40"') + inp('xs', 'State', u.state, 'maxlength="40"') + (team ? '' : sel('xr', 'Sales RM', rms, u.srm, 'None') + sel('xv', 'Service RM', rms, u.vrm, 'None')) + '</div>' + fld('xq', 'Remarks', '<textarea class="i" id="xq" rows="2" maxlength="300">' + esc(u.remarks) + '</textarea>') + '</fieldset>' +
+    '<div class="bt">' + (ro ? '' : '<button class="b f" data-a="save">Save</button>') + '<button class="b" data-a="close">Close</button></div>' +
+    (u.id && !ro && !self ? '<div class="bt"><button class="b s" data-a="newpin">Give new PIN</button>' + (u.main ? '' : '<button class="b s bad" data-a="blk">' + (u.status === 'active' ? 'Block this person' : 'Unblock this person') + '</button><button class="b s bad" data-a="del">Delete this person</button>') + '</div>' + (B.del === u.id ? delBox(u) : '') : '');
+}
+function delBox(u) {
+  var paid = plansOf(u.id).reduce(function (s, p) { return s + p.amount; }, 0);
+  return '<div class="note" id="dlx"><b>Delete ' + esc(u.name) + '?</b><div>The login and all details of this person are removed. This cannot be undone. To stop someone only for some time, use Block.' + (u.tm ? ' Their tasks stay in the Task Manager.' : '') + '</div><label class="k"><input type="checkbox" id="dla">Also remove their plan payments' + (paid ? ' (' + inr(paid) + ')' : '') + ' and activity lines. Only for test or wrong accounts.</label><div class="bt" style="margin-top:12px"><button class="b s bad" data-a="delgo">Yes, delete</button><button class="b s" data-a="delno">Cancel</button></div></div>';
+}
+/* keep what is typed when the box is drawn again */
+function readOne() {
+  var u = S.sel; if (!u || !$('#xn')) return; u.name = v('xn'); u.mobile = v('xm'); u.email = v('xe'); u.city = v('xc'); u.state = v('xs'); u.remarks = v('xq');
+  if ($('#xd')) u.clEnd = v('xd'); if ($('#xk')) u.deskName = v('xk'); if ($('#xr')) { u.srm = v('xr'); u.vrm = v('xv'); }
+  if ($('#apP') && B.ap) { B.ap.plan = v('apP'); B.ap.per = v('apR'); B.ap.start = v('apS'); B.ap.end = v('apE'); B.ap.amount = v('apA'); B.ap.mode = v('apM'); B.ap.note = v('apN'); }
+}
+function pick(id) {
+  var u = id ? U(id) : { id: '', name: '', mobile: '', email: '', role: 'client', main: false, status: 'active', clEnd: '', deskName: '', asked: [], cl: true, ka: 'no', kaSec: ['markets', 'reports'], tm: false, bp: 'no', plan: '', comm: [], city: '', state: '', srm: '', vrm: '', remarks: '' };
+  if (!u) return; S.sel = JSON.parse(JSON.stringify(u)); S.pin = ''; B.ap = null; B.dr = null; B.del = ''; drawPanel(); if ($('.dw')) $('.dw').scrollTop = 0;
+}
+function role(r) { readOne(); var u = S.sel, p = S.P.preset[r]; u.role = r; u.cl = p.cl; u.ka = p.ka; u.kaSec = p.kaSec.slice(); u.tm = p.tm; u.bp = p.bp; if (isTeam(u)) { u.clEnd = ''; u.comm = []; } if (r === 'client' && u.asked.indexOf('ka') >= 0) u.ka = 'view'; drawPanel(); }
+function saveUser(u, ok) { return call('saveUser', u).then(function (r) { if (u.id === S.me.id) call('me').then(function (m) { S.me = m; }); return loadPanel(true).then(function () { drawPanel(); toast(ok || 'Saved.'); return r; }); }); }
+
+/* ---------- 3 client queries ---------- */
+var QSTAT = ['Open', 'In progress', 'Waiting for client', 'Resolved', 'Closed'];
+function qOpen(q) { return q.Status === 'Open' || q.Status === 'In progress'; }
+function qAge(q) { var t = Date.parse(String(q.Updated || q.Created).replace(' ', 'T') + '+05:30'); return isNaN(t) ? 0 : (Date.now() - t) / 3600000; }
+function qLate(q) { return qOpen(q) && qAge(q) > (q.Type === 'view' ? 0.5 : 24); }
+function ageTxt(q) { if (!qOpen(q)) return '–'; var h = qAge(q), t = h < 1 ? Math.round(h * 60) + ' min' : h < 48 ? h.toFixed(0) + ' hours' : Math.round(h / 24) + ' days'; return qLate(q) ? '<b style="color:var(--bad)">' + t + '</b>' : t; }
+function qMine(q) { return q.Assigned === S.me.name || (isAn() && q.Assigned === 'Research desk') || (isAdm() && q.Assigned === 'Admins'); }
+function qPill(s) { return pill(s, s === 'Resolved' || s === 'Closed' ? 'g' : s === 'Waiting for client' ? 'y' : 'r'); }
+function vQueries() { return '<div class="hdr"><h1>Client queries</h1>' + (B.R.queries ? share('qry', true) + '<button class="b f s" data-a="qnew">+ New query</button>' : '') + '</div>' + part('queries', drawQueries); }
+function drawQueries(Q) {
+  var f = B.q; if (isAn()) f.type = 'view'; var vis = Q.queries.filter(function (q) { return q.Type === f.type; }), n = function (x) { return vis.filter(x).length; }, s = f.s.toLowerCase();
+  var done = function (q) { return q.Status === 'Resolved' || q.Status === 'Closed'; }, wait = function (q) { return q.Status === 'Waiting for client'; }, F = { open: qOpen, wait: wait, done: done, all: function () { return true; } };
+  var l = vis.filter(function (q) { return F[f.st](q) && (!f.mine || qMine(q)) && (!s || [q.ID, q.Name, q.Email, q.Subject, q.Commodity, q.Category].join(' ').toLowerCase().indexOf(s) >= 0); });
+  var d = vis.filter(function (q) { return q['First answer']; }).map(function (q) { return (Date.parse(q['First answer'].replace(' ', 'T')) - Date.parse(q.Created.replace(' ', 'T'))) / 3600000; }).filter(function (x) { return x >= 0; }), av = d.length ? d.reduce(function (a, b) { return a + b; }, 0) / d.length : null, title = f.type === 'view' ? 'View questions' : 'Service issues';
+  return (isAn() ? '' : chips([['view', 'View questions', Q.queries.filter(function (q) { return q.Type === 'view' && qOpen(q); }).length], ['service', 'Service issues', Q.queries.filter(function (q) { return q.Type === 'service' && qOpen(q); }).length]], f.type, 'qtype')) +
+    '<div class="tl sm">' + [['Open', n(qOpen)], ['Late (over ' + (f.type === 'view' ? '30 minutes' : '24 hours') + ')', n(qLate)], ['Waiting for client', n(wait)], ['Resolved', n(done)], ['Average first answer', av == null ? '–' : av < 1 ? Math.round(av * 60) + ' min' : av.toFixed(1) + ' h']].map(function (x) { return '<div><b>' + x[1] + '</b>' + x[0] + '</div>'; }).join('') + '</div>' +
+    chips([['open', 'Open'], ['wait', 'Waiting for client'], ['done', 'Resolved'], ['all', 'All']], f.st, 'qst') + '<div class="fl"><input class="i" id="q" placeholder="Search client, question or ID" aria-label="Search" value="' + esc(f.s) + '"><label class="k"><input type="checkbox" id="qm"' + (f.mine ? ' checked' : '') + '>Only mine</label></div>' +
+    table('qry', title, ['Question', 'Client', f.type === 'view' ? 'Commodity' : 'About', 'Status', 'With', 'Waiting', 'Last update'], l.map(function (q) { return { c: B.qid === q.ID && B.dr ? 'sel' : '', t: ['<button class="nm" data-a="qopen" data-v="' + esc(q.ID) + '">' + esc(q.Subject || q.ID) + '</button><small>' + esc(q.ID) + '</small>', esc(q.Name), q.Type === 'view' ? esc(q.Commodity) + '<small>' + esc(q.Horizon) + '</small>' : esc(q.Category), qPill(q.Status), esc(q.Assigned), ageTxt(q), dtt(q.Updated)] }; }), 'No queries here.');
+}
+function mailTxt(e) { return /^id:/.test(e || '') ? 'No email' : e; }
+function vQuery() {
+  var Q = B.R.queries, q = Q && Q.queries.filter(function (x) { return x.ID === B.qid; })[0]; if (!q) return '<h2>Query not found</h2><div class="bt"><button class="b" data-a="close">Close</button></div>';
+  var c = q.client || {}, isV = q.Type === 'view', D = B.qd;
+  return '<h2>' + esc(q.Name) + '</h2><div class="mut">' + esc(q.ID) + ' · ' + (isV ? esc(q.Commodity) + ' · ' + esc(q.Horizon) : esc(q.Category)) + '</div><div style="margin-top:8px">' + qPill(q.Status) + ' with ' + esc(q.Assigned) + '</div>' +
+    '<h3>Client</h3><div>' + esc(c.mobile || 'No mobile') + '</div><div style="overflow-wrap:anywhere">' + esc(mailTxt(q.Email)) + '</div>' + (isAn() ? '' : '<div>Plan: ' + esc(c.plan || '–') + '</div>') + '<div>Sales RM: ' + esc(c.srm || '–') + ' · Service RM: ' + esc(c.vrm || '–') + '</div>' +
+    '<h3>Conversation</h3>' + q.msgs.map(function (m) { return '<div class="ms' + (m.kind === 'note' ? ' nt' : m.role === 'user' ? '' : ' tm') + '"><small>' + (m.kind === 'note' ? 'Team note · ' : '') + esc(m.by || mailTxt(m.email)) + ' · ' + dtt(m.t) + '</small>' + esc(m.text) + '</div>'; }).join('') + '<div class="mut" style="margin-top:8px">Only the team sees this. Clients get no email for now.</div>' +
+    (q.canAct ? '<h3>Reply</h3><div class="kk">' + rb('qk', 'msg', 'Answer', D.kind) + rb('qk', 'note', 'Team note', D.kind) + '</div><textarea class="i" id="qt" rows="5" maxlength="4000" aria-label="Reply" placeholder="' + (isV ? 'Your view: trend, levels, what to watch' : 'Write the answer') + '">' + esc(D.text) + '</textarea>' + sel('qs', 'Status', QSTAT, D.st, isV ? 'By itself (Resolved after an answer)' : 'By itself (Waiting for client after an answer)') +
+      (isAdm() ? sel('qa', 'Give to', ['Research desk', 'Admins'].concat(Q.team.map(function (t) { return t.n; }).filter(function (x, i, a) { return a.indexOf(x) === i; })), D.asg, 'Keep: ' + esc(q.Assigned)) : '') + (isV ? '<label class="k" style="margin-top:10px"><input type="checkbox" id="qg"' + (D.good ? ' checked' : '') + '>Mark as a good answer</label>' : '') + '<div class="bt"><button class="b f" data-a="qsend">Save</button><button class="b" data-a="close">Close</button></div>'
+      : '<div class="note">' + (isV ? 'View questions are answered by the research desk.' : 'Only the RM of this client or an admin can answer this.') + '</div><div class="bt"><button class="b" data-a="close">Close</button></div>');
+}
+function readQ() { if (B.qd && $('#qt')) { B.qd.text = $('#qt').value; B.qd.st = v('qs'); if ($('#qa')) B.qd.asg = v('qa'); if ($('#qg')) B.qd.good = $('#qg').checked; } if (B.nq && $('#nt')) { B.nq.text = $('#nt').value; B.nq.s = v('nc'); if ($('#nk')) B.nq.cat = v('nk'); if ($('#no')) { B.nq.com = v('no'); B.nq.hz = v('nh'); } } }
+function openQ(id) { var q = B.R.queries.queries.filter(function (x) { return x.ID === id; })[0]; B.qid = id; B.nq = null; B.qd = { kind: 'msg', text: '', st: '', asg: '', good: !!q && q.Shared === 'yes' }; if (q) B.q.type = q.Type; drawer(vQuery); }
+function qClients() { return isAn() ? (B.R.queries && B.R.queries.clients) || [] : S.P.users.filter(function (u) { return !isTeam(u) && u.status === 'active'; }).map(function (u) { return { Email: u.email || 'id:' + u.id, Name: u.name, Mobile: u.mobile }; }); }
+function nqList() { var s = B.nq.s.toLowerCase(), d = s.replace(/\D/g, ''); if (B.nq.c) return ''; var l = qClients().filter(function (c) { return !s || (c.Name + ' ' + c.Email).toLowerCase().indexOf(s) >= 0 || (d.length > 2 && String(c.Mobile).indexOf(d.slice(-10)) >= 0); }); return l.length ? l.slice(0, 6).map(function (c) { return '<button class="cx" data-a="nqpick" data-v="' + esc(c.Email) + '"><b>' + esc(c.Name) + '</b> ' + esc(c.Mobile || mailTxt(c.Email)) + '</button>'; }).join('') + (l.length > 6 ? '<div class="mut">' + (l.length - 6) + ' more. Type the name or mobile.</div>' : '') : '<div class="mut">No client found. Please add the client in People first.</div>'; }
+function vNewQ() {
+  var n = B.nq, view = n.type === 'view';
+  return '<h2>New query</h2><div class="mut">For a question that came by phone, WhatsApp or in person.</div>' + (n.c ? '<div class="note"><b>' + esc(n.c.Name) + '</b> ' + esc(n.c.Mobile || '') + ' <button class="lk" data-a="nqpick" data-v="">Change</button></div>' : inp('nc', 'Client', n.s, 'placeholder="Type name or mobile" autocomplete="off"') + '<div id="nl">' + nqList() + '</div>') +
+    '<h3>Type</h3><div class="kk">' + rb('nty', 'service', 'Service issue', n.type) + rb('nty', 'view', 'View question', n.type) + '</div>' + (view ? '<div class="g2">' + sel('no', 'Commodity', commList(), n.com) + sel('nh', 'Time frame', ['Today', '1-2 days', 'This week', '1 month+'], n.hz) + '</div>' : sel('nk', 'About', ['Login / access', 'Plan & payment', 'Price or data issue', 'App problem', 'Other'], n.cat)) +
+    fld('nt', 'Question or problem', '<textarea class="i" id="nt" rows="4" maxlength="3000">' + esc(n.text) + '</textarea>') + '<div class="bt"><button class="b f" data-a="nqsave">Add query</button><button class="b" data-a="close">Close</button></div>';
+}
+function commKeys() { return B.R.cfg && !B.R.cfg.path ? Object.keys(B.R.cfg) : S.P.commKeys; }
+function commList() { return commKeys().map(commName).sort(); }
+
+/* ---------- 4 uploads: one Trading Call Analysis Excel fills Commodity Live and the KA Technical Dashboard ---------- */
+var CALL_ALIAS = { GOLDM: 'GOLD', GOLDTEN: 'GOLD', GOLDGUINEA: 'GOLD', GOLDPETAL: 'GOLD', 'GOLD$': 'GOLD', SILVERM: 'SILVER', SILVERMIC: 'SILVER', 'SILVER$': 'SILVER', CRUDEOILM: 'CRUDEOIL', NATGASMINI: 'NATURALGAS', ZINCMINI: 'ZINC', ALUMINI: 'ALUMINIUM', LEADMINI: 'LEAD', COPPERM: 'COPPER', JEERAUNJHA: 'JEERA', JEERAUNJ: 'JEERA', TMCFGRNZM: 'TURMERIC', COCUDAKL: 'COCUD', SYOREF: 'SOYOIL', SYBEANIDR: 'SOYABEAN', RMSEED: 'MUSTARD', CASTORSEED: 'CASTOR' };
+function p2(n) { return ('0' + n).slice(-2); }
+function xDay(x) { if (x instanceof Date && !isNaN(x)) return x.getFullYear() + '-' + p2(x.getMonth() + 1) + '-' + p2(x.getDate()); var s = String(x || '').trim(), m; if ((m = /^(\d{4})-(\d\d)-(\d\d)/.exec(s))) return m[0]; if ((m = /^(\d{1,2})[-\/](\d{1,2})[-\/](\d{4})/.exec(s))) return m[3] + '-' + p2(m[2]) + '-' + p2(m[1]); if ((m = /^(\d{1,2})[-\s]([A-Za-z]{3})[a-z]*[-\s](\d{2,4})/.exec(s))) { var k = MON.map(function (z) { return z.toLowerCase(); }).indexOf(m[2].toLowerCase()); if (k >= 0) return (m[3].length === 2 ? '20' : '') + m[3] + '-' + p2(k + 1) + '-' + p2(m[1]); } return ''; }
+function xTime(x) { if (x instanceof Date && !isNaN(x)) { var h = x.getHours(); return ((h + 11) % 12 + 1) + ':' + p2(x.getMinutes()) + (h >= 12 ? ' pm' : ' am'); } var s = String(x || '').trim(), m = /^(\d{1,2}):(\d\d)(:\d\d)?$/.exec(s); return m ? ((+m[1] + 11) % 12 + 1) + ':' + m[2] + (+m[1] >= 12 ? ' pm' : ' am') : s; }
+function t24(t) { var m = /(\d{1,2}):(\d\d)(?::\d\d)?\s*([ap]m)?/i.exec(String(t || '')); if (!m) return ''; var h = +m[1]; if (m[3]) h = h % 12 + (/p/i.test(m[3]) ? 12 : 0); return p2(h) + ':' + m[2]; }
+function num(x) { var n = parseFloat(String(x).replace(/,/g, '')); return isFinite(n) ? Math.round(n * 1e4) / 1e4 : null; }
+function plain(t) { var x = document.createElement('textarea'); x.innerHTML = String(t || ''); return x.value.replace(/\s+/g, ' ').trim(); }
+function callKey(script, keys) { var s = String(script || '').trim().toUpperCase(); if (s.indexOf('MULTI LEG:') === 0) s = s.slice(10).trim().split('\n')[0].trim(); if (/RATIO|\//.test(s)) return null; var m = /^[A-Z]+\$?/.exec(s.replace(' OPTION', '').trim()); return m ? CALL_ALIAS[m[0]] || (keys.indexOf(m[0]) >= 0 ? m[0] : null) : null; }
+function buildCalls(rows, ks, day) {
+  var H = rows.length ? Object.keys(rows[0]) : [], miss = ['Exchange', 'Script', 'Entry Date', 'Full Call'].filter(function (k) { return H.indexOf(k) < 0; }); if (miss.length) throw new Error('This is not the Trading Call Analysis Excel (missing column: ' + miss.join(', ') + ').');
+  day = day || S.P.today; var keys = ks || commKeys(), out = {}, skip = {}, comm = 0, opn = 0, data = {};
+  rows.forEach(function (r) {
+    var cs = String(r['Closing Status'] || '').trim(), cd = xDay(r['Close Date']), closed = !!cd || ['close', 'stoploss', 'target'].indexOf(cs.toLowerCase()) >= 0; if (!closed && xDay(r['Entry Date'])) opn++;
+    if (['MCX', 'NCDEX', 'INTL'].indexOf(String(r.Exchange || '').trim().toUpperCase()) < 0) return;
+    comm++; var k = callKey(r.Script, keys), d = xDay(r['Entry Date']); if (!k || !d) { var n = String(r.Script).split(/\d/)[0].trim() || String(r.Script).slice(0, 12); skip[n] = (skip[n] || 0) + 1; return; }
+    var c = { d: d, t: xTime(r['Entry Time']), type: String(r['Sub Call Type'] || '').trim(), ex: String(r.Exchange).trim(), sc: String(r.Script || '').replace('Multi Leg:', 'Multi leg:').replace(/\s+/g, ' ').trim(), act: String(r.Action || '').trim().toUpperCase(), entry: num(r['Entry Price']), sl: num(r['StopLoss/Estimated Loss']), tgt: num(r['Target/Estimated Profit']), txt: plain(r['Full Call']), sr: r['Sr.No.'] };
+    if (closed) { c.cd = cd; c.ct = xTime(r['Close Time']); c.cp = num(r['Close Amount']); c.st = cs && cs !== 'None' ? cs : 'Close'; c.pl = num(r['Profit/Loss %']); c.res = String(r['Profit/Loss Status'] || '').trim(); }
+    (out[k] = out[k] || { open: [], closed: [] })[closed ? 'closed' : 'open'].push(c);
+  });
+  Object.keys(out).forEach(function (k) {
+    var x = out[k], at = function (c) { return c.d + t24(c.t); }, ct = function (c) { return (c.cd || c.d) + t24(c.ct); };
+    var op = x.open.filter(function (c) { return dn(day) - dn(c.d) <= 60; }).sort(function (a, b) { return at(b).localeCompare(at(a)); }).slice(0, 10), cl = x.closed.sort(function (a, b) { return ct(b).localeCompare(ct(a)); });
+    data[k] = { open: op, closed: cl.slice(0, Math.max(5, 10 - op.length)), stats: { all: x.open.length + x.closed.length } };
+  });
+  return { data: data, rows: rows.length, comm: comm, open: opn, skip: skip };
+}
+function script(src, has, err) { return window[has] ? Promise.resolve() : new Promise(function (res, rej) { var s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = function () { rej(new Error(err)); }; document.head.appendChild(s); }); }
+function readXl(file) { return script('lib/xlsx.js', 'XLSX', 'Could not open the Excel reader.').then(function () { return file.arrayBuffer(); }).then(function (b) { var w = window.XLSX.read(b, { type: 'array', cellDates: true, dense: true }); return window.XLSX.utils.sheet_to_json(w.Sheets[w.SheetNames[0]], { raw: true, defval: '' }); }); }
+/* the dashboard has just taken a calls file (upload inside the KA Technical Dashboard): its MCX, NCDEX and international calls go to Commodity Live too */
+function deskCalls(rows, name) {
+  if (B.noLive === name && Date.now() - B.noLiveAt < 600000) { B.noLive = ''; return; }        /* came from Uploads, where Commodity Live was already chosen or left out */
+  var hd = rows[0].map(function (x) { return String(x == null ? '' : x).trim(); }), L = [].slice.call(rows, 1).map(function (r) { var o = {}; hd.forEach(function (k, i) { if (k && !(k in o)) o[k] = r[i] == null ? '' : r[i]; }); return o; }).filter(function (o) { return String(o.Script || '').trim(); });
+  return call('callsUp').then(function (c) {
+    var b = buildCalls(L, c.keys, c.today), n = Object.keys(b.data).length; if (!n) return toast('No commodity call in this file, so Commodity Live is not changed.');
+    return call('callsUp', b.data).then(function (j) { if (j.kept) toast('Commodity Live keeps its old calls: this file has only ' + j.now + ' open commodity calls, and it shows ' + j.had + ' now. If the file is right, please use Back Panel, Uploads.', true); else toast('Commodity Live has these calls too.'); });
+  }).catch(function (e) { toast('Commodity Live did not get the calls: ' + errTxt(e.message), true); });
+}
+function deskUp() { return S.me.ka === 'full' && S.me.kaSec.indexOf('admin') >= 0; }
+function vUpload() {
+  if (!B.R.cfg && !B.E.cfg) getPart('cfg');
+  var x = B.up, h = '<div class="hdr"><h1>Uploads</h1></div><div class="cd"><b>Trading calls</b><div class="mut">From kediaadvisory.com: Trading Call Analysis, export Excel. One file is enough for ' + (deskUp() ? 'both Commodity Live and the KA Technical Dashboard.' : 'Commodity Live.') + '</div><div class="row"><label class="b f s">Choose Excel file<input type="file" id="uf" accept=".xlsx,.xls,.csv" hidden></label><span class="mut">' + esc(x ? x.name : 'No file chosen') + '</span></div>' + (x && x.busy ? '<div class="note">' + esc(x.busy) + '</div>' : '') + (x && x.err ? '<div class="err">' + esc(x.err) + '</div>' : '') + '</div>';
+  if (x && x.done) h += '<div class="cd"><b style="color:var(--ok)">' + esc(x.done) + '</b></div>';
+  if (!x || !x.b) return h;
+  var ks = Object.keys(x.b.data).sort(), sk = Object.keys(x.b.skip);
+  if (!x.done) h += '<div class="cd"><b>Where should these calls go?</b><label class="k"><input type="checkbox" id="u1"' + (x.cl ? ' checked' : '') + '>Commodity Live (MCX, NCDEX and international calls only)</label>' + (deskUp() ? '<label class="k"><input type="checkbox" id="u2"' + (x.ka ? ' checked' : '') + '>KA Technical Dashboard (all calls, for the whole team)</label>' : '') + '<div class="row"><button class="b f" data-a="upgo">Upload</button></div></div>';
+  return h + '<div class="hdr h"><h2>What is in the file</h2>' + share('up', true) + '</div><p class="mut" style="margin-bottom:10px">' + x.b.rows.toLocaleString('en-IN') + ' calls, ' + x.b.open.toLocaleString('en-IN') + ' open. ' + x.b.comm.toLocaleString('en-IN') + ' are commodity calls.' + (sk.length ? ' Left out, no page for: ' + sk.map(function (k) { return esc(k) + ' ' + x.b.skip[k]; }).join(', ') + '.' : '') + '</p>' + table('up', 'Calls for Commodity Live', ['Commodity', 'Open calls', 'Closed calls shown', 'All calls in the file'], ks.map(function (k) { var d = x.b.data[k]; return { t: ['<b>' + esc(commName(k)) + '</b>', d.open.length, d.closed.length, d.stats.all] }; }), 'No commodity call in this file.');
+}
+/* the same file is given to the dashboard's own upload, so its own safety questions stay */
+function feedDesk(file) {
+  B.noLive = file.name; B.noLiveAt = Date.now();
+  go('desk'); var t0 = Date.now(); toast('Opening the KA Technical Dashboard for the same file…');
+  (function look() {
+    var f = frames.desk, w = f && f.el.contentWindow, d = null; try { d = w && w.__kpReady ? w.document : null; } catch (e) {}
+    var i = d && d.getElementById('ocFile');
+    if (i) { var t = d.querySelector('[data-tab="admin"]'), x = new w.DataTransfer(); if (t) t.click(); x.items.add(new w.File([file], file.name, { type: file.type, lastModified: file.lastModified })); i.files = x.files; i.dispatchEvent(new w.Event('change')); return toast('The file is given to the KA Technical Dashboard. Please check its message.'); }
+    if (Date.now() - t0 < 120000 && page() === 'desk') return setTimeout(look, 500); if (page() === 'desk') toast('Please choose the file once more in Admin uploads here.', true);
+  })();
+}
+
+/* ---------- 5 website data ---------- */
+function vData() {
+  var l = DATA_SUB.filter(function (x) { return isAdm() || (x[0] !== 'news' && x[0] !== 'duty'); }), k = l.some(function (x) { return x[0] === B.sub; }) ? B.sub : 'notes', t = l.filter(function (x) { return x[0] === k; })[0][1]; B.sub = k;
+  var btn = { notes: share('notes', true) + '<button class="b f s" data-a="nnew">+ Add note</button>', links: share('links', true) + '<button class="b f s" data-a="lnew">+ Add link</button>', news: share('news', true) + '<button class="b f s" data-a="rnew">+ Add rule</button>', duty: share('duty'), how: '' }[k];
+  return chips(l, k, 'dsub') + '<div class="hdr"><h1>' + t + '</h1>' + (B.R[k] ? btn : '') + '</div>' + part(k, { notes: dNotes, links: dLinks, news: dNews, duty: dDuty, how: dHow }[k]);
+}
+var ALERT = { 'ALERT:BREAKING': 'Breaking news', 'ALERT:ECO': 'Economic data alert', 'ALERT:TECH': 'Technical alert', IBJA: 'IBJA rate' };
+function dNotes(j) { return '<p class="mut p">Short points with date and source. They show in the Desk view of Commodity Live.</p>' + table('notes', 'Desk notes', ['Point', 'Commodity', 'Date', 'Source', 'By', ''], j.notes.map(function (x) { return { t: ['<b>' + esc([ALERT[x.head] || x.head, x.val].filter(Boolean).join(' · ') || 'Note') + '</b><small>' + esc(x.text) + (x.tone ? ' (' + (x.tone === 'up' ? 'supportive' : 'pressure') + ')' : '') + '</small>', esc(inComm(j, x.ck)), dt(x.d), esc(x.src || '–'), esc(x.by), '<button class="lk" data-a="ndel" data-v="' + esc(x.id) + '">Delete</button>'] }; }), 'No notes yet.'); }
+function allComm(j) { return [['ALL', 'All commodities']].concat(j.comm); }
+function vNewNote() { var j = B.R.notes; return '<h2>Add note</h2>' + sel('d1', 'Type', [['', 'Desk note'], ['ALERT:BREAKING', 'Breaking news'], ['ALERT:ECO', 'Economic data alert'], ['ALERT:TECH', 'Technical alert']], '') + sel('d2', 'Commodity', allComm(j), 'ALL') + inp('d3', 'Heading (not for alerts)', '', 'maxlength="60" placeholder="PBoC buying (Oct)"') + inp('d4', 'Big figure (if any)', '', 'maxlength="40" placeholder="+25.8 t"') + fld('d5', 'Point', '<textarea class="i" id="d5" rows="3" maxlength="400"></textarea>') + inp('d6', 'Source', '', 'maxlength="120" placeholder="China Daily, 8 Nov"') + inp('d7', 'Date', S.P.today, 'type="date"') + sel('d8', 'Effect on price', [['', 'Neutral'], ['up', 'Supportive'], ['dn', 'Pressure']], '') + '<div class="bt"><button class="b f" data-a="nsave">Add note</button><button class="b" data-a="close">Close</button></div>'; }
+function dLinks(j) {
+  var f = B.link, s = f.s.toLowerCase(), cnt = {}; j.links.forEach(function (x) { cnt[x.ck] = (cnt[x.ck] || 0) + 1; });
+  var none = j.comm.filter(function (c) { return !cnt[c[0]]; }), l = j.links.filter(function (x) { return (!f.ck || x.ck === f.ck || x.ck === 'ALL') && (!s || [x.name, x.link, x.what, x.type].join(' ').toLowerCase().indexOf(s) >= 0); }).sort(function (a, b) { return inComm(j, a.ck).localeCompare(inComm(j, b.ck)) || a.name.localeCompare(b.name); });
+  return '<p class="mut p">Websites, news feeds, X and Telegram pages for each commodity. The team sees them in the Desk view. ' + j.links.length + ' links.' + (none.length ? ' No link yet: ' + none.slice(0, 6).map(function (c) { return esc(c[1]); }).join(', ') + (none.length > 6 ? ' and ' + (none.length - 6) + ' more' : '') + '.' : '') + '</p><div class="fl"><select class="i" id="lk" aria-label="Commodity" style="max-width:260px">' + opt(allComm(j).filter(function (c) { return cnt[c[0]]; }).map(function (c) { return [c[0], c[1] + ' (' + cnt[c[0]] + ')']; }), f.ck, 'Every link') + '</select><input class="i" id="q" placeholder="Search" aria-label="Search" value="' + esc(f.s) + '"></div>' +
+    table('links', 'Source links', ['Source', 'Commodity', 'Type', 'What it tells', 'Updated till', ''], l.map(function (x) { return { t: ['<b>' + esc(x.name) + '</b><small>' + ext(x.link, x.link.replace(/^https?:\/\//, '')) + '</small>', esc(inComm(j, x.ck)), esc(x.type) + (x.stories ? '<small>' + esc(x.stories) + ' stories</small>' : ''), esc(x.what || '–'), dt(x.till) || '–', '<button class="lk" data-a="ledit" data-v="' + esc(x.id) + '">Edit</button><button class="lk" data-a="ldel" data-v="' + esc(x.id) + '">Delete</button>'] }; }), 'No links here.');
+}
+function vLink() { var j = B.R.links, x = B.lid ? j.links.filter(function (y) { return y.id === B.lid; })[0] || {} : { ck: B.link.ck || 'ALL', type: 'Website' }; return '<h2>' + (B.lid ? 'Edit link' : 'Add link') + '</h2>' + sel('l1', 'Commodity', allComm(j), x.ck) + sel('l2', 'Type', j.types, x.type) + inp('l3', 'Link', x.link, 'maxlength="400" placeholder="www.mpob.gov.my or @handle"') + inp('l4', 'Name (empty = from the link)', x.name, 'maxlength="80"') + fld('l5', 'What it tells', '<textarea class="i" id="l5" rows="3" maxlength="300">' + esc(x.what || '') + '</textarea>') + inp('l6', 'Updated till', x.till, 'type="date"') + '<div class="note">Stories from a website, newspaper or RSS feed also go into the News of this commodity.</div><div class="bt"><button class="b f" data-a="lsave">Save</button><button class="b" data-a="close">Close</button></div>'; }
+function ruleKind(r) { return r.kind === 'rss' ? 'RSS link' : r.kind === 'keyword' ? 'Word' : 'Website or source'; }
+function dNews(j) {
+  var n = B.news;
+  return '<p class="mut p">Add or block sources for the News of Commodity Live. News of the last 14 days is shown, and news with "kedia" in it is never shown.</p>' + table('news', 'News rules', ['Rule', 'What it does', 'For', 'Status', 'By', ''], j.rules.map(function (r) { return { t: ['<b style="overflow-wrap:anywhere">' + esc(r.value) + '</b><small>' + ruleKind(r) + (r.note ? ' · ' + esc(r.note) : '') + '</small>', r.type === 'exclude' ? pill('Block', 'r') : pill('Add', 'g'), esc(inComm(j, r.ck)), r.on ? 'On' : 'Off', esc(r.by), '<button class="lk" data-a="rtog" data-v="' + esc(r.id) + '">' + (r.on ? 'Turn off' : 'Turn on') + '</button><button class="lk" data-a="rdel" data-v="' + esc(r.id) + '">Delete</button>'] }; }), 'No rules yet.') +
+    '<div class="cd" style="margin-top:20px"><b>Check the news now</b><div class="row"><select class="i" id="nw" aria-label="Commodity" style="max-width:260px">' + opt(j.comm, n ? n.ck : 'GOLD') + '</select><button class="b s" data-a="nshow">Show news</button></div>' + (n ? n.items.length ? n.items.map(function (x) { return '<div class="nws">' + ext(x.link, x.title) + '<small class="mut"> ' + esc(x.source) + (x.ts ? ', ' + dt(new Date(x.ts * 1000 + 19800000).toISOString()) : '') + '</small></div>'; }).join('') : '<div class="mut" style="margin-top:10px">No news now.</div>' : '') + '</div>';
+}
+function vRule() { return '<h2>Add rule</h2>' + sel('r1', 'What should it do?', [['include', 'Add news from it'], ['exclude', 'Block it']], 'include') + sel('r2', 'Type', [['site', 'Website (to block: also a source name)'], ['rss', 'RSS link'], ['keyword', 'Word']], 'site') + inp('r3', 'Website, link or word', '', 'maxlength="300" placeholder="reuters.com"') + sel('r4', 'For', allComm(B.R.news), 'ALL') + inp('r5', 'Note (if any)', '', 'maxlength="200"') + '<div class="bt"><button class="b f" data-a="rsave">Add rule</button><button class="b" data-a="close">Close</button></div>'; }
+function dDuty(j) { return '<p class="mut p">Used to compare MCX with the import cost. Leave a box empty to use our normal value. GST is not included.' + (j.at ? ' Last saved ' + dtt(new Date(j.at * 1000 + 19800000).toISOString().replace('T', ' ')) + (j.by ? ' by ' + esc(j.by) : '') + '.' : '') + '</p>' + table('duty', 'Import duty', ['Commodity', 'Normal value', 'Duty in use (%)'], j.comm.map(function (c) { return { t: ['<b>' + esc(c[1]) + '</b>', c[2] + '%', '<input class="i dy" type="number" min="0" max="100" step="0.25" data-k="' + esc(c[0]) + '" aria-label="Duty for ' + esc(c[1]) + '" value="' + (j.duty[c[0]] == null ? '' : j.duty[c[0]]) + '" placeholder="' + c[2] + '">'] }; }), 'Nothing here.') + '<div class="bt" style="margin-top:16px"><button class="b f" data-a="dsave">Save import duty</button></div>'; }
+function dHow(j) {
+  var s = B.how.toLowerCase(), l = j.how.filter(function (x) { return !s || (x.t + ' ' + x.b).toLowerCase().indexOf(s) >= 0; });
+  return '<p class="mut p">How every number in Commodity Live is worked out. Only the team sees this.</p><div class="fl"><input class="i" id="q" placeholder="Search, for example lease or parity" aria-label="Search" value="' + esc(B.how) + '"></div>' + (l.length ? l.map(function (x) { return '<details class="cd hw"><summary><b>' + esc(x.t) + '</b> <span class="mut">' + dt(x.d) + '</span></summary><div>' + x.b + '</div></details>'; }).join('') : '<div class="cd mut">Nothing found.</div>') +
+    (isAdm() ? '<details class="cd hw"><summary><b>What is live, and where it comes from</b></summary><div class="row" style="margin-bottom:12px">' + share('live', true) + '</div>' + table('live', 'What is live in Commodity Live', ['Part of the page', 'Status', 'Where it comes from'], j.live.map(function (r) { return { t: ['<span>' + r[0] + '</span>', r[1], r[2]] }; }), '') + '</details>' : '');
+}
+
+/* ---------- 6 reports and settings ---------- */
+function vReports() { var k = REP_SUB.some(function (x) { return x[0] === B.sub; }) ? B.sub : 'sales'; B.sub = k; return chips(REP_SUB, k, 'rsub') + { sales: vSales, plans: vPlans, log: vLog, set: vSet }[k](); }
+function period(k) {
+  var t = S.P.today, y = +t.slice(0, 4), m = +t.slice(5, 7), f = t; if (k === 'tm') f = t.slice(0, 8) + '01'; if (k === 'tq') f = y + '-' + p2(Math.floor((m - 1) / 3) * 3 + 1) + '-01'; if (k === 'fy') f = (m > 3 ? y : y - 1) + '-04-01'; if (k === 'all') f = S.P.plans.reduce(function (a, p) { return String(p.at).slice(0, 10) < a ? String(p.at).slice(0, 10) : a; }, t);
+  if (k === 'lm') { f = new Date(Date.UTC(y, m - 2, 1)).toISOString().slice(0, 10); t = new Date(Date.UTC(y, m - 1, 0)).toISOString().slice(0, 10); } B.sp.from = f; B.sp.to = t; B.sp.k = k;
+}
+function vSales() {
+  var P = B.sp; if (!P.from) period('tm');
+  var inP = function (d) { d = String(d || '').slice(0, 10); return d >= P.from && d <= P.to; }, rows = {}, by = {}, first = {}, row = function (n) { return rows[n] || (rows[n] = { n: n, c: 0, a: 0, s: 0, nw: 0, pd: 0, np: 0, rn: 0, amt: 0, all: 0 }); }, rm = function (u) { return nameOf(u[P.by]) || 'No RM'; };
+  S.P.users.filter(function (u) { return !isTeam(u); }).forEach(function (u) { by[u.id] = u; var r = row(rm(u)); r.c++; if (!over(u) && u.status === 'active') r.a++; if (soon(u)) r.s++; if (inP(u.created)) r.nw++; });
+  S.P.plans.slice().reverse().forEach(function (p) { var u = by[p.uid]; if (!u) return; var r = row(rm(u)), paid = p.plan !== FREE && p.amount > 0, f = paid && !first[p.uid]; if (f) first[p.uid] = 1; r.all += p.amount; if (!inP(p.at)) return; r.amt += p.amount; if (paid) { r.pd++; if (f) r.np++; else r.rn++; } });
+  var L = Object.keys(rows).map(function (k) { return rows[k]; }).sort(function (a, b) { return b.amt - a.amt || b.c - a.c; }), T = function (k) { return L.reduce(function (s, r) { return s + r[k]; }, 0); }, ms = [], c = P.from.slice(0, 7);
+  while (c <= P.to.slice(0, 7) && ms.length < 240) { ms.push(c); c = new Date(Date.UTC(+c.slice(0, 4), +c.slice(5, 7), 1)).toISOString().slice(0, 7); } ms = ms.slice(-12);
+  var vs = ms.map(function (m) { return S.P.plans.reduce(function (s, p) { return s + (by[p.uid] && String(p.at).slice(0, 7) === m && inP(p.at) ? p.amount : 0); }, 0); }), mx = Math.max.apply(null, vs.concat(1)), title = 'Sales by RM, ' + dt(P.from) + ' to ' + dt(P.to), cells = function (r) { return [r.c, r.a, r.s, r.nw, r.pd, r.np, r.rn, '<b>' + inr(r.amt) + '</b>', inr(r.all)]; };
+  return '<div class="hdr"><h1>Sales by RM</h1>' + (L.length ? share('sales', true) : '') + '</div>' + chips([['tm', 'This month'], ['lm', 'Last month'], ['tq', 'This quarter'], ['fy', 'This financial year'], ['all', 'All time']], P.k, 'sper') + '<div class="fl wr"><label class="k">From <input class="i" type="date" id="s1" value="' + P.from + '"></label><label class="k">To <input class="i" type="date" id="s2" value="' + P.to + '"></label><select class="i" id="s3" aria-label="Count for" style="max-width:240px">' + opt([['srm', 'Count for Sales RM'], ['vrm', 'Count for Service RM']], P.by) + '</select></div>' +
+    tiles('st', title, [['Amount', inr(T('amt'))], ['Paid plans', T('pd')], ['New paid clients', T('np')], ['Renewals', T('rn')], ['New clients', T('nw')], ['Average per paid plan', T('pd') ? inr(Math.round(T('amt') / T('pd'))) : '–']]) +
+    (ms.length > 1 ? '<div class="hdr h"><h2>Amount by month</h2>' + share('bars') + '</div><div class="cd br" id="x-bars" data-title="Amount by month">' + ms.map(function (m, i) { return '<div><small>' + (vs[i] ? inr(Math.round(vs[i])) : '') + '</small><i style="height:' + Math.round(vs[i] / mx * 120) + 'px"></i><span>' + MON[+m.slice(5, 7) - 1] + ' ' + m.slice(2, 4) + '</span></div>'; }).join('') + '</div>' : '') +
+    '<div style="margin-top:20px">' + table('sales', title, ['RM', 'Clients', 'Active', 'Ending in 7 days', 'New clients', 'Paid plans', 'New paid', 'Renewals', 'Amount', 'All-time amount'], L.map(function (r) { return { t: ['<b>' + esc(r.n) + '</b>'].concat(cells(r)) }; }).concat(L.length > 1 ? [{ c: 'sel', t: ['<b>Total</b>', T('c'), T('a'), T('s'), T('nw'), T('pd'), T('np'), T('rn'), '<b>' + inr(T('amt')) + '</b>', inr(T('all'))] }] : []), 'No clients yet.') + '</div>';
+}
+function vPlans() {
+  var f = B.pl, s = f.s.toLowerCase(), ms = {}; S.P.plans.forEach(function (p) { ms[String(p.at).slice(0, 7)] = 1; });
+  var l = S.P.plans.filter(function (p) { return (!f.m || String(p.at).slice(0, 7) === f.m) && (!s || [p.name, p.plan, p.note, p.mode, p.by].join(' ').toLowerCase().indexOf(s) >= 0); }), pd = l.filter(function (p) { return p.amount > 0; });
+  return '<div class="hdr"><h1>Plan history</h1>' + (l.length ? share('plans', true) : '') + '</div><div class="fl"><select class="i" id="pm" aria-label="Month" style="max-width:200px">' + opt(Object.keys(ms).sort().reverse().map(function (m) { return [m, MON[+m.slice(5) - 1] + ' ' + m.slice(0, 4)]; }), f.m, 'All months') + '</select><input class="i" id="q" placeholder="Search client, plan or note" aria-label="Search" value="' + esc(f.s) + '"></div>' +
+    tiles('ps', 'Plan history', [['Amount', inr(pd.reduce(function (a, p) { return a + p.amount; }, 0))], ['Paid plans', pd.length], ['Plans given', l.length]]) + '<div style="margin-top:16px">' + table('plans', 'Plan history', ['Client', 'Plan', 'From', 'To', 'Amount', 'Paid by', 'Given on', 'By'], l.map(function (p) { return { t: [(U(p.uid) ? nm({ id: p.uid, name: p.name }) : esc(p.name)) + (p.note ? '<small>' + esc(p.note) + '</small>' : ''), esc(p.plan) + (p.period ? '<small>' + esc(p.period) + '</small>' : ''), dt(p.start), dt(p.end), p.amount ? '<b>' + inr(p.amount) + '</b>' : '–', esc(p.mode || '–'), dt(p.at), esc(p.by)] }; }), 'No plans yet. Open a client in People and press "+ Add plan".') + '</div>';
+}
+function vLog() { return '<div class="hdr"><h1>Login history</h1>' + share('log', true) + '</div>' + table('log', 'Login history', ['Time', 'Person', 'What happened', 'Details'], S.P.log.map(function (r) { return { t: [dtt(r.at), esc(r.name), esc(r.event), esc(r.note || '–')] }; }), 'Nothing yet.'); }
+function vSet() {
+  var s = S.P.settings;
+  return '<div class="hdr"><h1>Settings</h1></div><div class="cd" style="max-width:560px"><label class="l" for="sd" style="margin-top:0">Stay logged in on the same browser</label><select class="i" id="sd">' + [7, 15, 30].map(function (d) { return '<option value="' + d + '"' + (s.stayDays === d ? ' selected' : '') + '>' + d + ' days</option>'; }).join('') + '</select><label class="l" for="su">Create account button</label><select class="i" id="su"><option value="on">On: anyone can create an account</option><option value="off"' + (s.signup === 'off' ? ' selected' : '') + '>Off: only admins add people</option></select><div class="row"><button class="b f" data-a="saveset">Save settings</button></div></div>' +
+    '<div class="cd" style="max-width:560px"><b>Phone app logins</b><div class="mut">The phone app still has its own login. Its old Back Panel is needed only for that, until the app moves to this website\'s login.</div><div class="row"><a class="b s" target="_blank" rel="noopener" href="' + COMMODITY_PANEL + '">Open the old Back Panel</a></div></div>';
+}
+
+/* ---------- clicks ---------- */
+function redo(k, p, ok, close) { return p.then(function (j) { B.R[k] = Object.assign({}, B.R[k], j); B.T[k] = Date.now(); if (close) B.dr = null; drawPanel(); toast(ok); }, function (e) { throw new Error(errTxt(e.message)); }); }
+Object.assign(ACT, {
+  reload: function (b) { B.E[b.dataset.v] = ''; drawPanel(); },
+  seg: function (b) { go('panel/people/' + b.dataset.v); }, dsub: function (b) { go('panel/data/' + b.dataset.v); }, rsub: function (b) { go('panel/reports/' + b.dataset.v); },
+  one: function (b) { if (S.tab !== 'people') { S.tab = 'people'; B.sub = ''; S.q = ''; history.pushState(null, '', '#panel/people'); } pick(b.dataset.v); window.scrollTo(0, 0); }, add: function () { pick(''); }, close: function () { S.sel = null; S.pin = ''; B.dr = null; B.ap = null; B.nq = null; drawPanel(); },
+  sw: function (b) {
+    var u = JSON.parse(JSON.stringify(U(b.dataset.v))), k = b.dataset.k, on = b.getAttribute('aria-checked') !== 'true', p = S.P.preset[u.role];
+    if (k === 'cl') u.cl = on; if (k === 'tm') u.tm = on; if (k === 'bp') u.bp = on ? (u.role === 'admin' ? 'full' : 'limited') : 'no';
+    if (k === 'ka') { u.ka = on ? (isTeam(u) ? 'full' : 'view') : 'no'; if (on && !u.kaSec.length) u.kaSec = p.kaSec.length ? p.kaSec.slice() : ['markets', 'reports']; }
+    if (k === 'cl' && on && u.clEnd && u.clEnd < S.P.today) u.clEnd = '';
+    return saveUser(u, u.name + ': ' + { cl: 'Commodity Live', ka: 'KA Technical Dashboard', tm: 'Task Manager', bp: 'Back Panel' }[k] + (on ? ' is on.' : ' is off.')).then(function () { if (S.sel && S.sel.id === u.id) pick(u.id); });
+  },
+  save: function () { readOne(); var u = S.sel; if (u.role === 'new') throw new Error('Please choose who this person is.'); if (u.pickComm && !u.comm.length) throw new Error('Please tick at least one group of commodities, or choose All.'); if (B.ap) throw new Error('The new plan is not saved yet. Please press Save plan or Cancel first.'); return saveUser(u, 'Saved.').then(function (r) { if (r.pin) { S.sel = JSON.parse(JSON.stringify(U(r.id))); S.pin = r.pin; } else S.sel = null; drawPanel(); }); },
+  newpin: function () { var u = S.sel; if (!confirm('Give ' + u.name + ' a new PIN? The old PIN will stop working and they will be logged out.')) return; return call('resetPin', u.id).then(function (r) { S.pin = r.pin; return loadPanel(true).then(drawPanel); }); },
+  blk: function () { var u = S.sel, on = u.status === 'active'; if (on && !confirm('Block ' + u.name + '? They will be logged out and cannot open anything.')) return; return call('block', u.id, on).then(function () { S.sel = null; toast(u.name + (on ? ' is blocked.' : ' is active again.')); return loadPanel(true).then(drawPanel); }); },
+  del: function () { readOne(); B.del = S.sel.id; drawPanel(); $('#dlx').scrollIntoView({ block: 'nearest' }); }, delno: function () { readOne(); B.del = ''; drawPanel(); },
+  delgo: function () { var u = S.sel; return call('delUser', u.id, $('#dla').checked).then(function () { S.sel = null; B.del = ''; toast(u.name + ' is deleted.'); return loadPanel(true).then(drawPanel); }); },
+  noreq: function (b) { return call('noRequest', b.dataset.v).then(function () { if (S.sel) S.sel.asked = []; return loadPanel(true).then(drawPanel); }); },
+  saveset: function () { return call('settings', { stayDays: v('sd'), signup: v('su') }).then(function () { toast('Settings saved.'); return loadPanel(true).then(drawPanel); }); },
+  cpin: function () { return copy(S.pin); },
+  addplan: function () { readOne(); var u = S.sel, t = S.P.today, cont = u.plan && u.plan !== FREE && u.clEnd && u.clEnd >= t; B.ap = { plan: u.plan && u.plan !== FREE ? u.plan : 'Basic', per: '1', start: cont ? plus(u.clEnd, 1) : t, end: '', amount: '', mode: '', note: '', cont: cont }; apEnd(); drawPanel(); $('#apx').scrollIntoView({ block: 'nearest' }); },
+  noplan: function () { readOne(); B.ap = null; drawPanel(); },
+  saveplan: function () {
+    readOne(); var u = S.sel, a = B.ap; if (a.per !== 'own') a.period = $('#apR').selectedOptions[0].textContent; else a.period = (dn(a.end) - dn(a.start) + 1) + ' days';
+    return call('addPlan', u.id, a).then(function () { return loadPanel(true); }).then(function () { var n = U(u.id); ['plan', 'clEnd', 'cl', 'role', 'asked'].forEach(function (k) { u[k] = n[k]; }); B.ap = null; drawPanel(); toast('Plan saved: ' + u.name + ', ' + a.plan + ' till ' + dt(a.end) + '.'); });
+  },
+  delplan: function (b) {
+    var p = S.P.plans.filter(function (x) { return x.id === b.dataset.v; })[0], u = S.sel; if (!p || !confirm('Delete this plan line?\n\n' + p.plan + ', ' + dt(p.start) + ' to ' + dt(p.end) + (p.amount ? ', ' + inr(p.amount) : '') + '\n\nIt is also taken out of the reports.')) return; readOne();
+    return call('delPlan', p.id).then(function (r) { return loadPanel(true).then(function () { var n = U(u.id); u.plan = n.plan; u.clEnd = n.clEnd; drawPanel(); toast(r.cur ? 'Line deleted. Access is now till ' + (dt(r.end) || 'no end date') + '.' : 'Line deleted. The access is not changed.'); }); });
+  },
+  /* queries */
+  qtype: function (b) { B.q.type = b.dataset.v; drawPanel(); }, qst: function (b) { B.q.st = b.dataset.v; drawPanel(); },
+  qopen: function (b) { if (S.tab !== 'queries') { S.tab = 'queries'; B.sub = ''; history.pushState(null, '', '#panel/queries'); } openQ(b.dataset.v); },
+  qnew: function (b) { var u = b.dataset.v && U(b.dataset.v); if (S.tab !== 'queries') { S.tab = 'queries'; B.sub = ''; history.pushState(null, '', '#panel/queries'); } if (!B.R.cfg) getPart('cfg'); B.qd = null; B.qid = ''; B.nq = { c: u ? { Email: u.email || 'id:' + u.id, Name: u.name, Mobile: u.mobile } : null, s: '', type: isAn() ? 'view' : 'service', com: 'Gold', hz: 'Today', cat: 'Other', text: '' }; drawer(vNewQ); },
+  nqpick: function (b) { readQ(); B.nq.c = b.dataset.v ? qClients().filter(function (c) { return c.Email === b.dataset.v; })[0] : null; drawPanel(); },
+  nqsave: function () {
+    readQ(); var n = B.nq, t = n.text.trim(), vw = n.type === 'view'; if (!n.c) throw new Error('Please choose the client from the list.'); if (t.length < 5) throw new Error('Please write the question.');
+    return staff('qa_new', { email: n.c.Email, type: n.type, text: t, subject: t.slice(0, 140), category: vw ? '' : n.cat, commodity: vw ? n.com : '', horizon: vw ? n.hz : '' }).then(function (j) { B.nq = null; B.dr = null; B.q.type = n.type; B.q.st = 'open'; return getPart('queries').then(function () { drawPanel(); toast('Query ' + j.id + ' is added. It is with ' + j.assigned + '.'); }); }, function (e) { throw new Error(errTxt(e.message)); });
+  },
+  qsend: function () {
+    readQ(); var q = B.R.queries.queries.filter(function (x) { return x.ID === B.qid; })[0], D = B.qd, t = D.text.trim(), good = q.Type === 'view' && D.good !== (q.Shared === 'yes'); if (!t && !D.st && !D.asg && !good) throw new Error('Please write a reply or change something first.');
+    return staff('qa_act', { id: q.ID, text: t, kind: D.kind, status: D.st || undefined, assign: D.asg || undefined, shared: good ? D.good : undefined }).then(function () { return getPart('queries'); }).then(function () { if (B.R.queries.queries.some(function (x) { return x.ID === q.ID; })) openQ(q.ID); else { B.dr = null; drawPanel(); } toast(t && D.kind === 'msg' ? 'Answer saved.' : 'Saved.'); });
+  },
+  /* uploads */
+  upgo: function () {
+    var x = B.up, c1 = $('#u1').checked, c2 = !!($('#u2') && $('#u2').checked); if (!c1 && !c2) throw new Error('Please tick where the calls should go.'); if (c1 && !Object.keys(x.b.data).length) throw new Error('There is no commodity call in this file.');
+    x.cl = c1; x.ka = c2; x.err = '';
+    return (c1 ? staff('admin_upload', { data: x.b.data }) : Promise.resolve(null)).then(function (j) { x.done = j ? 'Done: calls of ' + j.commodities + ' commodities are live in Commodity Live.' : 'The file is given to the KA Technical Dashboard.'; drawPanel(); if (j) toast('Commodity Live has the new calls.'); if (c2) feedDesk(x.file); }, function (e) { x.err = errTxt(e.message) + (c2 ? ' Nothing was sent. To fill only the KA Technical Dashboard, take the first tick away.' : ''); drawPanel(); });
+  },
+  /* website data */
+  nnew: function () { drawer(vNewNote); }, nsave: function () { if (!v('d5')) throw new Error('Please write the point.'); return redo('notes', staff('admin_notes', { op: 'add', ck: v('d2'), head: v('d1') || v('d3'), val: v('d4'), text: v('d5'), src: v('d6'), d: v('d7'), tone: v('d8') }), 'Note added.', true); },
+  ndel: function (b) { if (confirm('Delete this note?')) return redo('notes', staff('admin_notes', { op: 'delete', id: b.dataset.v }), 'Note deleted.'); },
+  lnew: function () { B.lid = ''; drawer(vLink); }, ledit: function (b) { B.lid = b.dataset.v; drawer(vLink); },
+  lsave: function () { if (!v('l3')) throw new Error('Please type the link.'); return redo('links', staff('admin_sources', { op: B.lid ? 'edit' : 'add', id: B.lid, ck: v('l1'), type: v('l2'), link: v('l3'), name: v('l4'), what: v('l5'), till: v('l6') }), 'Link saved.', true); },
+  ldel: function (b) { var x = B.R.links.links.filter(function (y) { return y.id === b.dataset.v; })[0]; if (confirm('Delete the link "' + (x ? x.name : '') + '"?')) return redo('links', staff('admin_sources', { op: 'delete', id: b.dataset.v }), 'Link deleted.'); },
+  rnew: function () { drawer(vRule); }, rsave: function () { if (!v('r3')) throw new Error('Please type a website, link or word.'); return redo('news', staff('admin_news', { op: 'add', type: v('r1'), kind: v('r2'), value: v('r3'), ck: v('r4'), note: v('r5') }), 'Rule added.', true); },
+  rtog: function (b) { return redo('news', staff('admin_news', { op: 'toggle', id: b.dataset.v }), 'Rule changed.'); }, rdel: function (b) { if (confirm('Delete this rule?')) return redo('news', staff('admin_news', { op: 'delete', id: b.dataset.v }), 'Rule deleted.'); },
+  nshow: function () { return staff('admin_news', { op: 'preview', ck: v('nw') }).then(function (j) { B.news = j; drawPanel(); }); },
+  dsave: function () { var d = {}; [].forEach.call(document.querySelectorAll('.dy'), function (i) { if (i.value.trim() !== '') { if (!(+i.value >= 0 && +i.value <= 100)) throw new Error('Duty must be from 0 to 100.'); d[i.dataset.k] = +i.value; } }); return redo('duty', staff('admin_settings', { op: 'save', duty: d }), 'Import duty saved.'); },
+  sper: function (b) { period(b.dataset.v); drawPanel(); },
+  /* copy, picture, Excel */
+  copy: function (b) { var e = $('#x-' + b.dataset.v), t = e.dataset.title + ' · ' + dt(S.P.today) + '\n'; t += e.tagName === 'TABLE' ? grid(e).map(function (r) { return r.join(' | '); }).join('\n') : [].map.call(e.children, function (c) { return c.lastChild.textContent + ': ' + c.firstChild.textContent; }).join('\n'); return copy(t); },
+  csv: function (b) { var e = $('#x-' + b.dataset.v), t = '\ufeff' + grid(e).map(function (r) { return r.map(function (c) { c = c.replace(/₹/g, ''); return '"' + (/^[=+@\-]/.test(c) && !/^-?[\d.,]+$/.test(c) ? "'" : '') + c.replace(/"/g, '""') + '"'; }).join(','); }).join('\r\n'), a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([t], { type: 'text/csv' })); a.download = 'KEDIA ' + e.dataset.title.replace(/[\\/:*?"<>|]/g, ' ') + ' ' + S.P.today + '.csv'; a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000); },
+  img: function (b) { return image($('#x-' + b.dataset.v)); }
+});
+WAIT.push('delgo', 'sw', 'save', 'newpin', 'blk', 'noreq', 'saveset', 'img', 'saveplan', 'delplan', 'nqsave', 'qsend', 'upgo', 'nsave', 'ndel', 'lsave', 'ldel', 'rsave', 'rtog', 'rdel', 'nshow', 'dsave');
+function grid(e) { return [].map.call(e.rows, function (r) { return [].filter.call(r.cells, function (c) { return !c.classList.contains('x'); }).map(cell); }); }
+function cell(c) { var s = $('.sw', c), i = $('input', c), n = [].map.call(c.querySelectorAll('small'), function (x) { return x.textContent; }).join(', '); if (i) return i.value || i.placeholder; if (s) return (s.getAttribute('aria-checked') === 'true' ? 'Yes' : 'No') + (n ? ' (' + n + ')' : ''); return n ? c.firstChild.textContent + ' (' + n + ')' : c.textContent; }
+function copy(t) { return navigator.clipboard.writeText(t).then(function () { toast('Copied.'); }, function () { var a = document.createElement('textarea'); a.value = t; document.body.appendChild(a); a.select(); document.execCommand('copy'); a.remove(); toast('Copied.'); }); }
+function image(e) {
+  return script('lib/html2canvas.js', 'html2canvas', 'Could not make the picture.').then(function () {
+    var w = document.createElement('div'), x = e.cloneNode(true); x.removeAttribute('id'); x.classList.remove('pp');
+    [].forEach.call(x.querySelectorAll('.sw'), function (s) { var t = document.createElement('b'), y = s.getAttribute('aria-checked') === 'true'; t.textContent = y ? 'Yes' : 'No'; t.style.color = y ? '#2E7D32' : '#566072'; s.replaceWith(t); });
+    [].forEach.call(x.querySelectorAll('input'), function (s) { s.replaceWith(document.createTextNode(s.value || s.placeholder)); }); [].forEach.call(x.querySelectorAll('.x'), function (s) { s.remove(); }); [].forEach.call(x.querySelectorAll('.nm'), function (s) { s.style.textDecoration = 'none'; });
+    w.style.cssText = 'position:absolute;left:-9999px;top:0;width:1100px;background:#fff;font-size:16px'; w.innerHTML = '<div style="display:flex;align-items:center;gap:20px;padding:16px 24px;border-bottom:3px solid #E8A317"><img src="' + LOGO + '" style="height:46px"><b style="font-size:22px;color:#153158">' + esc(e.dataset.title) + '</b><span style="margin-left:auto">' + dt(S.P.today) + '</span></div><div class="bx" style="padding:20px 24px"></div><div style="padding:10px 24px 16px;font-size:14px;color:#566072">Kedia Stocks and Commodities Research Pvt Ltd · SEBI Reg. No. INH000006156</div>';
+    $('.bx', w).appendChild(x); document.body.appendChild(w);
+    return window.html2canvas(w, { scale: 2, backgroundColor: '#ffffff' }).then(function (c) { w.remove(); return new Promise(function (r) { c.toBlob(r, 'image/png'); }); }).then(function (b) { var a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'KEDIA ' + e.dataset.title.replace(/[\\/:*?"<>|]/g, ' ') + ' ' + S.P.today + '.png'; a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000); });
+  });
+}
+document.addEventListener('change', function (ev) {
+  var t = ev.target; if (page() !== 'panel' || !S.P) return;
+  if (t.id === 'uf') {
+    var f = t.files[0]; t.value = ''; if (!f) return; var x = B.up = { name: f.name, file: f, busy: 'Reading the Excel. A big file can take a minute.', cl: true, ka: deskUp() }; drawPanel();
+    return void (B.R.cfg ? Promise.resolve() : getPart('cfg')).then(function () { return new Promise(function (r) { setTimeout(r, 60); }); }).then(function () { return readXl(f); }).then(function (rows) { x.b = buildCalls(rows); }).catch(function (e) { x.err = e.message; }).then(function () { x.busy = ''; if (B.up === x && page() === 'panel') drawPanel(); });
+  }
+  if (t.id === 'qm') { B.q.mine = t.checked; return drawPanel(); } if (t.id === 'lk') { B.link.ck = t.value; return drawPanel(); } if (t.id === 'pm') { B.pl.m = t.value; return drawPanel(); }
+  if (t.id === 's1' || t.id === 's2') { if (!t.value) return; B.sp[t.id === 's1' ? 'from' : 'to'] = t.value; if (B.sp.from > B.sp.to) { var z = B.sp.from; B.sp.from = B.sp.to; B.sp.to = z; } B.sp.k = ''; return drawPanel(); } if (t.id === 's3') { B.sp.by = t.value; return drawPanel(); }
+  if (t.name === 'qk') { readQ(); B.qd.kind = t.value; return; } if (t.name === 'nty') { readQ(); B.nq.type = t.value; return drawPanel(); }
+  if (!S.sel || !t.closest('.dt')) return; readOne();
+  if (/^ap[PRSE]$/.test(t.id)) { if (t.id === 'apE') B.ap.per = 'own'; if (t.id === 'apS') B.ap.cont = false; if (t.id === 'apP' && t.value === FREE) B.ap.per = '3'; apEnd(); $('#apR').value = B.ap.per; $('#apE').value = B.ap.end; $('#apT').innerHTML = apTxt(); return; }
+  if (t.name === 'role') return role(t.value);
+  if (t.name === 'comm') { S.sel.pickComm = t.value === 'some'; if (!S.sel.pickComm) S.sel.comm = []; return drawPanel(); }
+  if (t.name === 'ka') { S.sel.ka = t.value; if (t.value !== 'no' && !S.sel.kaSec.length) S.sel.kaSec = ['markets', 'reports']; return drawPanel(); }
+  var c = t.dataset.c; if (!c) return; var flip = function (l, s) { return l.filter(function (y) { return y !== s; }).concat(t.checked ? [s] : []); };
+  if (c.indexOf('s:') === 0) S.sel.kaSec = flip(S.sel.kaSec, c.slice(2)); else if (c.indexOf('g:') === 0) S.sel.comm = flip(S.sel.comm, c.slice(2));
+  else if (c === 'bp') S.sel.bp = t.checked ? 'limited' : 'no'; else { S.sel[c] = t.checked; if (c === 'cl') drawPanel(); }
+});
+document.addEventListener('input', function (ev) {
+  var t = ev.target; if (page() !== 'panel' || !S.P) return;
+  if (t.id === 'nc') { B.nq.s = t.value; $('#nl').innerHTML = nqList(); return; }
+  if (t.id !== 'q') return; readOne(); readQ();
+  if (S.tab === 'people') S.q = t.value; else if (S.tab === 'queries') B.q.s = t.value; else if (S.tab === 'reports') B.pl.s = t.value; else if (B.sub === 'how') B.how = t.value; else B.link.s = t.value; drawPanel();
+});
+
+document.addEventListener('click', function (ev) {
+  var b = ev.target.closest('[data-a]'); if (!b || !ACT[b.dataset.a] || b.disabled) return;
+  var wait = WAIT.indexOf(b.dataset.a) >= 0; if (wait && S.busy) return;
+  if (wait) { S.busy = true; b.disabled = true; }
+  Promise.resolve().then(function () { return ACT[b.dataset.a](b); }).catch(function (e) { toast(e.message, true); }).then(function () { if (wait) { S.busy = false; if (b.isConnected) b.disabled = false; } });
+});
+/* ---------- start ---------- */
+if (TEST) document.body.insertAdjacentHTML('beforeend', '<div id="test">ON THIS PC ONLY</div>');
+S.tok = get('kp-token');
+if (!S.tok) route(); else { $('#app').innerHTML = '<div class="pg"><main class="hm mut">Opening…</main></div>'; api('me', S.tok).then(function (m) { S.me = m; route(); }).catch(function (e) { if (S.tok) $('#app').innerHTML = '<div class="pg"><main class="hm"><p>' + esc(e.message) + '</p><button class="b" onclick="location.reload()">Try again</button></main></div>'; }); }
+})();
+</script>
+</body>
+</html>
