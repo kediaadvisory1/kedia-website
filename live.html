@@ -2569,9 +2569,9 @@ const DK_PM_SYMS = ['TVC:GOLD', 'TVC:SILVER', 'FX:USDINR', 'FX_IDC:USDCNY', 'AME
    sub-tabs (fewer tabs); agri: Seasonality + Weather + Drivers & outlook = Data analysis; "What is live" = admin login only */
 const dkTabs = k => dkIsME(k)
   ? [['ov', 'Overview'], ['ch', 'Chart & curve'], ['rt', 'Opportunities']].concat(DK_STK.includes(k) ? [['sk', /CRUDE|GAS/.test(k) ? 'Inventories' : DK_PM[k] ? 'Stocks & flows' : 'Stocks & spreads']] : [])
-    .concat([['an', 'Data analysis'], ['nw', 'News'], ['kc', 'KEDIA View']], [])
+    .concat([['an', 'Data analysis'], ['nw', 'News'], ['kc', 'KEDIA View']], dkStaff() && parent.__kpLive.me().menus.indexOf('queries') >= 0 ? [['cq', cqTabName()]] : [])
   : [['ov', 'Overview'], ['ch', 'Chart & curve'], ['rt', 'Spot & basis'], ['da', 'Arrivals & trade'], ['dm', 'Demat stock'], ['an', 'Data analysis'], ['nw', 'News'], ['kc', 'KEDIA View']]
-    .concat([]);     /* 10-Dec-2026 (user): Client queries = staff only */
+    .concat(dkStaff() && parent.__kpLive.me().menus.indexOf('queries') >= 0 ? [['cq', cqTabName()]] : []);     /* 10-Dec-2026 (user): Client queries = staff only */
 /* 6-Dec-2026 (user): CPO / edible oils get "Edible oil drivers" first; staff get "Sources" last (team source links + automatic sources) */
 const HTTPS = 'https:' + '/' + '/';           /* no double slash in the page script (Google cuts it there) */
 const DK_OIL = ['CPO', 'SOYOIL', 'SUNOIL', 'COTWASOIL'];
@@ -2771,7 +2771,7 @@ function dkBody() {
    Same rules as the back panel: analyst = view questions; RM = own clients' service issues; admin = all, can assign. */
 const dkStaff = () => !AUTH_ON || !!(ME && ['admin', 'rm', 'analyst'].includes(ME.role));
 const CQ = { d: null, t: 0, busy: false, type: 'view', st: 'open', mine: false, q: '', cl: null };
-let cqApi = o => authCall(Object.assign({ token: TOKEN }, o));        /* let: a test page can swap it */
+let cqApi = o => parent.__kpLive.query(o);        /* let: a test page can swap it */
 const cqOpen = q => q.Status === 'Open' || q.Status === 'In progress';
 const cqAge = q => { const t = Date.parse(String(q.Updated || q.Created).replace(' ', 'T') + '+05:30'); return isNaN(t) ? 0 : (Date.now() - t) / 3600000; };
 const cqRole = () => (CQ.d && CQ.d.me && CQ.d.me.role) || (ME && ME.role) || 'admin';
@@ -2874,7 +2874,7 @@ async function cqNew() {
   if (!$('cqC')) return;
   let picked = null; const cl = CQ.cl, norm = v => String(v || '').toLowerCase().trim(), dg = v => String(v || '').replace(/\D/g, '');
   /* 10-Dec-2026 (user: "query not coming"): say how many clients are in the list and why a number is not found (team logins are not clients; an RM sees own clients only) */
-  const rmOnly = cqRole() === 'rm', none = `No client with this name / mobile. Team logins (admin, RM, analyst) are not clients${rmOnly ? ', and you see only your own clients' : ''}. Add the person as a client in the back panel (Subscribers List) first.`;
+  const rmOnly = cqRole() === 'rm', none = `No client with this name / mobile. Team logins (admin, RM, analyst) are not clients${rmOnly ? ', and you see only your own clients' : ''}. Add the person in the Back Panel (People) first.`;
   const hits = v => { const q = norm(v), d = dg(v); return cl.filter(u => !q || norm(u.Name).includes(q) || norm(u.Email).includes(q) || (d.length >= 3 && dg(u.Mobile).includes(d.length >= 10 ? d.slice(-10) : d))); };
   const setPick = u => { picked = u; const v = $('cqC').value.trim();
     $('cqPick').innerHTML = u ? `✅ <b>${esc(u.Name)}</b> · ${esc(u.Mobile || '—')} · ${esc(u.Email)}` : v && !hits(v).length ? `<span style="color:#B42318">${none}</span>` : `No client chosen yet · ${cl.length} client${cl.length === 1 ? '' : 's'} in your list.`; };
