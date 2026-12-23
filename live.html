@@ -580,6 +580,33 @@ body.dkfsOn { overflow: hidden; }
   .dktiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .dkhp b { font-size: 22px; }
 }
+/* 23-Dec-2026 (user): Guar dashboard - 3 boxes in a row (phone 2) */
+.gdw { width: 100%; max-width: 1040px; justify-self: center; box-sizing: border-box; padding: 14px 16px 16px; } .gdw > .bd { max-height: none; overflow: visible; }
+#deskView .gdw > h4 { color: #1E2761; font-size: 19px; letter-spacing: 0; text-transform: none; border-bottom: 2px solid #E8A317; padding-bottom: 9px; margin-bottom: 12px; } #deskView:not(.lt) .gdw > h4 { color: var(--dtx); }
+#deskView .gdw > h4 small { margin-left: auto; font-size: 12px; color: var(--dmu); }
+.gdg { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 10px; } .gdg .gdb { grid-column: span 3; } .gdg .gdb:nth-child(-n+6), .gdg.g15 .gdb { grid-column: span 4; }      /* 14 boxes = 3 + 3 + 4 + 4 */
+#deskView .gdb { position: relative; border-radius: 8px; padding: 0 6px 10px; text-align: center; overflow: hidden; }
+#deskView .gdb h4 { display: block; margin: 0 -6px 9px; padding: 7px 4px 6px; background: #FBF0D2; color: #1E2761; border-top: 3px solid #E8A317; border-bottom: 0; font-size: 12.5px; font-weight: 700; letter-spacing: 0; text-transform: none; text-align: center; white-space: nowrap; }
+#deskView:not(.lt) .gdb h4 { background: #14213b; color: var(--dtx); }
+.gdv { font-size: 23px; font-weight: 800; line-height: 1.2; white-space: nowrap; } #deskView.lt .gdv { color: #1E2761; } .gdv i { font-style: normal; font-size: 11.5px; font-weight: 600; color: var(--dmu); }
+.gdc { font-size: 13px; font-weight: 700; margin-top: 3px; } .gds { font-size: 11px; color: var(--dmu); margin-top: 3px; } #deskView #dkGuarBox td:first-child { white-space: normal; } #deskView .dkc tr.gdt td { font-weight: 800; border-top: 1px solid var(--dgo); }
+.gdb .dkx { position: absolute; right: 4px; top: 6px; opacity: 0; pointer-events: none; } .gdb:hover .dkx, .gdb:focus-within .dkx { opacity: 1; pointer-events: auto; }      /* small boxes: buttons only when the mouse is on the box (or after a tap) */
+@media (max-width: 760px) { .gdw { padding: 10px 8px; } .gdg { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; } .gdg .gdb, .gdg .gdb:nth-child(-n+6), .gdg.g15 .gdb { grid-column: auto; } .gdg.g15 .gdb:last-child { grid-column: 1 / -1; } #deskView .gdw > h4 { font-size: 15px; gap: 5px; white-space: nowrap; } #deskView .gdw > h4 small { font-size: 9.5px; }
+  #deskView .gdb h4 { font-size: 11.5px; } .gdv { font-size: 18px; } .gdv i { font-size: 10px; } .gdc { font-size: 12px; } .gds { font-size: 10.5px; } }
+/* the shared picture: always the same size and 3 + 3 + 4 + 4 boxes, also when it is made on a phone */
+/* 23-Dec-2026 (user): edible oil import parity table */
+#deskView .opg { margin-bottom: 12px; } #deskView .opt, #deskView .ops { border-collapse: collapse; width: 100%; } #deskView .opt { font-size: 14px; }
+#deskView .opt th { background: #1E2761; color: #fff; border-bottom: 3px solid #E8A317; font-size: 13.5px; letter-spacing: 0; text-transform: none; padding: 8px 10px; white-space: nowrap; } #deskView .opt th small { display: block; font-size: 10.5px; font-weight: 500; color: #FBF0D2; }
+#deskView .opt td { padding: 6px 10px; font-variant-numeric: tabular-nums; } #deskView .opt td.n { font-weight: 600; } #deskView .opt tr.opk td { font-weight: 800; } #deskView .opt tr.opp td { background: #FBF0D2; font-weight: 800; } #deskView:not(.lt) .opt tr.opp td { background: #14213b; }
+#deskView .opn { font-size: 11.5px; color: var(--dmu); margin-top: 8px; } #deskView .opt2 { font-size: 13.5px; font-weight: 700; color: #1E2761; margin: 14px 0 4px; } #deskView:not(.lt) .opt2 { color: var(--dtx); }
+#deskView .ops { font-size: 12px; } #deskView .ops th { font-size: 11px; letter-spacing: 0; text-transform: none; } #deskView .ops td { white-space: normal; vertical-align: top; padding: 4px 6px; } #deskView .ops td:first-child, #deskView .ops td.n { white-space: nowrap; } #deskView .ops a { color: inherit; text-decoration: underline; }
+#deskView .gshot .opt { font-size: 15px; } #deskView .gshot .ops a { text-decoration: none; }
+@media (max-width: 760px) { #deskView .opt { font-size: 12px; } #deskView .opt th { font-size: 12px; padding: 6px 5px; } #deskView .opt th small { display: none; } #deskView .opt td { padding: 5px 5px; } #deskView .opt td:first-child { white-space: normal; } #deskView .ops { font-size: 11px; } #deskView .gdg.opg { grid-template-columns: repeat(3, minmax(0, 1fr)); } #deskView .gdg.opg .gdb, #deskView .gdg.opg .gdb:last-child { grid-column: auto; } #deskView .opg .gdb h4 { font-size: 10.5px; } #deskView .opg .gdv { font-size: 16px; } #deskView .opg .gdv i { display: block; } #deskView .opg .gds { font-size: 9.5px; }
+  #deskView .opw:not(.gshot) > h4 { flex-wrap: wrap; row-gap: 2px; } #deskView .opw:not(.gshot) > h4 > span:first-child { flex: 1 1 100%; } #deskView .ops td:first-child { white-space: normal; width: 24%; } #deskView .ops td.n { white-space: normal; width: 17%; } }
+#deskView .opg .gdv.up { color: var(--dup) !important; } #deskView .opg .gdv.dn { color: var(--ddn) !important; }
+#deskView .gshot .opt th { font-size: 14.5px; padding: 8px 10px; } #deskView .gshot .opt th small { display: block; } #deskView .gshot .opt td { padding: 6px 10px; } #deskView .gshot .ops { font-size: 12px; } #deskView .gshot .opg .gdv { font-size: 22px; } #deskView .gshot .opg .gdv i { display: inline; } #deskView .gshot .opg .gdb h4 { font-size: 13px; } #deskView .gshot .opg .gds { font-size: 11.5px; }
+#deskView .gdw.gshot { padding: 14px 16px 16px; border: 0; } #deskView .gshot > h4, #deskView .gdb.gshot h4 { display: none; } #deskView .gdb.gshot { border: 0; padding: 16px 6px; }
+#deskView .gshot .gdg { grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 10px; } #deskView .gshot .gdg .gdb { grid-column: span 3; } #deskView .gshot .gdg .gdb:nth-child(-n+6), #deskView .gshot .gdg.g15 .gdb { grid-column: span 4; } #deskView .gshot .gdb h4 { font-size: 13px; } .gshot .gdv { font-size: 24px; } .gshot .gdv i { font-size: 12px; } .gshot .gdc { font-size: 13.5px; } .gshot .gds { font-size: 11.5px; }
 </style>
 
 <meta name="theme-color" content="#1E2761">
@@ -2570,7 +2597,7 @@ const DK_PM_SYMS = ['TVC:GOLD', 'TVC:SILVER', 'FX:USDINR', 'FX_IDC:USDCNY', 'AME
 const dkTabs = k => dkIsME(k)
   ? [['ov', 'Overview'], ['ch', 'Chart & curve'], ['rt', 'Opportunities']].concat(DK_STK.includes(k) ? [['sk', /CRUDE|GAS/.test(k) ? 'Inventories' : DK_PM[k] ? 'Stocks & flows' : 'Stocks & spreads']] : [])
     .concat([['an', 'Data analysis'], ['nw', 'News'], ['kc', 'KEDIA View']], dkStaff() && parent.__kpLive.queries() ? [['cq', cqTabName()]] : [])
-  : [['ov', 'Overview'], ['ch', 'Chart & curve'], ['rt', 'Spot & basis'], ['da', 'Arrivals & trade'], ['dm', 'Demat stock'], ['an', 'Data analysis'], ['nw', 'News'], ['kc', 'KEDIA View']]
+  : [['ov', 'Overview']].concat(dkGuarOk(k) ? [['gd', 'Guar dashboard']] : [], DK_OIL.includes(k) ? [['op', 'Edible oil parity']] : [], [['ch', 'Chart & curve'], ['rt', 'Spot & basis'], ['da', 'Arrivals & trade'], ['dm', 'Demat stock'], ['an', 'Data analysis'], ['nw', 'News'], ['kc', 'KEDIA View']])
     .concat(dkStaff() && parent.__kpLive.queries() ? [['cq', cqTabName()]] : []);     /* 10-Dec-2026 (user): Client queries = staff only */
 /* 6-Dec-2026 (user): CPO / edible oils get "Edible oil drivers" first; staff get "Sources" last (team source links + automatic sources) */
 const HTTPS = 'https:' + '/' + '/';           /* no double slash in the page script (Google cuts it there) */
@@ -2618,7 +2645,7 @@ async function deskOpen() {
 }
 async function dkLoad(k) {
   const my = ++DK.seq, s = S[k];
-  Object.assign(DK, { ck: k, L: null, fut: [], intl: [], peers: {}, news: null, eco: null, calls: null, arr: null, w: null, trade: null, ser: {}, cot: null, nwSel: null, notes: null, lease: null, stk: null, dm: null, trf: null, src: null, oilx: null, lcot: null, cached: false });
+  Object.assign(DK, { ck: k, L: null, fut: [], intl: [], peers: {}, news: null, eco: null, calls: null, arr: null, w: null, trade: null, ser: {}, cot: null, nwSel: null, notes: null, lease: null, stk: null, dm: null, trf: null, src: null, oilx: null, lcot: null, guar: DK.guar && dkGuarOk(k) ? DK.guar : null, oilp: DK.oilp && DK_OIL.includes(k) ? DK.oilp : null, cached: false });
   if (!s.intl || s.spotOnly) DK.tsrc = 'fut';
   if (!dkTabs(k).some(t => t[0] === DK.tab)) DK.tab = 'ov';
   dkRender();
@@ -2636,13 +2663,13 @@ async function dkLoad(k) {
   const bars = r => r && r.bars ? normDaily(toBars(r.bars)) : null;
   const P = { L: `/api/live?c=${k}`, fut: `/api/series?c=${k}&src=fut&tf=D&n=5000`, intl: `/api/series?c=${k}&src=intl&tf=D&n=5000`, news: `/api/news?c=${k}`,
     eco: `/api/eco?c=${k}&all=1`, arr: `/api/arrivals?c=${k}`, w: `/api/weather?c=${k}`, trade: `/api/trade?c=${k}`, cot: `/api/cot?c=${k}`, notes: `/api/notes?c=${k}`,
-    stk: `/api/stocks?c=${k}`, dm: `/api/demat?c=${k}`, lease: `/api/lease?c=${k}`, dmAll: '/api/dematall', src: `/api/sources?c=${k}`, oilx: `/api/oilx?c=${k}`, lcot: `/api/lmecot?c=${k}` };
+    stk: `/api/stocks?c=${k}`, dm: `/api/demat?c=${k}`, lease: `/api/lease?c=${k}`, dmAll: '/api/dematall', src: `/api/sources?c=${k}`, oilx: `/api/oilx?c=${k}`, lcot: `/api/lmecot?c=${k}`, guar: `/api/guar?c=${k}`, oilp: `/api/parity?c=${k}` };
   const F = { L: r => r, fut: r => bars(r), intl: r => bars(r), news: r => r, eco: r => r, arr: r => r, w: r => r, trade: r => r, cot: r => r && r.rows ? r : null, notes: r => r && r.notes ? r : { notes: [] },
     stk: r => r && r.kind ? r : false, dm: r => r && r.rows ? r : false, lease: r => r && r.rows ? r : null, dmAll: r => r && r.rows ? r : false,
-    src: r => r && r.links ? r : false, oilx: r => r && (r.usda || r.cot || r.enso) ? r : false, lcot: r => r && r.rows && r.rows.length ? r : false };
+    src: r => r && r.links ? r : false, oilx: r => r && (r.usda || r.cot || r.enso) ? r : false, lcot: r => r && r.rows && r.rows.length ? r : false, guar: r => r && r.seed ? r : false, oilp: r => r && r.cols ? r : false };
   /* 6-Dec-2026: src = team source links (staff, Google only), oilx = edible oil drivers (USDA oils, CFTC soy oil funds, El Nino) */
   const want = { L: 1, fut: 1, intl: s.intl && !s.spotOnly, news: 1, eco: s.eco, arr: s.agmark, w: s.weather, trade: s.trade, cot: COT_KEYS.includes(k), notes: 1, stk: DK_STK.includes(k), dm: DK_DEMAT.includes(k), lease: DK_LEASE_CK[k], dmAll: !dkIsME(k),
-    src: AUTH_ON && !dkClient(), oilx: AUTH_ON && DK_OIL.includes(k), lcot: AUTH_ON && DK_LCOT.includes(k) };
+    src: AUTH_ON && !dkClient(), oilx: AUTH_ON && DK_OIL.includes(k), lcot: AUTH_ON && DK_LCOT.includes(k), guar: dkGuarOk(k), oilp: DK_OIL.includes(k) };
   const syms = [...new Set((s.intl ? ['FX:USDINR', s.intl.fut] : []).concat(DK_PM[k] ? DK_PM_SYMS : []).concat(DK_OIL.includes(k) ? DK_OIL_SYMS : []).concat([...(s.ticker || []), ...(s.peers || [])].map(x => x[1])).concat(s.peerBase ? [s.peerBase] : []))].filter(Boolean).slice(0, DK_PM[k] || DK_OIL.includes(k) ? 28 : 18);
   const pmPath = `/api/barsm?syms=${encodeURIComponent(syms.join(','))}&res=1D&n=300`;
   /* 1. saved copy first */
@@ -2659,7 +2686,7 @@ async function dkLoad(k) {
   many([P.L, P.fut, want.intl ? P.intl : null, `/api/calls?c=${k}`, P.notes, DK.set ? null : `/api/settings?c=${k}`], true);
   many([P.news]);
   many([s.eco ? P.eco : null, s.agmark ? P.arr : null, s.weather ? P.w : null, s.trade ? P.trade : null, s.bm && !DK.arb ? '/api/basearb' : null, syms.length ? pmPath : null]
-    .concat(['cot', 'stk', 'dm', 'lease', 'dmAll', 'src', 'oilx', 'lcot'].map(x => want[x] ? P[x] : null)));
+    .concat(['cot', 'stk', 'dm', 'lease', 'dmAll', 'src', 'oilx', 'lcot', 'guar', 'oilp'].map(x => want[x] ? P[x] : null)));
   const early = [j(P.news), j(`/api/calls?c=${k}`)];        /* 4-Dec-2026: start news + calls at once (News tab shows quicker) */
   const pL = j(P.L), pF = j(P.fut), pI = want.intl ? j(P.intl) : null;
   /* 5-Dec-2026: every other part is asked NOW too (was: only after the price history arrived = 5+ s later) */
@@ -2672,7 +2699,7 @@ async function dkLoad(k) {
   if (s.trade) side.push(jE(P.trade).then(keepE('trade')));
   if (s.bm && !DK.arb) side.push(j('/api/basearb').then(r => DK.arb = r));
   if (!DK.set) side.push(j(`/api/settings?c=${k}`).then(r => { DK.set = r && r.duty ? r : { duty: {} }; }));     /* admin-set import duty */
-  ['cot', 'notes', 'stk', 'dm', 'lease', 'dmAll', 'src', 'oilx', 'lcot'].forEach(x => { if (want[x]) side.push(j(P[x]).then(r => keep(x, r))); });   /* positioning, Desk notes, stocks, demat, lease */
+  ['cot', 'notes', 'stk', 'dm', 'lease', 'dmAll', 'src', 'oilx', 'lcot', 'guar', 'oilp'].forEach(x => { if (want[x]) side.push(j(P[x]).then(r => keep(x, r))); });   /* positioning, Desk notes, stocks, demat, lease */
   /* related prices: ONE call (/api/barsm); if that fails, the old way (4 at a time, one retry) */
   const one = async sym => { for (let t = 0; t < 2; t++) { const r = await j(`/api/bars?sym=${encodeURIComponent(sym)}&res=1D&n=300`); if (r && r.bars && r.bars.length) { DK.peers[sym] = normDaily(toBars(r.bars)); return; } } };
   if (syms.length) side.push((async () => {
@@ -2702,6 +2729,8 @@ async function dkLive() {                   /* every 30 s: new prices into the h
   const k = DK.ck; let L; try { L = await api(`/api/live?c=${k}`); } catch (e) { return; }
   if (k !== DK.ck || view !== 'desk') return; DK.L = L; DK.at = Date.now();
   if ($('dkHero')) $('dkHero').outerHTML = dkHero(); if ($('dkTiles')) $('dkTiles').innerHTML = dkTilesHtml(); if ($('dkStat')) $('dkStat').innerHTML = dkStat();
+  if (DK.tab === 'gd' && dkGuarOk(k)) dkGuarLive(k);
+  if (DK.tab === 'op' && DK_OIL.includes(k)) dkOilpLive(k);
 }
 function dkStat() {
   const L = DK.L; if (!L) return 'loading…';
@@ -2755,6 +2784,8 @@ function dkLockCard(k) {
 function dkBody() {
   const t = DK.tab, me = dkIsME(DK.ck);
   if (t === 'ov') return dkOv();
+  if (t === 'gd') return dkGuar();                /* 23-Dec-2026 (user): Guar dashboard */
+  if (t === 'op') return dkOilp();                /* 23-Dec-2026 (user): edible oil import parity */
   if (t === 'ch') return dkCh();
   if (t === 'rt') return me ? dkRt() : dkBasis();
   if (t === 'sk') return dkStk();
@@ -3823,6 +3854,89 @@ function dkDmTab() {
       <div class="dkm" style="margin-top:6px">Falling stock = less ready supply at the exchange (supportive). Building stock + heavy fresh booking = supply coming in (rallies may fade). Stock bigger than open interest can press longs near expiry; very small stock vs OI = squeeze risk for shorts.</div>`, 'wide'); }
   return `<div class="dksh"><span>${nm(DK.ck)} · NCDEX warehouse (demat) stock</span></div><div class="dkg3">${dkDemat()}</div><div class="dksh"><span>All NCDEX commodities</span></div><div class="dkg3">${all}</div>`;
 }
+/* 23-Dec-2026 (user, later): crushing margin is switched OFF for now - true shows its box + table again (back panel: Guar crush menu) */
+const GUAR_MARGIN = false;
+/* 23-Dec-2026 (user): GUAR DASHBOARD - boxes in one picture (futures, open interest, seed-gum ratio, nearby spreads, crushing margin, basis,
+   demat stock, gum + meal exports) for Guar Seed / Gum / Korma. One Google answer (/api/guar), refreshed with the live prices.
+   Crushing margin = gum % x gum + korma % x korma + churi % x churi - seed - mill cost (inputs: back panel, Settings, Guar crush). */
+const DK_GUAR = ['GUARSEED', 'GUARGUM', 'GUARKORMA'];
+const dkGuarOk = k => DK_GUAR.includes(k) && DK_GUAR.every(x => S[x] && !locked(x));
+function dkGuarCrush(seed, gum, korma, C) {
+  if ([seed, gum, korma].some(v => v == null) || !C || !C.churiPx) return null;
+  const g = gum * C.gum / 100, k = korma * C.korma / 100, c = C.churiPx * C.churi / 100, tot = g + k + c; return { g, k, c, tot, par: tot - (C.cost || 0), m: tot - (C.cost || 0) - seed };
+}
+const dkGuarMo = d => d ? MON[+d.slice(5, 7) - 1] + '-' + d.slice(2, 4) : '';
+const dkGuarD = d => d ? d.slice(8, 10) + '-' + MON[+d.slice(5, 7) - 1] : '';
+const dkRs = (v, sign) => v == null || isNaN(v) ? '—' : (v < 0 ? '-' : sign && v > 0 ? '+' : '') + '₹' + nf(Math.abs(v), 0);
+/* the ONE date of the dashboard (page + picture) = when these prices were taken */
+function dkGuarWhen() { const G = DK.tab === 'op' ? DK.oilp : DK.guar, a = G && (G.at || G.spotDate); if (!a) return ''; const [Y, M, D] = a.slice(0, 10).split('-'), mo = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][+M - 1];
+  let t = ''; if (a.length > 10) { const [h, m] = a.slice(11, 16).split(':'); t = `, ${(+h + 11) % 12 + 1}:${m} ${+h >= 12 ? 'pm' : 'am'}`; } return `${+D} ${mo} ${Y}${t}`; }
+function dkGuarHtml() {
+  const G = DK.guar; if (G == null) return dkC('Guar Dashboard', '', dkWait, 'wide gdw'); if (!G) return dkC('Guar Dashboard', '', '<div class="dkm">Not available right now.</div>', 'wide gdw');
+  const s = G.seed || {}, g = G.gum || {}, k = G.korma || {}, C = G.crush || {}, q = '<i>/quintal</i>', mt = v => v == null ? '—' : nf(v, 0) + '<i> MT</i>';
+  const box = (t, v, c, tone, sub) => `<div class="dkc gdb"><h4><span>${t}</span></h4><div class="gdv">${v}</div><div class="gdc ${tone || ''}">${c || '&nbsp;'}</div><div class="gds">${sub || '&nbsp;'}</div></div>`;
+  const fut = (n, f) => box(`${n} futures${f ? ' (' + dkGuarMo(f.exp) + ')' : ''}`, f ? dkRs(f.c) + q : '—', f && f.chp != null ? pc(f.chp) : '', cls(f && f.chp), !f ? '' : f.close ? 'NCDEX close ' + dkGuarD(f.close) : f.chg != null ? dkRs(f.chg, 1) + ' on the day' : '');
+  const oi = (n, x) => box(`${n} open interest`, x ? mt(x.t) : '—', x && x.pct != null ? pc(x.pct) : '', cls(x && x.pct), x && x.prev ? 'total, was ' + nf(x.prev, 0) : '');
+  const spr = (n, x, f) => box(`${n} nearby spread`, x ? dkRs(x.v) + q : '—', !x || x.pct == null ? '' : !x.v ? 'same as ' + (f ? dkGuarMo(f.exp) : 'near month') : Math.abs(x.pct).toFixed(2) + '% ' + (x.v > 0 ? 'above ' : 'below ') + (f ? dkGuarMo(f.exp) : 'near month'), '', x && f ? dkGuarMo(x.exp) + ' minus ' + dkGuarMo(f.exp) : '');
+  const bas = (n, x) => box(`${n} basis${x ? ' (' + dkGuarD(x.d) + ')' : ''}`, x && x.basis != null ? dkRs(x.basis) + q : '—', x && x.basis != null && x.basisPrev != null ? dkRs(x.basis - x.basisPrev, 1) + ' vs day before' : '', cls(x && x.basisPrev != null ? x.basis - x.basisPrev : 0), x && x.fut ? `spot ${nf(x.spot, 0)} − futures ${nf(x.fut, 0)}` : '');
+  const dem = (n, x) => box(`${n} demat stock`, x ? mt(x.t) : '—', x && x.chg != null ? sgn(x.chg) + nf(x.chg, 0) + ' MT' : '', cls(x && x.chg), x ? 'NCDEX, ' + dkGuarD(x.d) : '');
+  const ex = (n, x, sub) => { const v = x && x.t != null && x.ly ? (x.t / x.ly - 1) * 100 : null; return box(`${n} export${x ? ' (' + dkGuarMo(x.m) + ')' : ''}`, x ? mt(x.t) : '—', v == null ? '' : pc(v, 0) + ' vs last year', cls(v), sub); };
+  const sf = s.fut, gf = g.fut, kf = k.fut, r = sf && gf ? gf.c / sf.c : null, r0 = r && sf.chg != null && gf.chg != null ? (gf.c - gf.chg) / (sf.c - sf.chg) : null, dr = r0 ? +(r - r0).toFixed(2) : null;
+  const F = dkGuarCrush(sf && sf.c, gf && gf.c, kf && kf.c, C), sp = x => x.spot && x.spot.spot, P = dkGuarCrush(sp(s), sp(g), sp(k), C), costTx = C.cost ? `after ${dkRs(C.cost)} mill cost` : 'before mill cost';
+  const E = G.gumExp, oldPx = C.churiDate && Date.now() - Date.parse(C.churiDate) > 10 * 864e5;
+  const boxes = fut('Seed', sf) + fut('Gum', gf) + fut('Korma', kf)
+    + oi('Seed', s.oi) + oi('Gum', g.oi) + box('Seed–gum ratio', r ? r.toFixed(2) : '—', dr == null ? '' : sgn(dr) + dr.toFixed(2), cls(dr), r ? 'gum price ÷ seed price' : '')
+    + spr('Seed', s.spread, sf) + spr('Gum', g.spread, gf)
+    + bas('Seed', s.spot) + bas('Gum', g.spot) + dem('Seed', s.demat) + dem('Gum', g.demat)
+    + (!GUAR_MARGIN ? '' : box('Crushing margin', F ? dkRs(F.m) + q : '—', F ? (F.m >= 0 ? 'Mill in profit' : 'Mill in loss') : '', cls(F && F.m), F ? 'parity seed ' + dkRs(F.par) : ''))
+    + ex('Gum', E && E.t == null ? Object.assign({}, E, { t: E.powder, ly: null }) : E, E ? 'powder ' + nf(E.powder, 0) + (E.splits == null ? ' (splits not out)' : ' + splits ' + nf(E.splits, 0)) : '')
+    + ex('Meal', G.mealExp, '');
+  const row = (n, a, b, x) => `<tr${x ? ' class="gdt"' : ''}><td>${n}</td><td class="n${x === 2 ? ' ' + cls(a) : ''}">${dkRs(a)}</td><td class="n${x === 2 ? ' ' + cls(b) : ''}">${dkRs(b)}</td></tr>`, f = (o, y) => o ? o[y] : null;
+  const crush = !GUAR_MARGIN ? '' : dkC('Crushing margin · per quintal of seed', (G.live ? 'live · ' : '') + 'spot ' + dkGuarD(G.spotDate), `<table><thead><tr><th>From 100 kg guar seed</th><th class="n">Futures</th><th class="n">Jodhpur spot</th></tr></thead><tbody>
+      ${row(`Gum ${C.gum} kg`, f(F, 'g'), f(P, 'g'))}${row(`Korma ${C.korma} kg`, f(F, 'k'), f(P, 'k'))}${row(`Churi ${C.churi} kg <span class="dkm">at ${dkRs(C.churiPx)} · ${dkGuarD(C.churiDate)}</span>`, f(F, 'c'), f(P, 'c'))}
+      ${row('Total value', f(F, 'tot'), f(P, 'tot'), 1)}${C.cost ? row('Mill cost', C.cost, C.cost) + row('Parity seed price', f(F, 'par'), f(P, 'par'), 1) : ''}${row('Seed price', sf && sf.c, sp(s))}${row('Crushing margin', f(F, 'm'), f(P, 'm'), 2)}</tbody></table>
+      ${F ? `<div style="margin-top:8px"><b>Reading:</b> seed is ${dkRs(Math.abs(F.m))} ${F.m >= 0 ? 'below' : 'above'} parity, so crushing ${F.m >= 0 ? 'pays' : 'loses'} ${costTx}. <b>What to do:</b> ${F.m >= 0 ? 'mills can buy seed up to' : 'mills wait for seed below'} ${dkRs(F.par)}.</div>` : ''}
+      ${oldPx && !dkClient() ? '<div class="dn" style="margin-top:6px">Churi price is more than 10 days old – update it in the back panel, Settings, Guar crush.</div>' : ''}`, 'wide');
+  return dkC('Guar Dashboard', dkGuarWhen(), `<div class="gdg${GUAR_MARGIN ? ' g15' : ''}">${boxes}</div>`, 'wide gdw') + crush;
+}
+const dkGuar = () => `<div class="dkg3" id="dkGuarBox">${dkGuarHtml()}</div>`;
+async function dkGuarLive(k) { let r; try { r = await api(`/api/guar?c=${k}`); } catch (e) { return; } if (k !== DK.ck || !r || !r.seed) return; DK.guar = r; const b = $('dkGuarBox'); if (b && DK.tab === 'gd') b.innerHTML = dkGuarHtml(); }
+/* 23-Dec-2026 (user): EDIBLE OIL IMPORT PARITY - same table as the team's sheet (CNF to landed cost to parity, then refining), live. One
+   Google answer (/api/parity, new every 10 minutes): tariff value, duty and customs dollar rate come from the government notices by themselves,
+   CNF + Indian prices from SEA of India (CNF moved with Bursa palm / CBOT soy oil), dollar from TradingView. Sources at the end (user). */
+const dkOilpD = d => d ? `${+d.slice(8, 10)} ${MON[+d.slice(5, 7) - 1]}` : '—';
+const OILP_N = { cpo: ['CPO', 'Crude palm oil'], olein: ['Olein', 'RBD palmolein'], soy: ['SBO', 'Crude soybean oil'] };
+function dkOilpHtml() {
+  const X = DK.oilp, T = 'Edible Oil Import Parity'; if (X == null) return dkC(T, '', dkWait, 'wide gdw'); if (!X || !X.cols || !X.cols[0].r) return dkC(T, '', '<div class="dkm">Not available right now. It will come back by itself.</div>', 'wide gdw');
+  const C = X.cols, n0 = (v, d) => v == null || isNaN(v) ? '—' : nf(v, d || 0), n1 = v => v == null || isNaN(v) ? '—' : (Math.round(v) > 0 ? '+' : '') + nf(Math.round(v) || 0, 0), tone = v => v == null ? '' : cls(Math.round(v));
+  const row = (t, f, k) => `<tr${k ? ` class="${k}"` : ''}><td>${t}</td>${C.map(c => { const v = f(c, c.r || {}); return Array.isArray(v) ? `<td class="n ${v[1]}">${v[0]}</td>` : `<td class="n">${v}</td>`; }).join('')}</tr>`;
+  const boxes = C.map(c => { const r = c.r || {}, v = r.par; return `<div class="dkc gdb"><h4><span>${OILP_N[c.k][0]} import parity</span></h4><div class="gdv ${tone(v)}">${v == null ? '—' : (Math.round(v) < 0 ? '-' : v > 0 ? '+' : '') + '₹' + nf(Math.abs(Math.round(v)), 0)}<i> /10 kg</i></div>
+    <div class="gdc ${tone(v)}">${v == null ? '&nbsp;' : Math.round(v) > 0 ? 'Import in profit' : Math.round(v) < 0 ? 'Import in loss' : 'Import at par'}</div><div class="gds">local ${n0(c.local)} − landed ${n0(r.l10)}</div></div>`; }).join('');
+  const tbl = `<table class="opt"><thead><tr><th>Particulars</th>${C.map(c => `<th class="n">${OILP_N[c.k][0]}<small>${OILP_N[c.k][1]}</small></th>`).join('')}</tr></thead><tbody>
+    ${row('CNF at Indian port ($/MT)', c => c.cnf ? n0(c.cnf.v) : '—')}${row('US $ rate (₹)', () => X.usd ? n0(X.usd.v, 2) : '—')}${row('Price in ₹/MT', (c, r) => n0(r.rs), 'opk')}
+    ${row('Tariff value ($/MT)', c => n0(c.tv))}${row('Net duty (%)', c => n0(c.duty, 2) + '%')}${row('Net duty ($/MT)', (c, r) => n0(r.dutyUsd, 2))}${row('Exchange rate by customs (₹)', () => n0(X.fx && X.fx.usd, 2))}
+    ${row('Import duty (₹/MT)', (c, r) => n0(r.dutyRs), 'opk')}${row('Import expenses (₹/MT)', c => n0(c.exp))}${row('Landed cost (₹/MT)', (c, r) => n0(r.landed))}
+    ${row('Landed cost (₹/10 kg)', (c, r) => n0(r.l10), 'opk')}${row('Local price (₹/10 kg)', c => n0(c.local))}${row('Parity (₹/10 kg)', (c, r) => [n1(r.par), tone(r.par)], 'opp')}${row('Parity ($/MT)', (c, r) => [n1(r.parUsd), tone(r.parUsd)], 'opp')}
+    ${row('Refining cost and freight (₹/10 kg)', c => n0(c.ref))}${row('Refined oil cost (₹/10 kg)', (c, r) => n0(r.refCost))}${row('Refined local price (₹/10 kg)', c => n0(c.refLocal))}${row('Refined parity (₹/10 kg)', (c, r) => r.refPar == null ? '—' : [n1(r.refPar), tone(r.refPar)], 'opp')}
+    </tbody></table>`;
+  const D = X.duty, F = X.next || {}, lnk = (u, t) => `<a href="${HTTPS + u}" target="_blank" rel="noopener">${t}</a>`, sr = D.sr || {}, anyMv = C.some(c => c.cnf && c.cnf.live);
+  const pt = v => +(+v).toFixed(2), split = (b, a) => a ? `${pt(b)}% basic + ${pt(a)}% farm cess + ${D.sws}% surcharge on both` : `${pt(b)}% basic + ${D.sws}% surcharge on it`;
+  const src = (a, b, d) => `<tr><td>${a}</td><td>${b}</td><td class="n">${d}</td></tr>`;
+  const soon = [F.tv ? `New tariff value from ${dkOilpD(F.tv.eff)}: CPO ${n0(F.tv.cpo)}, Olein ${n0(F.tv.olein)}, SBO ${n0(F.tv.soy)}.` : '', F.fx ? `New customs rate from ${dkOilpD(F.fx.eff)}: ₹${n0(F.fx.usd, 2)}.` : '', F.duty ? `New import duty from ${dkOilpD(F.duty.eff)}.` : ''].filter(Boolean).join(' ');
+  const S1 = `<table class="ops noshot"><thead><tr><th>Rate</th><th>Source</th><th class="n">Rate of</th></tr></thead><tbody>
+    ${src('CNF price', lnk('seaofindia.com/category/statistical-update/daily-rate/', 'SEA of India') + ` daily rates (Mumbai port)${anyMv ? ', then moved with Bursa palm oil and CBOT soy oil futures' : ''}`, dkOilpD(X.seaD) + (anyMv ? ' + live' : ''))}
+    ${src('US $ rate', lnk('www.tradingview.com/symbols/USDINR/', 'TradingView') + ' USDINR', X.old ? 'last price' : 'live')}
+    ${src('Tariff value', X.tv && X.tv.man ? 'Typed by the KEDIA desk from the customs notice' : lnk('taxinformation.cbic.gov.in/', 'CBIC') + ` notice ${esc(X.tv.no)}`, dkOilpD(X.tv.eff))}
+    ${src('Import duty', lnk('taxinformation.cbic.gov.in/', 'CBIC') + ` notice ${esc(D.no)}. Crude: ${split(sr[46], sr.a7)}. Olein: ${split(sr[47], 0)}`, dkOilpD(D.eff))}
+    ${src('Customs exchange rate', lnk('foservices.icegate.gov.in/#/services/notifyPublishScreen', 'ICEGATE') + ` notice ${esc(X.fx.no)} (import rate)`, dkOilpD(X.fx.eff))}
+    ${src('Local prices', lnk('seaofindia.com/category/statistical-update/daily-rate/', 'SEA of India') + ' daily rates (CPO Kandla, crude soy Mumbai)', dkOilpD(C[0].localD))}
+    ${src('Expenses, refining cost', 'KEDIA desk estimate', '')}</tbody></table>`;
+  const W = !dkClient() && (X.warn || []).length ? `<div class="dn noshot" style="margin-top:8px"><b>Staff only:</b> ${X.warn.map(w => esc(w.msg)).join('<br>')}</div>` : '';
+  return dkC(T, dkGuarWhen(), `<div class="gdg g15 opg">${boxes}</div>${tbl}<div class="opn">Parity = local price − landed cost. Plus: import gives profit. Minus: import gives loss.${soon ? ' <b>' + soon + '</b>' : ''}</div>
+    <div class="opt2 noshot">Sources</div>${S1}<div class="opn noshot">Prices are new every 10 minutes. Customs notices are checked every hour and used from their start date.</div>${W}`, 'wide gdw opw');
+}
+const dkOilp = () => `<div class="dkg3" id="dkOilpBox">${dkOilpHtml()}</div>`;
+async function dkOilpLive(k) { if (DK.oilp && Date.now() - (DK.oilpAt || 0) < (DK.oilp.old ? 6e4 : 3e5)) return; let r; try { r = await api(`/api/parity?c=${k}`); } catch (e) { return; } if (k !== DK.ck || !r || !r.cols) return; DK.oilp = r; DK.oilpAt = Date.now(); const b = $('dkOilpBox'); if (b && DK.tab === 'op') { b.innerHTML = dkOilpHtml(); dkCardBtns(); } }
 function dkDr() {
   const s = S[DK.ck], L = DK.L, base = DK.peers[s.peerBase] || (s.spotOnly ? dkDaily() : null);
   const gd = {}; (base || []).slice(-121).forEach((b, i, a) => { if (i) gd[dstr(b.time)] = b.c / a[i - 1].c - 1; });
@@ -3909,10 +4023,10 @@ function dkOil() {
   const fxc = dkC('Currency factor', 'live · daily bars', `<table><thead><tr><th>Pair</th><th class="n">Last</th><th class="n">1 week</th><th class="n">1 month</th><th>Read</th></tr></thead><tbody>${FXL.map(([n, sym, cu, co]) => { const b = DK.peers[sym], c1 = dkChg(b, 30);
       return `<tr><td>${n}</td><td class="n">${nf(dkLp(sym), sym === 'FX_IDC:USDIDR' ? 0 : 3, 'en-US')}</td>${cell(dkChg(b, 7))}${cell(c1)}<td style="white-space:normal">${c1 == null ? '' : c1 > 0.7 ? `${cu} weaker – ${co === 'India' ? 'imports cost more in ₹ (supports Indian prices)' : co + ' palm cheaper in $ (more exports; supports local price)'}` : c1 < -0.7 ? `${cu} stronger – ${co === 'India' ? 'imports cheaper in ₹' : co + ' palm dearer in $ (pressure on local price)'}` : 'steady'}</td></tr>`; }).join('')}</tbody></table>`);
   /* 6 landed cost India */
-  const duty = c => DK.set && DK.set.duty && DK.set.duty[c] != null ? DK.set.duty[c] : 16.5;
+  const duty = c => DK.oilp && DK.oilp.duty && DK.oilp.duty.rate ? DK.oilp.duty.rate[c === 'CPO' ? 'cpo' : 'soy'] : 11;      /* 23-Dec-2026: from the customs notices (parity tab) */
   const land = (n, isym, f, lsym, c) => { const t = f(dkLp(isym), r, m), sp = dkLp(lsym); if (t == null || !r) return ''; const L2 = t * r * (1 + duty(c) / 100) / 100, gap = sp ? (sp / L2 - 1) * 100 : null;
     return `<tr><td>${n}</td><td class="n">${nf(t, 0, 'en-US')}</td><td class="n">${duty(c)}%</td><td class="n"><b>${nf(L2, 0)}</b></td><td class="n">${nf(sp, 0)}</td>${cell(gap, 1)}</tr>`; };
-  const landC = dkC('Landed cost in India · ₹ per 10 kg', 'live · duty from Settings', `<table><thead><tr><th>Oil</th><th class="n">World $/t</th><th class="n">Duty</th><th class="n">Landed</th><th class="n">India spot</th><th class="n">Spot vs landed</th></tr></thead><tbody>
+  const landC = dkC('Landed cost in India · ₹ per 10 kg', 'live · duty from customs notices', `<table><thead><tr><th>Oil</th><th class="n">World $/t</th><th class="n">Duty</th><th class="n">Landed</th><th class="n">India spot</th><th class="n">Spot vs landed</th></tr></thead><tbody>
     ${land('Crude palm (Bursa → Kandla)', 'MYX:FCPO1!', myF, 'NCDEX:CPO', 'CPO')}${land('Soy oil (CBOT → Indore)', 'CBOT:ZL1!', zlF, 'NCDEX:SYOREF', 'SOYOIL')}</tbody></table>
     <div class="dkm" style="margin-top:6px">Landed = world $/t × USDINR × (1 + duty) ÷ 100. Freight, insurance and port costs (about $30–60/t) are not added, so a small plus is normal. A big plus = India dear vs world (imports pick up); a minus = India cheap (imports slow). Bursa front month is a Malaysian price; India buys mostly Indonesian palm. CBOT is US soy oil; India buys from Argentina / Brazil.</div>`);
   /* 7 CFTC funds in soy oil (same card as metals) */
@@ -4210,7 +4324,7 @@ function kvRight() {
 /* 5-Dec-2026 (user): one more line under the tabs listing the sections / cards of the open tab - click = jump straight to it */
 function dkJump() {
   const body = $('dkBody'); if (!body) return; const old = $('dkJump'); if (old) old.remove();
-  const cards = [...body.querySelectorAll('.dkc > h4 > span')].filter(s => s.textContent.trim() && !s.closest('.dknx'));
+  const cards = [...body.querySelectorAll('.dkc > h4 > span')].filter(s => s.textContent.trim() && !s.closest('.dknx') && !s.closest('.gdg'));
   if (cards.length < 3) return;
   const items = cards.slice(0, 16).map((s, i) => { s.closest('.dkc').id = 'dkj' + i; return `<a data-jump="dkj${i}">${esc(s.textContent.split(' · ')[0].trim().slice(0, 34))}</a>`; });
   body.insertAdjacentHTML('afterbegin', `<div class="dkjump" id="dkJump"><b>Go to</b>${items.join('')}</div>`);
@@ -4244,19 +4358,22 @@ function dkShotName(card) {
   const sub = DK.tab === 'an' ? ((dkSubTabs(DK.ck).find(t => t[0] === DK.an) || [0, ''])[1]) : '';
   const box = card.id === 'dkHero' ? 'Price' : card.id === 'dkTiles' ? 'Market snapshot'
     : h ? h.textContent.replace(/\s+/g, ' ').trim() : (card.querySelector('h2, b') || { textContent: 'Desk' }).textContent.replace(/\s+/g, ' ').trim().slice(0, 50);
+  if (DK.tab === 'gd') { const all = card.classList.contains('gdw'); return { com: 'Guar', tab: '', box: all ? 'Dashboard' : box, gd: 1, title: all ? 'Guar Dashboard' : /^Guar/.test(box) ? box : 'Guar ' + box }; }
+  if (DK.tab === 'op') { const all = card.classList.contains('gdw'); return { com: 'Edible oil', tab: '', box: all ? 'Import parity' : box, gd: 1, title: all ? 'Edible Oil Import Parity' : box }; }
   return { com: (CFG[DK.ck] && CFG[DK.ck].tab) || DK.ck, tab: tb + (sub ? ' › ' + sub : ''), box };
 }
 async function dkCardCanvas(card) {
   const n = dkShotName(card), now = new Date(), cb = getComputedStyle(card).backgroundColor;
-  const bg = cb && !/^(transparent|rgba\(0, 0, 0, 0\))$/.test(cb) ? cb : (getComputedStyle($('deskView')).backgroundColor || '').replace(/^(transparent|rgba\(0, 0, 0, 0\))$/, '') || getComputedStyle(document.body).backgroundColor || '#ffffff';
+  const bg = n.gd ? '#ffffff' : cb && !/^(transparent|rgba\(0, 0, 0, 0\))$/.test(cb) ? cb : (getComputedStyle($('deskView')).backgroundColor || '').replace(/^(transparent|rgba\(0, 0, 0, 0\))$/, '') || getComputedStyle(document.body).backgroundColor || '#ffffff';
   const when = now.toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' }) + ', ' + now.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit', hour12: true });
   /* 8-Dec-2026 (user: header squeezed, box narrow with empty space): picture at least 640 px wide - a box without a chart is laid out
      again at that width, at its own height (no grid stretch); header = logo + date on top, full-width title below */
-  const wide = card.querySelector('canvas') ? card.offsetWidth : Math.max(card.offsetWidth, 640); card.setAttribute('data-kshot', '1');
+  const wide = card.querySelector('canvas') ? card.offsetWidth : n.gd ? (card.classList.contains('gdw') ? 860 : 640) : Math.max(card.offsetWidth, 640); card.setAttribute('data-kshot', '1');      /* Guar dashboard: always 860 px, never stretched */
   const body = await html2canvas(card, { scale: 2, backgroundColor: bg, logging: false, useCORS: true,
     /* export rule: no buttons / chart zoom bar / mouse hint in the picture */
-    ignoreElements: el => el.classList && (el.classList.contains('dkx') || el.classList.contains('dkctl') || el.classList.contains('dkseg') || el.classList.contains('dkzm')),
+    ignoreElements: el => el.classList && (el.classList.contains('dkx') || el.classList.contains('noshot') || el.classList.contains('dkctl') || el.classList.contains('dkseg') || el.classList.contains('dkzm')),
     onclone: doc => { const ck = doc.querySelector('[data-kshot]'); if (ck) Object.assign(ck.style, { width: wide + 'px', maxWidth: 'none', height: 'auto', minHeight: '0', alignSelf: 'start', gridColumn: 'auto' });
+      if (n.gd && ck) { ck.classList.add('gshot'); const dv = doc.getElementById('deskView'); if (dv) dv.classList.add('lt'); }
       doc.querySelectorAll('.dkc span.dkm').forEach(s => { if (/mouse wheel/.test(s.textContent)) s.remove(); });
       const st = doc.createElement('style'); st.textContent = '.dkc .bd{max-height:none!important;overflow:visible!important} .dkc{border-radius:0!important}'; doc.head.appendChild(st);
       /* the picture library cannot read color-mix() / color(srgb ...) -> write those colours as plain rgba() in the copy */
@@ -4266,10 +4383,13 @@ async function dkCardCanvas(card) {
           const v = cs.getPropertyValue(pr); if (v && /color\(|color-mix|oklch|oklab/.test(v)) el.style.setProperty(pr, /oklch|oklab|color-mix/.test(fix(v)) ? (pr === 'background-image' || pr === 'box-shadow' ? 'none' : 'transparent') : fix(v), 'important'); }); }); } });
   card.removeAttribute('data-kshot');
   const W = Math.max(Math.round(body.width / 2), 520);
-  const head = await shotNode(`<div style="background:#ffffff;border-bottom:4px solid #E8A317;padding:12px 18px">
+  /* 23-Dec-2026 (user): Guar dashboard picture = logo, ONE title, ONE date in one line; disclaimer below */
+  const head = await shotNode(n.gd ? `<div style="background:#ffffff;border-bottom:4px solid #E8A317;padding:12px 16px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px">
+    <div><img src="${window.KEDIA_LOGO}" style="height:34px;display:block"></div><div style="font-size:${W > 700 ? 24 : 16}px;font-weight:700;color:#1E2761;white-space:nowrap">${esc(n.title)}</div><div style="font-size:${W > 700 ? 12.5 : 10.5}px;color:#4B5563;text-align:right;white-space:nowrap">${(dkGuarWhen() || when).split(',')[0]}</div></div>` : `<div style="background:#ffffff;border-bottom:4px solid #E8A317;padding:12px 18px">
     <div style="display:flex;align-items:center;justify-content:space-between;gap:12px"><img src="${window.KEDIA_LOGO}" style="height:34px"><div style="font-size:12.5px;color:#4B5563;white-space:nowrap">${when}</div></div>
     <div style="margin-top:8px;font-size:18px;font-weight:700;color:#1E2761;line-height:1.3">${esc(n.com)} – ${esc(n.box)}</div><div style="font-size:12px;color:#B26206">${esc(n.tab)}</div></div>`, W);
-  const foot = await shotNode(`<div style="border-top:2px solid #E5E7EB;padding:8px 18px 10px;font-size:12px;color:#4B5563;line-height:1.5">
+  const foot = await shotNode(n.gd ? `<div style="background:#ffffff;border-top:2px solid #E8A317;padding:9px 16px 11px;font-size:${W > 700 ? 11.5 : 10.5}px;color:#4B5563;line-height:1.5;text-align:center">
+    <b style="color:#1E2761">${KEDIA_CO}</b> · ${KEDIA_SEBI}<br><b>Disclaimer:</b> For information only, not a buy or sell recommendation. Data may be delayed or have errors.</div>` : `<div style="border-top:2px solid #E5E7EB;padding:8px 18px 10px;font-size:12px;color:#4B5563;line-height:1.5">
     <b style="color:#1E2761">${KEDIA_CO}</b> · ${KEDIA_SEBI}<br>For information only, not a buy or sell recommendation.</div>`, W);
   const out = document.createElement('canvas'); out.width = Math.max(body.width, head.width); out.height = head.height + body.height + foot.height;
   const g = out.getContext('2d'); g.fillStyle = bg; g.fillRect(0, 0, out.width, out.height);
