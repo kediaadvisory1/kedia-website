@@ -2871,7 +2871,9 @@ function cqDraw() {
 }
 function cqShow(id) {
   const q = ((CQ.d && CQ.d.queries) || []).find(x => x.ID === id); if (!q) return;
-  const c = q.client || {}, act = q.canAct, isV = q.Type === 'view', role = cqRole(), isAdm = role === 'admin', isAn = role === 'analyst';
+  /* 28-Dec-2026 (user): no Status / Assign to here (queries go out by themselves, reassign = Task Manager); only the person who has the query
+     writes the answer, everybody else sees the conversation with the answer; admins can delete a query */
+  const c = q.client || {}, act = q.mine, isV = q.Type === 'view', role = cqRole(), isAdm = role === 'admin', isAn = role === 'analyst';
   const msg = m => `<div style="padding:8px 10px;border-radius:9px;${m.kind === 'note' ? 'background:#F1F2F6;border:1px dashed #CDD2DE' : m.role === 'user' ? 'background:#F4F6FA' : 'background:#FBF0D2'}">
       <div style="font-size:11px;color:#6B7280">${m.kind === 'note' ? '🔒 Team note · ' : ''}${esc(m.by || m.email)} · ${cqT(m.t)}</div><div style="font-size:13px;white-space:pre-wrap">${esc(m.text)}</div></div>`;
   myBox(qHead((isV ? '📈 ' : '🛠 ') + esc(q.ID) + ' · ' + esc(q.Name), (isV ? 'View · ' + esc(q.Commodity) + ' · ' + esc(q.Horizon) : 'Service · ' + esc(q.Category)) + ' · ' + esc(q.Status) + ' · with ' + esc(q.Assigned)) +
@@ -2881,17 +2883,18 @@ function cqShow(id) {
       <div class="mysec"><div class="st">Conversation</div><div style="display:grid;gap:6px">${(q.msgs || []).map(msg).join('')}</div></div>` +
     (act ? `<div class="mysec"><div class="st">Reply</div><div class="cqseg" id="cqKind"><button type="button" data-k="msg" class="on">Answer</button><button type="button" data-k="note">Team note</button></div>
         <textarea id="cqTx" class="cqta" rows="5" placeholder="${isV ? 'Your view: trend, levels, what to watch…' : 'Write to the client…'}"></textarea>
-        <div class="cqtl" style="margin-top:10px"><div class="afield"><label>Status</label><select id="cqStS"><option value="">${isV ? 'Auto (Resolved after a reply)' : 'Auto (Waiting for client after a reply)'}</option>${['Open', 'In progress', 'Waiting for client', 'Resolved', 'Closed'].map(s => `<option>${s}</option>`).join('')}</select></div>
-          ${isAdm || q.canAsg ? `<div class="afield"><label>Give to (reassign)</label><select id="cqAs"><option value="">— keep: ${esc(q.Assigned)} —</option><option>Research desk</option><option>Admins</option>${(CQ.d.team || []).map(t => `<option value="${esc(t.n)}">${esc(t.n)} (${t.r === 'rm' ? 'RM' : t.r === 'analyst' ? 'Analyst' : 'Admin'})</option>`).join('')}</select></div>` : ''}</div>
         ${isV && (isAdm || isAn) ? `<label style="display:flex;gap:8px;align-items:center;font-size:13px;cursor:pointer;margin-top:8px"><input type="checkbox" id="cqSh"${q.Shared === 'yes' ? ' checked' : ''}> Mark as a good answer</label>` : ''}
-        <button class="abtn" id="cqGo" style="margin-top:12px">Send / save</button></div>`
-      : `<div class="mysec" style="font-size:13px;color:#4B5563">This query is with <b>${esc(q.Assigned)}</b> now. You can follow it here; ${esc(q.Assigned)} (or an admin) answers it or gives it on.</div>`) + '</div>');
+        <button class="abtn" id="cqGo" style="margin-top:12px">Send</button></div>`
+      : `<div class="mysec" style="font-size:13px;color:#4B5563">${(q.msgs || []).some(m => m.kind === 'msg' && m.role !== 'user' && m.by !== (q.msgs[0] || {}).by) ? '' : 'No answer yet. '}This query is with <b>${esc(q.Assigned)}</b>. The answer shows above in the conversation.</div>`)
+    + (isAdm ? `<div class="mysec" style="text-align:right"><button class="dkbtn" id="cqDel" style="color:#B42318;border-color:#F3B8B2">🗑 Delete this query</button></div>` : '') + '</div>');
+  if ($('cqDel')) $('cqDel').onclick = async () => { const b = $('cqDel'); if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Click again to delete ' + q.ID + ' for good'; return; }
+    b.disabled = true; b.textContent = 'Deleting…'; try { await cqCall({ action: 'qa_del', id: q.ID }); toast('Query ' + q.ID + ' deleted'); $('myWrap').classList.add('hide'); await cqReload(); } catch (e) { b.disabled = false; b.textContent = '🗑 Delete this query'; delete b.dataset.sure; toast(e.message || String(e)); } };
   if (!act) return;
   let kind = 'msg';
   $('cqKind').querySelectorAll('button').forEach(b => b.onclick = () => { kind = b.dataset.k; $('cqKind').querySelectorAll('button').forEach(o => o.classList.toggle('on', o === b)); });
   $('cqGo').onclick = async () => {
-    const b = $('cqGo'), text = $('cqTx').value.trim(), st = $('cqStS').value, asg = $('cqAs') ? $('cqAs').value : '', sh = $('cqSh') ? $('cqSh').checked : null;
-    if (!text && !st && !asg && (sh === null || sh === (q.Shared === 'yes'))) { toast('Write a reply or change something first.'); return; }
+    const b = $('cqGo'), text = $('cqTx').value.trim(), st = '', asg = '', sh = $('cqSh') ? $('cqSh').checked : null;
+    if (!text && (sh === null || sh === (q.Shared === 'yes'))) { toast('Write the answer first.'); return; }
     b.disabled = true; b.textContent = 'Saving…';
     try { await cqCall({ action: 'qa_act', id: q.ID, text, kind, status: st || undefined, assign: asg || undefined, shared: sh === null ? undefined : sh });
       toast(text && kind === 'msg' ? 'Answer saved' : 'Saved'); await cqReload(); cqShow(q.ID); }
@@ -4303,9 +4306,14 @@ function dkNewsPane() { const p = $('dkNwPane'); if (p) p.innerHTML = dkNewsPane
    (3) today - team alerts, economic data (metals / energy) or weather + arrivals (agri), near expiry; (2nd look) one common pivot box on top, no news box */
 const KV_TF = [['30', '30 min'], ['60', '1 hour'], ['120', '2 hour'], ['240', '4 hour'], ['D', 'Daily']];
 const kvSeg = c => { const t = String(c.type || '').toUpperCase().trim(); return /^(INTRA|AGROTECH)/.test(t) ? 'i' : /^(METEN|HARVEST)/.test(t) ? 'm' : /^LT/.test(t) ? 'l' : 'o'; };
-const kvSegName = (k, me) => ({ i: ['Intraday', me ? 'INTRAMETEN' : 'AGROTECH'], m: ['Mid-term', me ? 'METEN · carry' : 'HARVEST · carry'], l: ['Long term', 'LTCOMMODITY'], o: ['Options & other', 'OPTIONCOM and others'] })[k];
+/* 28-Dec-2026 (user): tabs All | Intraday | Short term (was Mid-term) | Long term | Options, in open AND closed calls; closed calls get a % change column */
+const KV_SEGS = ['a', 'i', 'm', 'l', 'o'];
+const kvSegName = (k, me) => ({ a: ['All', 'all calls'], i: ['Intraday', me ? 'INTRAMETEN' : 'AGROTECH'], m: ['Short term', me ? 'METEN · carry' : 'HARVEST · carry'], l: ['Long term', 'LTCOMMODITY'], o: ['Options', 'OPTIONCOM and others'] })[k];
+const kvIn = (x, k) => k === 'a' || kvSeg(x) === k;
+const kvSc = x => String(x.sc || '').replace(new RegExp('^' + String(x.act || '').trim().replace(/[^A-Za-z]/g, '') + '\\s+', 'i'), '');   /* no 'SELL SELL' when the script name starts with the action */
+const kvTabs = (key, cur, list, me) => `<div class="dksub" style="margin-bottom:8px">${KV_SEGS.map(k => `<button data-${key}="${k}" class="${k === cur ? 'on' : ''}">${kvSegName(k, me)[0]} <span style="font-weight:400;opacity:.8">· ${list.filter(x => kvIn(x, k)).length}</span></button>`).join('')}</div>`;
 const kvDay = (d, t) => d ? `${+d.slice(8, 10)} ${MON[+d.slice(5, 7) - 1]}${t ? ' · ' + esc(String(t).replace(/^(\d{1,2}:\d{2}):\d{2}/, '$1')) : ''}` : '';
-const kvPx = v => v == null || v === '' ? '—' : (+v).toLocaleString('en-IN', { maximumFractionDigits: 2 });
+const kvPx = v => v == null || v === '' ? '—' : isFinite(+v) ? (+v).toLocaleString('en-IN', { maximumFractionDigits: 2 }) : esc(String(v)).replace(/\s*\n\s*/g, ' / ');   /* multi-leg: one price per leg */
 function kvNow(c) {                        /* move from entry to the live price - futures calls of this commodity whose expiry month is on the MCX / NCDEX curve */
   const s = S[DK.ck], cv = (DK.L && DK.L.curve) || [], m = /^([A-Z]+?)(\d{2})([A-Z]{3})(\d{4}|\d{2})$/.exec(String(c.sc || '').toUpperCase().replace(/\s+/g, ''));     /* MCX 05FEB27 · NCDEX 18DEC2026 */
   if (!m || m[1] !== String(s.root || '').toUpperCase() || !(+c.entry > 0)) return null;
@@ -4322,26 +4330,28 @@ function kvLeft() {
   const c = DK.calls, me = dkIsME(DK.ck), nm = esc(CFG[DK.ck].tab);
   if (c == null) return [dkC('Open calls · ' + nm, '', dkWait)];
   const upd = c.updated ? ' · ' + (typeof c.updated === 'number' ? new Date(c.updated * 1000).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) : esc(c.updated)) : '';
-  const tag = k => `<span class="dktag kv${k}">${kvSegName(k, me)[0].toUpperCase()}</span>`, op = c.open || [];
+  const tag = k => `<span class="dktag kv${k}">${kvSegName(k, me)[0].toUpperCase()}</span>`, opAll = c.open || [];
+  if (!KV_SEGS.includes(DK.kvo)) DK.kvo = 'a';
+  const op = opAll.filter(x => kvIn(x, DK.kvo));
   const open = op.map(o => { const k = kvSeg(o), n = kvNow(o), sell = String(o.act).toUpperCase() === 'SELL', fut = /^[A-Z]+\d{2}[A-Z]{3}(\d{4}|\d{2})$/.test(String(o.sc || '').toUpperCase());
-    return `<div class="dkcall kvc ${sell ? 'sell' : 'buy'}"><div class="kvt">${tag(k)}<b class="${sell ? 'dn' : 'up'}">${esc(o.act || '')}</b><b>${esc(o.sc || '')}</b><span class="dkm" style="margin-left:auto">${kvDay(o.d, o.t)}</span></div>
+    return `<div class="dkcall kvc ${sell ? 'sell' : 'buy'}"><div class="kvt">${tag(k)}<b class="${sell ? 'dn' : 'up'}">${esc(o.act || '')}</b><b>${esc(kvSc(o))}</b><span class="dkm" style="margin-left:auto">${kvDay(o.d, o.t)}</span></div>
       <div class="kvn"><div><span>Entry</span><b>${kvPx(o.entry)}</b></div><div><span>Stop loss</span><b>${kvPx(o.sl)}</b></div><div><span>Target</span><b>${kvPx(o.tgt)}</b></div><div><span>Now</span>${n ? `<b class="${cls(n.pl)}">${pc(n.pl)}</b>` : '<b class="na">—</b>'}</div></div>
       ${fut ? '' : `<div class="dkm" style="margin-top:4px;white-space:normal">${esc(o.txt || '')}</div>`}</div>`; }).join('');
-  const openCard = dkC('Open calls · ' + nm, 'live · back panel upload' + upd, (open || '<div class="dkm">No open call for this commodity now.</div>') + (c.openHidden ? `<div class="dkm">${c.openHidden} more open call(s) on paid plans</div>` : '')
+  const openCard = dkC('Open calls · ' + nm, 'live · back panel upload' + upd, kvTabs('kvo', DK.kvo, opAll, me) + (open || `<div class="dkm">No open ${DK.kvo === 'a' ? '' : kvSegName(DK.kvo, me)[0].toLowerCase() + ' '}call for this commodity now.</div>`) + (c.openHidden ? `<div class="dkm">${c.openHidden} more open call(s) on paid plans</div>` : '')
     + (op.length ? '<div class="dkm" style="margin-top:4px">Now = move from the entry to the live price of the same contract (futures only). Green edge = BUY, red edge = SELL.</div>' : ''));
-  const all = c.closed || [], segs = ['i', 'm', 'l'].concat(all.some(x => kvSeg(x) === 'o') ? ['o'] : []);
-  if (!segs.includes(DK.kvs)) DK.kvs = 'i';
+  const all = c.closed || [];
+  if (!KV_SEGS.includes(DK.kvs)) DK.kvs = 'a';
   /* move = price change from entry to exit in the call's direction (the upload's P/L is % on margin and has odd rows, e.g. GOLD$ +820) */
-  const mv = x => +x.entry > 0 && +x.cp > 0 ? (String(x.act).toUpperCase() === 'SELL' ? x.entry - x.cp : x.cp - x.entry) / x.entry * 100 : (x.pl == null || x.pl === '' ? null : +x.pl);
-  const L = all.filter(x => kvSeg(x) === DK.kvs), win = L.filter(x => mv(x) > 0).length, mvs = L.map(mv).filter(v => v != null), avg = mvs.length ? mvs.reduce((a, v) => a + v, 0) / mvs.length : null;
+  const mv = x => +x.entry > 0 && +x.cp > 0 ? (String(x.act).toUpperCase() === 'SELL' ? x.entry - x.cp : x.cp - x.entry) / x.entry * 100 : (x.pl == null || x.pl === '' || !isFinite(+x.pl) ? null : +x.pl);
+  const L = all.filter(x => kvIn(x, DK.kvs)), win = L.filter(x => mv(x) > 0).length, mvs = L.map(mv).filter(v => v != null), avg = mvs.length ? mvs.reduce((a, v) => a + v, 0) / mvs.length : null;
   const old = L.reduce((a, x) => { const d = x.d || ''; return d && (!a || d < a) ? d : a; }, '');
-  const seg = `<div class="dksub" style="margin-bottom:8px">${segs.map(k => `<button data-kvs="${k}" class="${k === DK.kvs ? 'on' : ''}">${kvSegName(k, me)[0]} <span style="font-weight:400;opacity:.8">· ${all.filter(x => kvSeg(x) === k).length}</span></button>`).join('')}</div>`;
+  const seg = kvTabs('kvs', DK.kvs, all, me);
   const rows = L.slice(0, 15).map(x => { const st = String(x.st || '').toLowerCase(), lab = st === 'target' ? 'Target' : st === 'stoploss' ? 'Stop loss' : 'Closed', m = mv(x), t = cls(m);
-    return `<tr><td style="white-space:normal"><b class="${String(x.act).toUpperCase() === 'SELL' ? 'dn' : 'up'}">${esc(x.act || '')}</b> ${esc(x.sc || '')}<br><span class="dkm">${kvDay(x.cd || x.d)}</span></td><td class="n">${kvPx(x.entry)}</td><td class="n">${kvPx(x.cp)}</td><td class="n"><span class="dktag ${t}" style="margin:0">${lab}</span></td></tr>`; }).join('');
-  const closedCard = dkC('Closed calls · ' + nm, kvSegName(DK.kvs, me)[1], seg + (L.length ? `<table><thead><tr><th>Call · closed</th><th class="n">Entry</th><th class="n">Exit</th><th class="n">Result</th></tr></thead><tbody>${rows}</tbody></table>     <!-- 10-Dec (user): no Calls / Hit rate / Avg move boxes, no figures note -->
+    return `<tr><td style="white-space:normal"><b class="${String(x.act).toUpperCase() === 'SELL' ? 'dn' : 'up'}">${esc(x.act || '')}</b> ${esc(kvSc(x))}<br><span class="dkm">${kvDay(x.cd || x.d)}</span></td><td class="n">${kvPx(x.entry)}</td><td class="n">${kvPx(x.cp)}</td><td class="n"><span class="dktag ${t}" style="margin:0">${lab}</span></td><td class="n">${m == null || !isFinite(m) ? '<span class="na">—</span>' : `<b class="${cls(m)}">${pc(m)}</b>`}</td></tr>`; }).join('');
+  const closedCard = dkC('Closed calls · ' + nm, kvSegName(DK.kvs, me)[1], seg + (L.length ? `<table><thead><tr><th>Call · closed</th><th class="n">Entry</th><th class="n">Exit</th><th class="n">Result</th><th class="n">% change</th></tr></thead><tbody>${rows}</tbody></table>     <!-- 10-Dec (user): no Calls / Hit rate / Avg move boxes, no figures note -->
     ${L.length > 15 ? '<div class="dkm" style="margin-top:6px">Latest 15 shown.</div>' : ''}`
-    : `<div class="dkm">No closed ${kvSegName(DK.kvs, me)[0].toLowerCase()} call for this commodity in the last upload.</div>`)
-    + `<div class="dkm" style="margin-top:6px;font-size:10.5px">${me ? 'Metals & energy: Intraday = INTRAMETEN · Mid-term = METEN (carry) · Long term = LTCOMMODITY' : 'Agri: Intraday = AGROTECH · Mid-term = HARVEST (carry) · Long term = LTCOMMODITY'}</div>`);
+    : `<div class="dkm">No closed ${DK.kvs === 'a' ? '' : kvSegName(DK.kvs, me)[0].toLowerCase() + ' '}call for this commodity in the last upload.</div>`)
+    + `<div class="dkm" style="margin-top:6px;font-size:10.5px">${me ? 'Metals & energy: Intraday = INTRAMETEN · Short term = METEN (carry) · Long term = LTCOMMODITY · Options = OPTIONCOM and others' : 'Agri: Intraday = AGROTECH · Short term = HARVEST (carry) · Long term = LTCOMMODITY · Options = OPTIONCOM and others'}. % change = move from entry to exit in the call's direction.</div>`);
   return [openCard, closedCard];
 }
 function kvBase(b, tf) {                    /* last FINISHED bar (same rule as Key levels) */
@@ -4536,6 +4546,7 @@ function dkAfter() {                       /* draw the charts placed in this vie
   /* 10-Dec-2026: KEDIA View - closed-call part, time frame (buttons or a table row); page stays where it is */
   const kvGo = fn => { const y = window.scrollY; fn(); dkRender(); window.scrollTo(0, y); };
   el.querySelectorAll('button[data-kvs]').forEach(b => b.onclick = () => kvGo(() => { DK.kvs = b.dataset.kvs; }));
+  el.querySelectorAll('button[data-kvo]').forEach(b => b.onclick = () => kvGo(() => { DK.kvo = b.dataset.kvo; }));
   if ($('kvTfTbl')) kvFill();
   ['bsr', 'rtr', 'rtp'].forEach(a => el.querySelectorAll(`button[data-${a}]`).forEach(b => b.onclick = () => kvGo(() => { DK[a] = b.dataset[a]; })));      /* basis + ratio buttons */
   el.querySelectorAll('button[data-lrng]').forEach(b => b.onclick = () => { DK.lrng = b.dataset.lrng; dkRender(); });
