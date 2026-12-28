@@ -2811,7 +2811,7 @@ function dkBody() {
    technical analyst. Clients never get the tab, and Google refuses every qa_ call from a client login anyway (Auth.gs: back-panel roles only).
    Same rules as the back panel: analyst = view questions; RM = own clients' service issues; admin = all, can assign. */
 const dkStaff = () => !AUTH_ON || !!(ME && ['admin', 'rm', 'analyst'].includes(ME.role));
-const CQ = { d: null, t: 0, busy: false, type: 'view', st: 'open', mine: false, q: '', cl: null };
+const CQ = { d: null, t: 0, busy: false, type: 'view', st: 'all',   /* 28-Dec-2026 (user): All by default */ mine: false, q: '', cl: null };
 let cqApi = o => parent.__kpLive.query(o);        /* let: a test page can swap it */
 const cqOpen = q => q.Status === 'Open' || q.Status === 'In progress';
 const cqAge = q => { const t = Date.parse(String(q.Updated || q.Created).replace(' ', 'T') + '+05:30'); return isNaN(t) ? 0 : (Date.now() - t) / 3600000; };
@@ -2845,7 +2845,7 @@ function cqDraw() {
   const fa = vis.filter(q => q['First answer']).map(q => (Date.parse(q['First answer'].replace(' ', 'T')) - Date.parse(q.Created.replace(' ', 'T'))) / 3600000).filter(x => x >= 0);
   const avg = fa.length ? fa.reduce((a, b) => a + b, 0) / fa.length : null, late = q => cqOpen(q) && cqAge(q) > (q.Type === 'view' ? 0.5 : 24);
   const kind = isV ? 'view questions' : 'service issues';
-  const kp = [['Open', n(cqOpen), kind + ' to answer'], ['Late', n(late), 'over ' + (isV ? '30 minutes' : '24 hours')], ['Waiting for client', n(q => q.Status === 'Waiting for client'), 'we replied'],
+  const kp = [['Open', n(cqOpen), kind + ' to answer'], ['Late', n(late), 'over ' + (isV ? '30 minutes' : '24 hours')],   /* 28-Dec-2026 (user): no "Waiting for client" */
     ['Resolved', n(q => q.Status === 'Resolved' || q.Status === 'Closed'), 'all time'], ['Average first answer', avg == null ? '—' : avg < 1 ? Math.round(avg * 60) + ' min' : avg.toFixed(1) + ' h', 'time to first reply'], ['Total', vis.length, kind]];
   const oc = t => all.filter(q => q.Type === t && cqOpen(q)).length;
   const rows = list.length ? list.map(q => { const h = cqAge(q);
@@ -2858,7 +2858,7 @@ function cqDraw() {
     dkC(isAn ? 'View questions' : 'Client queries', 'staff only · ' + (isAn ? 'research desk' : cqRole() === 'admin' ? 'admin' : 'your clients'),
       `<div class="cqbar">${isAn ? '' : `<div class="dksub" style="margin:0"><button data-cqt="view" class="${isV ? 'on' : ''}">📈 View questions (${oc('view')})</button><button data-cqt="service" class="${isV ? '' : 'on'}">🛠 Service issues (${oc('service')})</button></div>`}
         <span class="sp"></span><button class="dkbtn" data-cq="ref">↻ Refresh</button><button class="dkbtn cqnew" data-cq="new">+ New query</button></div>
-      <div class="cqbar"><div class="dksub" style="margin:0">${[['open', 'Open'], ['wait', 'Waiting for client'], ['done', 'Resolved'], ['all', 'All']].map(([v, l]) => `<button data-cqs="${v}" class="${CQ.st === v ? 'on' : ''}">${l}</button>`).join('')}</div>
+      <div class="cqbar"><div class="dksub" style="margin:0">${[['all', 'All'], ['open', 'Open'], ['done', 'Resolved']].map(([v, l]) => `<button data-cqs="${v}" class="${CQ.st === v ? 'on' : ''}">${l}</button>`).join('')}</div>
         <label><input type="checkbox" id="cqMine"${CQ.mine ? ' checked' : ''}> Only mine</label><span class="sp"></span><input id="cqQ" class="cqin" type="search" placeholder="Search client, question, ID" value="${esc(CQ.q)}"></div>
       <table><thead><tr><th>ID</th><th>Client</th><th>${isV ? 'Commodity · time frame' : 'About'}</th><th>Question</th><th>Status</th><th>With</th><th>Waiting</th><th>Last update</th></tr></thead><tbody>${rows}</tbody></table>`);
   box.querySelectorAll('[data-cqt]').forEach(b => b.onclick = () => { CQ.type = b.dataset.cqt; cqDraw(); });
@@ -2945,7 +2945,7 @@ async function cqNew() {
     if (t.length < 5) { toast('Write the question.'); return; }
     b.disabled = true; b.textContent = 'Adding…';
     try { const j = await cqCall({ action: 'qa_new', email: picked.Email.toLowerCase(), free: picked.free ? true : undefined, name: picked.free ? picked.Name : undefined, mobile: picked.free ? picked.Mobile : undefined, type: $('cqTy').value, text: t, subject: t.slice(0, 140), category: v ? '' : $('cqCat').value, commodity: v ? CFG[$('cqCom').value].tab : '', horizon: v ? $('cqHz').value : '' });
-      toast('Query ' + j.id + ' added – with ' + j.assigned); $('myWrap').classList.add('hide'); CQ.type = $('cqTy').value; CQ.st = 'open'; await cqReload(); }
+      toast('Query ' + j.id + ' added – with ' + j.assigned); $('myWrap').classList.add('hide'); CQ.type = $('cqTy').value; CQ.st = 'all'; await cqReload(); }
     catch (e) { toast(e.message); b.disabled = false; b.textContent = 'Add query'; } };
 }
 /* 5-Dec-2026 (user): DATA ANALYSIS tab - sub-tabs instead of many top tabs */
