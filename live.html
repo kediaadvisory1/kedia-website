@@ -2882,10 +2882,10 @@ function cqShow(id) {
     (act ? `<div class="mysec"><div class="st">Reply</div><div class="cqseg" id="cqKind"><button type="button" data-k="msg" class="on">Answer</button><button type="button" data-k="note">Team note</button></div>
         <textarea id="cqTx" class="cqta" rows="5" placeholder="${isV ? 'Your view: trend, levels, what to watch…' : 'Write to the client…'}"></textarea>
         <div class="cqtl" style="margin-top:10px"><div class="afield"><label>Status</label><select id="cqStS"><option value="">${isV ? 'Auto (Resolved after a reply)' : 'Auto (Waiting for client after a reply)'}</option>${['Open', 'In progress', 'Waiting for client', 'Resolved', 'Closed'].map(s => `<option>${s}</option>`).join('')}</select></div>
-          ${isAdm ? `<div class="afield"><label>Assign to</label><select id="cqAs"><option value="">— keep: ${esc(q.Assigned)} —</option><option>Research desk</option><option>Admins</option>${(CQ.d.team || []).map(t => `<option value="${esc(t.n)}">${esc(t.n)} (${t.r === 'rm' ? 'RM' : t.r === 'analyst' ? 'Analyst' : 'Admin'})</option>`).join('')}</select></div>` : ''}</div>
+          ${isAdm || q.canAsg ? `<div class="afield"><label>Give to (reassign)</label><select id="cqAs"><option value="">— keep: ${esc(q.Assigned)} —</option><option>Research desk</option><option>Admins</option>${(CQ.d.team || []).map(t => `<option value="${esc(t.n)}">${esc(t.n)} (${t.r === 'rm' ? 'RM' : t.r === 'analyst' ? 'Analyst' : 'Admin'})</option>`).join('')}</select></div>` : ''}</div>
         ${isV && (isAdm || isAn) ? `<label style="display:flex;gap:8px;align-items:center;font-size:13px;cursor:pointer;margin-top:8px"><input type="checkbox" id="cqSh"${q.Shared === 'yes' ? ' checked' : ''}> Mark as a good answer</label>` : ''}
         <button class="abtn" id="cqGo" style="margin-top:12px">Send / save</button></div>`
-      : `<div class="mysec" style="font-size:13px;color:#4B5563">${isV ? 'View questions are answered by the research desk. You can read them for your clients.' : 'Only the RM of this client or an admin can answer.'}</div>`) + '</div>');
+      : `<div class="mysec" style="font-size:13px;color:#4B5563">This query is with <b>${esc(q.Assigned)}</b> now. You can follow it here; ${esc(q.Assigned)} (or an admin) answers it or gives it on.</div>`) + '</div>');
   if (!act) return;
   let kind = 'msg';
   $('cqKind').querySelectorAll('button').forEach(b => b.onclick = () => { kind = b.dataset.k; $('cqKind').querySelectorAll('button').forEach(o => o.classList.toggle('on', o === b)); });
