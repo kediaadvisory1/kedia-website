@@ -25,28 +25,40 @@ def get(url, ref):
         return None
 
 
+_FILES = {}
+
+
+def rows_of(kind, x):
+    """bhavcopy rows of one exchange and day (None = no file); each file is read once"""
+    if (kind, x) in _FILES:
+        return _FILES[kind, x]
+    s, R = x.strftime('%Y%m%d'), None
+    b = get((NSE if kind == 'nse' else BSE) % s, 'https://www.nseindia.com/' if kind == 'nse' else 'https://www.bseindia.com/')
+    if b:
+        try:
+            if kind == 'nse':
+                z = zipfile.ZipFile(io.BytesIO(b))
+                txt = z.open(z.namelist()[0]).read().decode('utf-8-sig', 'replace')
+            else:
+                txt = b.decode('utf-8-sig', 'replace')
+            R = list(csv.DictReader(io.StringIO(txt)))
+            if not (R and 'XpryDt' in R[0]):
+                R = None
+        except Exception:
+            R = None
+    _FILES[kind, x] = R
+    return R
+
+
 def latest(kind):
-    """newest bhavcopy rows of the last 8 days: (day 'YYYY-MM-DD', rows)"""
+    """newest bhavcopy of the last 8 days: (day 'YYYY-MM-DD', rows)"""
     d = datetime.now(IST).date()
     for i in range(9):
         x = d - timedelta(days=i)
-        if x.weekday() > 4:
-            continue
-        s = x.strftime('%Y%m%d')
-        if kind == 'nse':
-            b = get(NSE % s, 'https://www.nseindia.com/')
-            if not b:
-                continue
-            z = zipfile.ZipFile(io.BytesIO(b))
-            txt = z.open(z.namelist()[0]).read().decode('utf-8-sig', 'replace')
-        else:
-            b = get(BSE % s, 'https://www.bseindia.com/')
-            if not b:
-                continue
-            txt = b.decode('utf-8-sig', 'replace')
-        rows = list(csv.DictReader(io.StringIO(txt)))
-        if rows and 'XpryDt' in rows[0]:
-            return x.isoformat(), rows
+        if x.weekday() < 5:
+            R = rows_of(kind, x)
+            if R:
+                return x.isoformat(), R
     return None, []
 
 
@@ -80,6 +92,34 @@ def max_pain(rows):
     return best[0] if best else None
 
 
+def chain(R, sym, rule, day):
+    opt = [r for r in R if r['FinInstrmTp'] == 'IDO' and r['TckrSymb'] == sym]
+    if not opt:
+        return None
+    exp = pick({r['XpryDt'] for r in opt}, day, rule)
+    S = {}
+    for r in opt:
+        if r['XpryDt'] != exp:
+            continue
+        k = f(r['StrkPric']); k = int(k) if k == int(k) else k
+        o = S.setdefault(k, [k, None, 0, 0, 0, None, 0, 0, 0])
+        j = 1 if r['OptnTp'] == 'CE' else 5
+        o[j:j + 4] = [round(f(r['ClsPric']), 2), int(f(r['OpnIntrst'])), int(f(r['ChngInOpnIntrst'])), int(f(r['TtlTradgVol']))]
+    rows = [S[k] for k in sorted(S) if S[k][2] or S[k][6] or S[k][4] or S[k][8]]
+    und = next((f(r['UndrlygPric']) for r in opt if r['XpryDt'] == exp and f(r['UndrlygPric'])), None)
+    fu = sorted((r['XpryDt'], f(r['ClsPric'])) for r in R if r['FinInstrmTp'] == 'IDF' and r['TckrSymb'] == sym and r['XpryDt'] > day)
+    lot = next((int(f(r['NewBrdLotQty'])) for r in opt if r['XpryDt'] == exp and f(r['NewBrdLotQty'])), None)
+    unit = 'shares'
+    if lot:                                         # bhavcopy OI and volume are in shares: show contracts (lots)
+        for r in rows:
+            for j in (2, 3, 4, 6, 7, 8):
+                r[j] = int(round(r[j] / lot))
+        unit = 'contracts'
+    ce, pe = sum(r[2] for r in rows), sum(r[6] for r in rows)
+    return {'d': day, 'exp': exp, 'rule': rule, 'und': und, 'fut': fu[0][1] if fu else None, 'lot': lot, 'unit': unit, 'rows': rows,
+            'h': [day, exp, und, ce, pe, round(pe / ce, 2) if ce else None, max_pain(rows)]}
+
+
 def main():
     try:
         old = json.loads(urllib.request.urlopen(urllib.request.Request(OLD, headers={'User-Agent': UA}), timeout=30).read())
@@ -90,41 +130,29 @@ def main():
     for sym, ex, rule in IDX:
         day, R = src[ex]
         prev = (old.get('idx') or {}).get(sym)
-        if not R:
+        c = chain(R, sym, rule, day) if R else None
+        if not c:
             if prev:
                 out['idx'][sym] = prev                # file not out: keep the last one
             continue
-        opt = [r for r in R if r['FinInstrmTp'] == 'IDO' and r['TckrSymb'] == sym]
-        if not opt:
-            if prev:
-                out['idx'][sym] = prev
-            continue
-        exp = pick({r['XpryDt'] for r in opt}, day, rule)
-        S = {}
-        for r in opt:
-            if r['XpryDt'] != exp:
-                continue
-            k = f(r['StrkPric']); k = int(k) if k == int(k) else k
-            o = S.setdefault(k, [k, None, 0, 0, 0, None, 0, 0, 0])
-            j = 1 if r['OptnTp'] == 'CE' else 5
-            o[j:j + 4] = [round(f(r['ClsPric']), 2), int(f(r['OpnIntrst'])), int(f(r['ChngInOpnIntrst'])), int(f(r['TtlTradgVol']))]
-        rows = [S[k] for k in sorted(S) if S[k][2] or S[k][6] or S[k][4] or S[k][8]]
-        und = next((f(r['UndrlygPric']) for r in opt if r['XpryDt'] == exp and f(r['UndrlygPric'])), None)
-        fu = sorted((r['XpryDt'], f(r['ClsPric'])) for r in R if r['FinInstrmTp'] == 'IDF' and r['TckrSymb'] == sym and r['XpryDt'] > day)
-        fut = fu[0][1] if fu else None                  # nearest futures contract
-        lot = next((int(f(r['NewBrdLotQty'])) for r in opt if r['XpryDt'] == exp and f(r['NewBrdLotQty'])), None)
-        unit = 'shares'
-        if lot:                                         # bhavcopy OI and volume are in shares: show contracts (lots, today's lot size)
-            for r in rows:
-                for j in (2, 3, 4, 6, 7, 8):
-                    r[j] = int(round(r[j] / lot))
-            unit = 'contracts'
-        ce, pe = sum(r[2] for r in rows), sum(r[6] for r in rows)
-        mp = max_pain(rows)
-        h = [x for x in (prev or {}).get('hist', []) if x[0] != day] + [[day, exp, und, ce, pe, round(pe / ce, 2) if ce else None, mp]]
-        out['idx'][sym] = {'d': day, 'exp': exp, 'rule': rule, 'und': und, 'fut': fut, 'lot': lot, 'unit': unit, 'src': ex.upper() + ' bhavcopy',
-                           'rows': rows, 'hist': sorted(h)[-40:]}
-        print(sym, day, 'expiry', exp, len(rows), 'strikes, PCR', round(pe / ce, 2) if ce else None, 'max pain', mp, 'underlying', und)
+        H = {x[0]: x for x in (prev or {}).get('hist', [])}
+        H[day] = c.pop('h')
+        if len(H) < 20:                               # first runs: fill about 30 trading days back
+            x = datetime.strptime(day, '%Y-%m-%d').date()
+            for i in range(1, 46):
+                y = x - timedelta(days=i)
+                if y.weekday() > 4 or y.isoformat() in H:
+                    continue
+                Ry = rows_of(ex, y)
+                cy = chain(Ry, sym, rule, y.isoformat()) if Ry else None
+                if cy:
+                    H[y.isoformat()] = cy['h']
+                if len(H) >= 31:
+                    break
+        c.update(src=ex.upper() + ' bhavcopy', hist=[H[k] for k in sorted(H)][-40:])
+        out['idx'][sym] = c
+        hh = c['hist'][-1]
+        print(sym, day, 'expiry', c['exp'], len(c['rows']), 'strikes, PCR', hh[5], 'max pain', hh[6], 'underlying', c['und'], 'history days', len(c['hist']))
     os.makedirs('out', exist_ok=True)
     json.dump(out, open('out/oc.json', 'w'), separators=(',', ':'))
     print('sources', out['src'], 'size', os.path.getsize('out/oc.json'))
