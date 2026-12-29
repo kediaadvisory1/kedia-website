@@ -964,7 +964,7 @@ function autoCfg() {
         src: [['fut', c.mainName]].concat(I ? [['intl', I.name.replace(' futures', '')]] : sp ? [['spot', sp[0]]] : []),
         chartTitles: [`${main} – ${unitW}`].concat(I ? [`${I.name} – ${iu}`] : sp ? [`${c.name} ${sp[0]} – ${unitW}`] : []),
         src2: I ? 'intl' : sp ? 'spot' : null, src2Name: I ? I.name.replace(' futures', '') : (sp ? sp[0] : ''), loc2: I ? 'en-US' : 'en-IN', dec2: I ? (I.dec == null ? 2 : I.dec) : 0,
-        techName: main, retNote: `${main} = ${c.mandi ? 'Agmarknet mandi modal price' : 'NCDEX polled spot price'}.` + (I ? ` ${I.name} = international price.` : sp ? ` ${sp[0]} = NCDEX spot of that centre.` : ''),
+        techName: main, retNote: `${main} = ${c.index ? 'index value' : c.mandi ? 'Agmarknet mandi modal price' : 'NCDEX polled spot price'}.` + (I ? ` ${I.name} = international price.` : sp ? ` ${sp[0]} = NCDEX spot of that centre.` : ''),
         faq: c.faq || '' };
       return;
     }
@@ -2560,7 +2560,12 @@ async function dkSer(src, tf) {             /* bars of the open commodity for an
   return DK.ser[key];
 }
 const dkIsME = k => DK_ME.includes(k);
-const dkSym = k => DK_SYM[k] || k.slice(0, 2).charAt(0) + k.slice(1, 2).toLowerCase();
+/* 29-Dec-2026 (user): third group INDEX - Nifty 50, Bank Nifty, Sensex + 12 NSE sectors (S[k].index); same page, its own tabs */
+const dkIsIX = k => !!(S[k] && S[k].index);
+const dkGrpOf = k => dkIsME(k) ? 'ME' : dkIsIX(k) ? 'IX' : 'AG';
+const dkEcoG = k => dkIsME(k) || dkIsIX(k);                 /* economic data instead of weather */
+const DK_IXG = [['Main indices', ['NIFTY', 'BANKNIFTY', 'SENSEX']], ['Sectors', ['NIFTYIT', 'NIFTYFIN', 'NIFTYAUTO', 'NIFTYPHARMA', 'NIFTYFMCG', 'NIFTYMETAL', 'NIFTYENERGY', 'NIFTYOILGAS', 'NIFTYREALTY', 'NIFTYPSUBANK', 'NIFTYPVTBANK', 'NIFTYHEALTH']]];
+const dkSym = k => (S[k] && S[k].sym) || DK_SYM[k] || k.slice(0, 2).charAt(0) + k.slice(1, 2).toLowerCase();
 const dkG = () => DK.L && DK.L.fut && DK.L.fut[S[DK.ck].root];
 const dkDec = sym => /US10Y|USDINR|SILVER|GOLDSILVER/.test(sym) ? 3 : /^NCDEX:/.test(sym) ? 0 : 2;
 const dkC = (title, note, body, x) => `<div class="dkc ${x || ''}"><h4><span>${title}</span><small class="${/^live/.test(note || '') ? 'live' : ''}">${note || ''}</small></h4><div class="bd">${body}</div></div>`;
@@ -2603,7 +2608,9 @@ const DK_PM = { GOLD: 1, SILVER: 1 };
 const DK_PM_SYMS = ['TVC:GOLD', 'TVC:SILVER', 'FX:USDINR', 'FX_IDC:USDCNY', 'AMEX:GDX', 'AMEX:SIL', 'NYSE:NEM', 'NYSE:AEM', 'NYSE:PAAS', 'NYSE:AG', 'TVC:USOIL', 'NSE:GOLDBEES', 'AMEX:GLD', 'NSE:SILVERBEES', 'AMEX:SLV'];   /* 5-Dec-2026: + crude (gold / crude ratio) + ETFs */
 /* 5-Dec-2026 (user list): "Rates & parity" = OPPORTUNITIES; Seasonality + Economic data + Open interest (+ drivers) = ONE "Data analysis" tab with
    sub-tabs (fewer tabs); agri: Seasonality + Weather + Drivers & outlook = Data analysis; "What is live" = admin login only */
-const dkTabs = k => dkIsME(k)
+const dkTabs = k => dkIsIX(k)
+  ? [['ov', 'Overview'], ['ch', 'Chart'], ['an', 'Data analysis'], ['nw', 'News'], ['kc', 'KEDIA View']].concat(dkStaff() && parent.__kpLive.queries() ? [['cq', cqTabName()]] : [])
+  : dkIsME(k)
   ? [['ov', 'Overview'], ['ch', 'Chart & curve'], ['rt', 'Opportunities']].concat(DK_STK.includes(k) ? [['sk', /CRUDE|GAS/.test(k) ? 'Inventories' : DK_PM[k] ? 'Stocks & flows' : 'Stocks & spreads']] : [])
     .concat([['an', 'Data analysis'], ['nw', 'News'], ['kc', 'KEDIA View']], dkStaff() && parent.__kpLive.queries() ? [['cq', cqTabName()]] : [])
   : [['ov', 'Overview']].concat(dkGuarOk(k) ? [['gd', 'Guar dashboard']] : [], DK_OIL.includes(k) ? [['op', 'Edible oil parity']] : [], [['ch', 'Chart & curve'], ['rt', 'Spot & basis'], ['da', 'Arrivals & trade'], ['dm', 'Demat stock'], ['an', 'Data analysis'], ['nw', 'News'], ['kc', 'KEDIA View']])
@@ -2613,7 +2620,7 @@ const HTTPS = 'https:' + '/' + '/';           /* no double slash in the page scr
 const DK_OIL = ['CPO', 'SOYOIL', 'SUNOIL', 'COTWASOIL'];
 const DK_OIL_SYMS = ['MYX:FCPO1!', 'CBOT:ZL1!', 'CBOT:ZM1!', 'TVC:UKOIL', 'FX_IDC:USDMYR', 'FX_IDC:USDIDR', 'FX:USDINR', 'NCDEX:CPO', 'NCDEX:SYOREF', 'NCDEX:SUNOIL', 'NCDEX:COTWASOIL'];
 const dkSubTabs = k => (DK_OIL.includes(k) ? [['eo', 'Edible oil drivers']] : [])
-  .concat(dkIsME(k) ? [['oi', 'Open interest & positioning'], ['ec', 'Economic data'], ['ss', 'Seasonality'], ['dr', 'Drivers']] : [['ss', 'Seasonality'], ['ec', 'Weather'], ['oi', 'Open interest'], ['dr', 'Drivers & outlook']])
+  .concat(dkIsIX(k) ? [['ec', 'Economic data'], ['ss', 'Seasonality'], ['dr', 'Drivers']] : dkIsME(k) ? [['oi', 'Open interest & positioning'], ['ec', 'Economic data'], ['ss', 'Seasonality'], ['dr', 'Drivers']] : [['ss', 'Seasonality'], ['ec', 'Weather'], ['oi', 'Open interest'], ['dr', 'Drivers & outlook']])
   .concat(dkClient() ? [] : [['sr', 'Sources']]);
 const dkAdmin = () => !AUTH_ON || !!(ME && ME.role === 'admin');
 /* 5-Dec-2026 (user): agri commodities in groups - group first, then its commodities, then the tabs */
@@ -2644,11 +2651,11 @@ async function deskOpen() {
   /* 4-Dec-2026 (main page): commodity from the address; one outside the user's plan shows the lock card (no data asked for) */
   const w = DK_WANT; DK_WANT = null;
   if (w === 'NEWS') DK.tab = 'nw';
-  else if (w && locked(w)) { DK.lockK = w; DK.grp = dkIsME(w) ? 'ME' : 'AG'; if (!DK.ck || locked(DK.ck)) DK.ck = firstOpen(); if (!DK.timer) DK.timer = setInterval(() => { if (view === 'desk') dkLive(); }, 30000); dkRender(); return; }
+  else if (w && locked(w)) { DK.lockK = w; DK.grp = dkGrpOf(w); if (!DK.ck || locked(DK.ck)) DK.ck = firstOpen(); if (!DK.timer) DK.timer = setInterval(() => { if (view === 'desk') dkLive(); }, 30000); dkRender(); return; }
   else if (w) { DK.ck = w; DK.lockK = null; }
   if (!DK.ck || !S[DK.ck] || locked(DK.ck)) DK.ck = S[ck] && CFG[ck] && !locked(ck) ? ck : firstOpen();
   DK.lockK = null;
-  DK.grp = dkIsME(DK.ck) ? 'ME' : 'AG';
+  DK.grp = dkGrpOf(DK.ck);
   if (!DK.timer) DK.timer = setInterval(() => { if (view === 'desk') dkLive(); }, 30000);
   dkLoad(DK.ck);
 }
@@ -2656,6 +2663,7 @@ async function dkLoad(k) {
   const my = ++DK.seq, s = S[k];
   Object.assign(DK, { ck: k, L: null, fut: [], intl: [], peers: {}, news: null, eco: null, calls: null, arr: null, w: null, trade: null, ser: {}, cot: null, nwSel: null, notes: null, lease: null, stk: null, dm: null, trf: null, src: null, oilx: null, lcot: null, guar: DK.guar && dkGuarOk(k) ? DK.guar : null, oilp: DK.oilp && DK_OIL.includes(k) ? DK.oilp : null, basis: null, basisAt: Date.now(), cached: false });
   if (!s.intl || s.spotOnly) DK.tsrc = 'fut';
+  PD = s.dec || 0;                                  /* 29-Dec-2026: price decimals of the open item (indices 2) */
   if (!dkTabs(k).some(t => t[0] === DK.tab)) DK.tab = 'ov';
   dkRender();
   /* 5-Dec-2026 (user: "pages take time to load"): every Google call takes 2-6 s. Now (1) the LAST saved copy of each answer
@@ -2677,8 +2685,8 @@ async function dkLoad(k) {
     stk: r => r && r.kind ? r : false, dm: r => r && r.rows ? r : false, lease: r => r && r.rows ? r : null, dmAll: r => r && r.rows ? r : false,
     src: r => r && r.links ? r : false, oilx: r => r && (r.usda || r.cot || r.enso) ? r : false, lcot: r => r && r.rows && r.rows.length ? r : false, guar: r => r && r.seed ? r : false, oilp: r => r && r.cols ? r : false, basis: r => r && r.ratios ? dkBsFix(r) : false };
   /* 6-Dec-2026: src = team source links (staff, Google only), oilx = edible oil drivers (USDA oils, CFTC soy oil funds, El Nino) */
-  const want = { L: 1, fut: 1, intl: s.intl && !s.spotOnly, news: 1, eco: s.eco, arr: s.agmark, w: s.weather, trade: s.trade, cot: COT_KEYS.includes(k), notes: 1, stk: DK_STK.includes(k), dm: DK_DEMAT.includes(k), lease: DK_LEASE_CK[k], dmAll: !dkIsME(k),
-    src: AUTH_ON && !dkClient(), oilx: AUTH_ON && DK_OIL.includes(k), lcot: AUTH_ON && DK_LCOT.includes(k), guar: dkGuarOk(k), oilp: DK_OIL.includes(k), basis: 1 };
+  const want = { L: 1, fut: 1, intl: s.intl && !s.spotOnly, news: 1, eco: s.eco, arr: s.agmark, w: s.weather, trade: s.trade, cot: COT_KEYS.includes(k), notes: 1, stk: DK_STK.includes(k), dm: DK_DEMAT.includes(k), lease: DK_LEASE_CK[k], dmAll: dkGrpOf(k) === 'AG',
+    src: AUTH_ON && !dkClient(), oilx: AUTH_ON && DK_OIL.includes(k), lcot: AUTH_ON && DK_LCOT.includes(k), guar: dkGuarOk(k), oilp: DK_OIL.includes(k), basis: !s.index };
   const syms = [...new Set((s.intl ? ['FX:USDINR', s.intl.fut] : []).concat(DK_PM[k] ? DK_PM_SYMS : []).concat(DK_OIL.includes(k) ? DK_OIL_SYMS : []).concat([...(s.ticker || []), ...(s.peers || [])].map(x => x[1])).concat(s.peerBase ? [s.peerBase] : []))].filter(Boolean).slice(0, DK_PM[k] || DK_OIL.includes(k) ? 28 : 18);
   const pmPath = `/api/barsm?syms=${encodeURIComponent(syms.join(','))}&res=1D&n=300`;
   /* 1. saved copy first */
@@ -2692,11 +2700,11 @@ async function dkLoad(k) {
   const keep = (x, r) => { if (my !== DK.seq) return; const v = F[x](r); if (v != null && v !== false) DK[x] = v; else if (DK[x] == null || DK[x] === false || !saved[keys.indexOf(x)]) DK[x] = v; };
   const keepE = x => r => { if (my !== DK.seq) return; if (!(r.error && DK[x] && !DK[x].error)) DK[x] = r; };
   /* 5-Dec-2026: group 1 = price + charts + small parts (first screen), group 2 = news (outside sites, slower), group 3 = the rest */
-  many([P.L, P.fut, want.intl ? P.intl : null, `/api/calls?c=${k}`, P.notes, DK.set ? null : `/api/settings?c=${k}`], true);
+  many([P.L, P.fut, want.intl ? P.intl : null, s.index ? null : `/api/calls?c=${k}`, P.notes, DK.set ? null : `/api/settings?c=${k}`], true);     /* 29-Dec-2026: no index calls yet */
   many([P.news]);
   many([s.eco ? P.eco : null, s.agmark ? P.arr : null, s.weather ? P.w : null, s.trade ? P.trade : null, s.bm && !DK.arb ? '/api/basearb' : null, syms.length ? pmPath : null]
     .concat(['cot', 'stk', 'dm', 'lease', 'dmAll', 'src', 'oilx', 'lcot', 'guar', 'oilp', 'basis'].map(x => want[x] ? P[x] : null)));
-  const early = [j(P.news), j(`/api/calls?c=${k}`)];        /* 4-Dec-2026: start news + calls at once (News tab shows quicker) */
+  const early = [j(P.news), s.index ? Promise.resolve({ open: [], closed: [] }) : j(`/api/calls?c=${k}`)];        /* 4-Dec-2026: start news + calls at once (News tab shows quicker) */
   const pL = j(P.L), pF = j(P.fut), pI = want.intl ? j(P.intl) : null;
   /* 5-Dec-2026: every other part is asked NOW too (was: only after the price history arrived = 5+ s later) */
   early.forEach((p, i) => p.then(r => { if (my !== DK.seq) return; if (i) DK.calls = r; else keep('news', r); dkPart(my); }));
@@ -2752,15 +2760,17 @@ function dkRender() {
   DK.charts.forEach(c => { try { c.remove(); } catch (e) {} }); DK.charts = []; DK.rseq++; document.body.classList.remove('dkfsOn');
   el.classList.toggle('lt', DK.th === 'light');
   /* 4-Dec-2026 (main page): commodities outside the user's plan stay in the list with a 🔒 (click = lock card), like the old menu */
-  const ks = Object.keys(S).filter(k => CFG[k] && (DK.grp === 'ME' ? dkIsME(k) : !dkIsME(k)) && (DESK_MAIN || !locked(k)));
+  const ks = Object.keys(S).filter(k => CFG[k] && dkGrpOf(k) === DK.grp && (DESK_MAIN || !locked(k)));
   const cli = !dkAdmin(), LK = DK.lockK, g = dkG(), tabs = dkTabs(DK.ck);     /* 10-Dec-2026 (user): "What is live" moved to the back panel (admins) - not on the main page */
   /* 5-Dec-2026 (user): agri = groups (Spices, Oilseeds, Pulses, Guar ...) -> the group's commodities -> tabs */
-  const agG = DK.grp === 'AG' ? dkAgGroupOf(LK || DK.ck) : null, agGs = agG ? DK_AGG.map(([n, l]) => [n, ks.filter(k => l.includes(k) || (n === 'Cotton, sugar & others' && !DK_AGG.some(x => x[1].includes(k))))]).filter(x => x[1].length) : [];
+  /* 29-Dec-2026: Index = Main indices | Sectors, the same way */
+  const GL = DK.grp === 'AG' ? DK_AGG : DK.grp === 'IX' ? DK_IXG : null, lastG = DK.grp === 'AG' ? 'Cotton, sugar & others' : 'Sectors';
+  const agG = GL ? ((GL.find(x => x[1].includes(LK || DK.ck)) || [lastG])[0]) : null, agGs = agG ? GL.map(([n, l]) => [n, ks.filter(k => l.includes(k) || (n === lastG && !GL.some(x => x[1].includes(k))))]).filter(x => x[1].length) : [];
   const ks2 = agG ? ((agGs.find(x => x[0] === agG) || agGs[0] || [0, []])[1]) : ks;
   if (!tabs.some(t => t[0] === DK.tab)) DK.tab = 'ov';
   el.innerHTML = `<div class="dktop"><div><h2>${esc(CFG[LK || DK.ck].tab)} <em>· Desk view</em></h2><div class="st" id="dkStat">${LK ? 'not in your plan' : dkStat()}</div></div>
       <div style="display:flex;gap:6px;flex-wrap:wrap">${DESK_MAIN ? '<button class="dkbtn" data-dk="spot">NCDEX Spot (all)</button>' : ''}<button class="dkbtn" data-dk="theme">◐ ${DK.th === 'dark' ? 'Light' : 'Dark'}</button></div></div>
-    <div class="dkgrp"><button class="dkbtn${DK.grp === 'ME' ? ' on' : ''}" data-grp="ME">Metals &amp; energy</button><button class="dkbtn${DK.grp === 'AG' ? ' on' : ''}" data-grp="AG">Agri</button></div>
+    <div class="dkgrp"><button class="dkbtn${DK.grp === 'ME' ? ' on' : ''}" data-grp="ME">Metals &amp; energy</button><button class="dkbtn${DK.grp === 'AG' ? ' on' : ''}" data-grp="AG">Agri</button><button class="dkbtn${DK.grp === 'IX' ? ' on' : ''}" data-grp="IX">Index</button></div>
     ${agG ? `<div class="dkgchips">${agGs.map(([n, l]) => `<button data-agg="${esc(n)}" class="${n === agG ? 'on' : ''}">${esc(n)}<em>${l.length}</em></button>`).join('')}</div>` : ''}
     <div class="dkchips">${ks2.map(k => locked(k) ? `<button class="dkchip lk${k === LK ? ' on' : ''}" data-lk="${k}" title="Not in your plan"><i>${esc(dkSym(k))}</i>${esc(CFG[k].tab)} 🔒</button>`
       : `<button class="dkchip${k === DK.ck && !LK ? ' on' : ''}" data-ck="${k}"><i>${esc(dkSym(k))}</i>${esc(CFG[k].tab)}${k === DK.ck && g ? ` <em class="${cls(g.change)}" style="font-style:normal">${pc(g.change)}</em>` : ''}</button>`).join('')}</div>
@@ -2770,11 +2780,11 @@ function dkRender() {
   el.querySelector('[data-dk="theme"]').onclick = () => { DK.th = DK.th === 'dark' ? 'light' : 'dark'; try { localStorage.setItem('kediaDeskTheme', DK.th); } catch (e) {} dkRender(); };
   const sp = el.querySelector('[data-dk="spot"]'); if (sp) sp.onclick = () => { location.hash = '#spot'; };
   const addr = k => { if (DESK_MAIN) try { history.replaceState(null, '', '#' + k.toLowerCase()); } catch (e) {} };     /* link / reload opens the same commodity */
-  el.querySelectorAll('[data-grp]').forEach(b => b.onclick = () => { DK.grp = b.dataset.grp; const inG = k => CFG[k] && (DK.grp === 'ME' ? dkIsME(k) : !dkIsME(k));
+  el.querySelectorAll('[data-grp]').forEach(b => b.onclick = () => { DK.grp = b.dataset.grp; const inG = k => CFG[k] && dkGrpOf(k) === DK.grp;
     const first = Object.keys(S).find(k => inG(k) && !locked(k)); if (first) { DK.lockK = null; addr(first); dkLoad(first); return; }
     const lk = Object.keys(S).find(inG); if (lk) { DK.lockK = lk; addr(lk); dkRender(); } });
   /* 5-Dec-2026: agri group click = open the group's first commodity in your plan (its commodities show in the row below) */
-  el.querySelectorAll('[data-agg]').forEach(b => b.onclick = () => { const l = (DK_AGG.find(x => x[0] === b.dataset.agg) || [0, null])[1], inG = k => CFG[k] && !dkIsME(k) && (l ? l.includes(k) : !DK_AGG.some(x => x[1].includes(k)));
+  el.querySelectorAll('[data-agg]').forEach(b => b.onclick = () => { const l = (GL.find(x => x[0] === b.dataset.agg) || [0, null])[1], inG = k => CFG[k] && dkGrpOf(k) === DK.grp && (l ? l.includes(k) : !GL.some(x => x[1].includes(k)));
     const first = Object.keys(S).find(k => inG(k) && !locked(k)); if (first) { DK.lockK = null; addr(first); dkLoad(first); return; }
     const lk = Object.keys(S).find(inG); if (lk) { DK.lockK = lk; addr(lk); dkRender(); } });
   el.querySelectorAll('[data-an]').forEach(b => b.onclick = () => { DK.an = b.dataset.an; dkRender(); });
@@ -2952,7 +2962,7 @@ async function cqNew() {
 }
 /* 5-Dec-2026 (user): DATA ANALYSIS tab - sub-tabs instead of many top tabs */
 function dkAnalysis() {
-  const subs = dkSubTabs(DK.ck), me = dkIsME(DK.ck); if (!subs.some(x => x[0] === DK.an)) DK.an = subs[0][0];
+  const subs = dkSubTabs(DK.ck), me = dkEcoG(DK.ck); if (!subs.some(x => x[0] === DK.an)) DK.an = subs[0][0];
   const a = DK.an, body = a === 'eo' ? dkOil() : a === 'sr' ? dkSrc() : a === 'ss' ? dkSeason() : a === 'ec' ? (me ? dkEco() : dkWea()) : a === 'oi' ? dkOiTab() : dkDr();
   return `<div class="dksub">${subs.map(([v, n]) => `<button data-an="${v}" class="${v === a ? 'on' : ''}">${n}</button>`).join('')}</div>${body}`;
 }
@@ -3006,16 +3016,16 @@ function dkShfeCard(wide) {
 function dkHero() {
   const k = DK.ck, s = S[k], g = dkG(), b = dkDaily();
   const when = g && g.update_time ? new Date(g.update_time * 1000).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) : '—';
-  return `<div class="dkhero" id="dkHero"><div class="dkic">${esc(dkSym(k))}</div><div><div class="dkhn">${esc(CFG[k].tab)}</div><div class="dkhs">${esc(s.exch)} · ${s.spotOnly ? 'spot' : 'futures'}${g && g.contract ? ' · ' + esc(String(g.contract).replace(/^\w+:/, '')) : ''}</div></div>
+  return `<div class="dkhero" id="dkHero"><div class="dkic">${esc(dkSym(k))}</div><div><div class="dkhn">${esc(CFG[k].tab)}</div><div class="dkhs">${esc(s.exch)} · ${s.index ? 'index' : s.spotOnly ? 'spot' : 'futures'}${g && g.contract ? ' · ' + esc(String(g.contract).replace(/^\w+:/, '')) : ''}</div></div>
     <div class="dkhp">${dkSpark(b.slice(-66).map(x => x.c))}<div><b>${nf(g && g.close)}</b><span class="${cls(g && g.change)}">${g ? sgn(g.change_abs) + nf(g.change_abs) + ' (' + pc(g.change) + ')' : ''}</span>
     <small>${esc(s.unit)} · last trade ${when}${g && g.expiry ? ' · expiry ' + fmtDate(g.expiry) : ''}</small></div></div></div>`;
 }
 function dkTilesHtml() {
   const s = S[DK.ck], L = DK.L, g = dkG(), b = dkDaily(), out = [];
   const tile = (n, lp, chp, d, wk, loc) => `<div class="dkt"><span title="${esc(n)}">${esc(n)}</span><b>${nf(lp, d, loc || 'en-US')}</b><em class="${cls(chp)}">${pc(chp)}</em><u>1W <i class="${cls(wk)}" style="font-style:normal">${pc(wk, 1)}</i></u></div>`;
-  if (g) out.push(tile((CFG[DK.ck].fut || 'MCX') + ' ' + s.unit, g.close, g.change, s.dec || 0, dkChg(b, 7), 'en-IN'));
+  if (g) out.push(tile(s.index ? CFG[DK.ck].tab : (CFG[DK.ck].fut || 'MCX') + ' ' + s.unit, g.close, g.change, s.dec || 0, dkChg(b, 7), 'en-IN'));
   (s.spots || []).forEach(([n, sym]) => { const q = L.quotes[sym] || {}; out.push(tile(n, q.lp, q.chp, 0, dkChg(DK.peers[sym], 7), 'en-IN')); });
-  (s.ticker || []).forEach(([n, sym]) => { if ((s.spots || []).some(x => x[1] === sym)) return; const q = L.quotes[sym] || {}; out.push(tile(n, q.lp, q.chp, dkDec(sym), dkChg(DK.peers[sym], 7), /^NCDEX:|^NSE:/.test(sym) ? 'en-IN' : 'en-US')); });
+  (s.ticker || []).forEach(([n, sym]) => { if ((s.spots || []).some(x => x[1] === sym) || (s.index && sym === s.tv)) return; const q = L.quotes[sym] || {}; out.push(tile(n, q.lp, q.chp, dkDec(sym), dkChg(DK.peers[sym], 7), /^NCDEX:|^NSE:|^BSE:/.test(sym) ? 'en-IN' : 'en-US')); });
   return out.join('');
 }
 function dkTech(b) {                       /* our technical summary on D / W / M + TradingView daily rating */
@@ -3143,18 +3153,33 @@ function dkAlerts(b) {
   const it = DK.news ? notOurs(DK.news.items).slice(0, 3) : null;
   const nws = it == null ? dkWait : it.length ? it.map(x => `<div class="dkal"><span class="dktag na">News</span><small>${ago(x.ts)} · ${esc(x.source)}</small><div><a href="#new" data-golink="${esc(x.link)}">${esc(x.title)}</a></div></div>`).join('') : '<div class="dkm">No news in the last 14 days.</div>';
   const sec = (h, x) => x ? `<div class="dkalh">${h}</div>${x}` : '';
-  return dkC('Alerts', 'live · team + data + technicals', sec('Team alerts', team) + sec(dkIsME(k) ? 'Economic data' : 'Weather', eco) + sec('Technical extremes', tech.join('')) + sec('Latest news', nws) +
+  return dkC('Alerts', 'live · team + data + technicals', sec('Team alerts', team) + sec(dkEcoG(k) ? 'Economic data' : 'Weather', eco) + sec('Technical extremes', tech.join('')) + sec('Latest news', nws) +
     (dkClient() ? '' : '<div class="dkm" style="margin-top:6px;font-size:10.5px">Team alerts: back panel → Desk notes → Type "Breaking news / Economic data / Technical alert" (shows here with the time for 3 days).</div>'));
+}
+/* 29-Dec-2026 (user, Index group): VALUATION - PE, PB, dividend yield of the last NSE close vs their own 1-year average and range (NSE data) */
+function dkIxVal() {
+  const V = DK.L && DK.L.val, t = 'Valuation · PE / PB';
+  if (!S[DK.ck].nseHist) return dkC(t, '', '<div class="dkm">No NSE valuation for this index (BSE index).</div>');
+  if (!V) return dkC(t, '', dkWait);
+  if (V.error || V.pe == null) return dkC(t, '', '<div class="dkm">NSE valuation is not available right now.</div>');
+  const row = (n, v, s, d, low) => { if (v == null || !s) return ''; const pl = s.hi > s.lo ? (v - s.lo) / (s.hi - s.lo) * 100 : 50, vs = (v / s.avg - 1) * 100;
+    const rd = low ? (vs >= 10 ? ['high (good for income)', 'up'] : vs <= -10 ? ['low', 'dn'] : ['near normal', 'na']) : (vs >= 10 ? ['rich vs its year', 'dn'] : vs <= -10 ? ['cheap vs its year', 'up'] : ['near normal', 'na']);
+    return `<tr><td>${n}</td><td class="n"><b>${(+v).toFixed(d)}</b></td><td class="n">${(+s.avg).toFixed(d)}<br><span class="dkm">${(+s.lo).toFixed(d)} – ${(+s.hi).toFixed(d)}</span></td><td style="white-space:normal"><span class="${rd[1]}">${rd[0]}</span><br><span class="dkm">${pl.toFixed(0)}% of range</span></td></tr>`; };
+  const pes = (V.pes || []).map(x => x[1]);
+  return dkC(t, 'NSE · close of ' + fmtDate(V.date), `<table><thead><tr><th></th><th class="n">Now</th><th class="n">1-yr avg<br>low – high</th><th>Read</th></tr></thead><tbody>
+    ${row('PE', V.pe, V.pe1, 2)}${row('PB', V.pb, V.pb1, 2)}${row('Div. yield %', V.dy, V.dy1, 2, true)}</tbody></table>
+    <div class="dkm" style="margin-top:4px">PE = price ÷ earnings · PB = price ÷ book value · Read = now vs its own 1-year average.</div>
+    ${pes.length > 5 ? `<div style="margin-top:8px">${dkSpark(pes, 260, 44)}</div><div class="dkm">PE over the last year (${fmtDate(V.from)} – ${fmtDate(V.date)}).</div>` : ''}`);
 }
 function dkOv() {
   const b = dkDaily(), s = S[DK.ck], c = DK.calls;
   return dkHero() + `<div class="dkov2">${dkSummary(b)}${dkAlerts(b)}</div><div class="dksh"><span>Market snapshot</span></div><div class="dktiles" id="dkTiles">${dkTilesHtml()}</div>
-    ${DK_PM[DK.ck] ? dkPmBrief() : ''}${dkIsME(DK.ck) ? '' : dkAgBrief()}${dkRatOv()}
+    ${DK_PM[DK.ck] ? dkPmBrief() : ''}${dkEcoG(DK.ck) ? '' : dkAgBrief()}${dkRatOv()}
     <div class="dksh"><span>Chart, technicals, levels and news</span></div><div class="dkg3">
     ${dkC(esc(CFG[DK.ck].fut || CFG[DK.ck].tab) + ' · daily chart', 'live · 3 months · lines: 20 dotted gold · 50 red · 200 white', '<div class="dkch" data-chart="fut" data-rng="3M" data-ty="l"></div>')}
-    ${dkTech(b)}${dkLevels()}${dkNewsCard(7)}${dkPerfCard(b)}
-    ${dkC('KEDIA calls', 'live · back panel upload', c == null ? dkWait : (c.open || []).length || (c.closed || []).length ? dkCallsList(c.open, c.closed, 4) + (c.openHidden ? `<div class="dkm">${c.openHidden} open call(s) on paid plans</div>` : '') : '<div class="dkm">No calls for this commodity in the last upload.</div>')}
-    ${dkNotesCard(dkIsME(DK.ck) ? 'Decision board' : 'Key highlights · outlook')}</div>`;
+    ${dkTech(b)}${dkLevels()}${dkIsIX(DK.ck) ? dkIxVal() : ''}${dkNewsCard(7)}${dkPerfCard(b)}
+    ${dkIsIX(DK.ck) ? '' : dkC('KEDIA calls', 'live · back panel upload', c == null ? dkWait : (c.open || []).length || (c.closed || []).length ? dkCallsList(c.open, c.closed, 4) + (c.openHidden ? `<div class="dkm">${c.openHidden} open call(s) on paid plans</div>` : '') : '<div class="dkm">No calls for this commodity in the last upload.</div>')}
+    ${dkNotesCard(dkEcoG(DK.ck) ? 'Decision board' : 'Key highlights · outlook')}</div>`;
 }
 function dkCh() {
   const s = S[DK.ck], cv = (DK.L.curve || []), n0 = cv[0], fam = (s.family || []).map(f => DK.L.fut[f[0]]).filter(Boolean), maxOi = Math.max(1, ...cv.map(x => x.oi || 0)), maxV = Math.max(1, ...cv.map(x => x.vol || 0));
@@ -3174,7 +3199,7 @@ function dkCh() {
     <div class="dksh"><span>Price chart</span></div><div class="dkg3">
     ${dkC(esc(cname) + ' · ' + tfn, 'live · lines: 20 dotted gold · 50 red · 200 white · panes: CHOP · RSI · MACD', ctl + `<div class="dkch big" data-chart="${csrc}" data-tf="${DK.ctf}" data-rng="${rng}" data-ty="${DK.ty}" data-ind="1"></div>
       <div class="dkpane" data-pane="chop"></div><div class="dkpane" data-pane="rsi"></div><div class="dkpane" data-pane="macd"></div>`, 'wide')}</div>
-    <div class="dksh"><span>Futures curve</span></div><div class="dkg3">
+    ${s.index && !cv.length ? '' : `<div class="dksh"><span>Futures curve</span></div><div class="dkg3">
     ${dkC('Futures curve', 'live · all open expiries', cv.length ? `<table><thead><tr><th>Expiry</th><th class="n">Price</th><th class="n">Day %</th><th class="n">Spread</th><th class="n">Carry %/yr*</th></tr></thead><tbody>${cv.map((c, i) => {
       const dd = (new Date(c.expiry) - new Date(n0.expiry)) / 864e5, carry = i && dd > 0 ? (c.close / n0.close - 1) * 365 / dd * 100 : null;
       return `<tr><td>${fmtDate(c.expiry)}</td><td class="n">${nf(c.close)}</td>${cell(c.chp)}<td class="n">${i ? sgn(c.close - n0.close) + nf(c.close - n0.close) : '—'}</td><td class="n">${carry == null ? '—' : carry.toFixed(1) + '%'}</td></tr>`; }).join('')}</tbody></table><div class="dkm" style="margin-top:6px">* derived: (far ÷ near − 1) × 365 ÷ days between expiries. Open interest by expiry: <a href="#" data-gotab="an" data-goan="oi" style="color:var(--dgo)">Data analysis → Open interest</a>.</div>` : '<div class="dkm">No curve.</div>')}
@@ -3186,7 +3211,7 @@ function dkCh() {
     ${cv.length > 1 ? dkC('Curve spreads · every pair', 'live · later − earlier', `<table><thead><tr><th>Spread</th><th class="n">Later</th><th class="n">Earlier</th><th class="n">Value</th><th class="n">%</th><th class="n">Carry %/yr</th></tr></thead><tbody>${pairs.map(([a, b]) => {
         const mn = c => MON[+c.expiry.slice(5, 7) - 1] + ' ' + c.expiry.slice(2, 4), dd = (new Date(b.expiry) - new Date(a.expiry)) / 864e5, carry = dd > 0 ? (b.close / a.close - 1) * 365 / dd * 100 : null;
         return `<tr><td>${mn(b)} − ${mn(a)}</td><td class="n">${nf(b.close)}</td><td class="n">${nf(a.close)}</td>${cell(b.close - a.close, S[DK.ck].dec || 0, '')}${cell((b.close / a.close - 1) * 100)}<td class="n">${carry == null ? '—' : carry.toFixed(1) + '%'}</td></tr>`; }).join('')}</tbody></table>
-      <div class="dkm" style="margin-top:6px">Positive = contango (later costs more). Carry = the spread as a yearly %, to compare with the interest rate.</div>`, 'wide2') : ''}</div>`;
+      <div class="dkm" style="margin-top:6px">Positive = contango (later costs more). Carry = the spread as a yearly %, to compare with the interest rate.</div>`, 'wide2') : ''}</div>`}`;
 }
 function dkRt() {
   const s = S[DK.ck], L = DK.L, g = dkG(), PR = s.parity, I = s.intl, b = dkDaily();
@@ -3751,7 +3776,7 @@ function dkRatHtml() {
   const R = D.ratios.slice(0, 3), k = R[0];
   return dkC('Ratios · ' + dkBsNm(DK.ck), R.some(r => r.live) ? 'live · 1 year' : 'daily close · 1 year', `<div class="bsr3 n${R.length}">${R.map(one).join('')}</div><div class="bsk">Rising ratio = the first one is doing better than the second (${dkBsNm(k.a)} better than ${dkBsNm(k.b)}).</div>`, 'wide bsc');
 }
-const dkRatOv = () => DK_PM[DK.ck] || DK.basis === false ? '' : `<div class="dksh"><span>Ratios</span></div><div class="dkg3" id="dkRatBox">${dkRatHtml()}</div>`;
+const dkRatOv = () => DK_PM[DK.ck] || DK.basis === false || dkIsIX(DK.ck) ? '' : `<div class="dksh"><span>Ratios</span></div><div class="dkg3" id="dkRatBox">${dkRatHtml()}</div>`;
 /* Spot & basis / Opportunities: one big ratio graph with a button for each pair */
 const dkRtSel = () => { const R = (DK.basis && DK.basis.ratios) || []; return R.find(r => r.a + '/' + r.b === DK.rtp) || R[0]; };
 function dkRatioBox() {
@@ -4047,9 +4072,9 @@ function dkDr() {
     if (pb && pb.length > 30) { const x = [], y = []; pb.slice(-61).forEach((b, i, a) => { if (!i) return; const k = dstr(b.time); if (gd[k] != null) { x.push(gd[k]); y.push(b.c / a[i - 1].c - 1); } }); cr = corr(x, y); }
     return `<tr><td>${esc(n)}</td><td class="n ${cr == null ? 'na' : cr > 0.3 ? 'up' : cr < -0.3 ? 'dn' : 'na'}"><b>${cr == null ? '—' : (cr > 0 ? '+' : '') + cr.toFixed(2)}</b></td><td>${cr == null ? '' : cr > 0.6 ? 'moves strongly with' : cr > 0.3 ? 'moves with' : cr < -0.6 ? 'moves strongly against' : cr < -0.3 ? 'moves against' : 'little link'}</td></tr>`; }).join('');
   /* 5-Dec-2026 (user): no duplicates - CFTC positioning is in Data analysis → Open interest, Gold ETFs in Stocks & flows */
-  const nb = dkNotesCard(me ? 'Decision board' : 'Crop · market · watchlist');
+  const nb = dkNotesCard(dkEcoG(DK.ck) ? 'Decision board' : 'Crop · market · watchlist');
   const mv = dkC('Related markets · moves', 'live · day · 1 week · 1 month', `<table><thead><tr><th>Market</th><th class="n">Last</th><th class="n">Day</th><th class="n">1 week</th><th class="n">1 month</th></tr></thead><tbody>${(s.peers || []).map(([n, sym]) => { const q = L2.quotes[sym] || {}, pb = DK.peers[sym];
-    return `<tr><td>${esc(n)}</td><td class="n">${nf(q.lp != null ? q.lp : pb && pb.length ? pb[pb.length - 1].c : null, dkDec(sym), /^NCDEX:|^NSE:/.test(sym) ? 'en-IN' : 'en-US')}</td>${cell(q.chp)}${cell(dkChg(pb, 7))}${cell(dkChg(pb, 30))}</tr>`; }).join('')}</tbody></table>`);
+    return `<tr><td>${esc(n)}</td><td class="n">${nf(q.lp != null ? q.lp : pb && pb.length ? pb[pb.length - 1].c : null, dkDec(sym), /^NCDEX:|^NSE:|^BSE:/.test(sym) ? 'en-IN' : 'en-US')}</td>${cell(q.chp)}${cell(dkChg(pb, 7))}${cell(dkChg(pb, 30))}</tr>`; }).join('')}</tbody></table>`);
   return `<div class="dksh"><span>Drivers</span></div><div class="dkg3 dkpargrid">
     ${dkC('Read-across · 60-day link', 'live · daily changes', `<table><thead><tr><th>Market</th><th class="n">Link</th><th>Read</th></tr></thead><tbody>${link}</tbody></table><div class="dkm" style="margin-top:6px">+1 = moves together with ${esc(CFG[DK.ck].tab.toLowerCase())}, −1 = moves opposite.</div>`)}
     ${mv}${nb}</div>`;
@@ -4170,10 +4195,11 @@ function dkOil() {
 function dkSrc() {
   const s = S[DK.ck], k = DK.ck, oil = DK_OIL.includes(k), A = [];
   const add = (n, url, what, when) => A.push([n, url, what, when]);
-  add(`${s.exch || 'Exchange'} price, chart, open interest`, HTTPS + 'www.tradingview.com/', 'Live price, daily / hourly bars, contracts and OI', 'live, every few minutes');
+  add(s.index ? 'Index chart history' : `${s.exch || 'Exchange'} price, chart, open interest`, HTTPS + 'www.tradingview.com/', s.index ? 'Daily / hourly bars' : 'Live price, daily / hourly bars, contracts and OI', 'live, every few minutes');
   if (s.intl) add(`International price (${s.intl.sym})`, HTTPS + 'www.tradingview.com/', 'World price and its chart', 'live');
   if ((s.peers || []).length) add('Related markets', HTTPS + 'www.tradingview.com/', (s.peers || []).map(x => x[0]).join(', '), 'live');
-  if (s.exch === 'NCDEX' || /^NCDEX:/.test(s.tv || '') || s.spotOnly) add('NCDEX bhavcopy (spot + futures)', HTTPS + 'www.ncdex.com/', 'Daily close, settlement, spot of the delivery centre', 'every evening');
+  if (s.index) add('NSE index data service', HTTPS + 'www.nseindia.com/', 'Live index value (every minute), daily close, PE / PB / dividend yield' + (s.exch === 'BSE' ? ' (Sensex: TradingView)' : ''), 'live + every evening');
+  if (!s.index && (s.exch === 'NCDEX' || /^NCDEX:/.test(s.tv || '') || s.spotOnly)) add('NCDEX bhavcopy (spot + futures)', HTTPS + 'www.ncdex.com/', 'Daily close, settlement, spot of the delivery centre', 'every evening');
   if (s.exch === 'MCX') add('MCX bhavcopy', HTTPS + 'www.mcxindia.com/', 'Daily close, settlement, open interest', 'every evening');
   if (s.agmark) add('Agmarknet mandi arrivals', HTTPS + 'agmarknet.gov.in/', 'Mandi arrivals and modal price, by state (Desk summary + Arrivals)', 'daily');
   if (s.weather) add('Open-Meteo + ECMWF weather', HTTPS + 'open-meteo.com/', 'Rain and temperature in the crop districts, 30 days', 'every few hours');
@@ -4326,7 +4352,7 @@ function kvNow(c) {                        /* move from entry to the live price 
 function dkCalls() {                       /* 10-Dec (user): top = What the charts say | Today's levels | Events today; below = Open calls | Closed calls */
   const L = kvLeft(), R2 = kvRight();
   return `<div class="dksh" style="margin-top:2px"><span>Technical view &amp; today</span></div><div class="kvg">${kvMid()}${R2[0]}${R2[1]}</div>
-    <div class="dksh"><span>KEDIA calls</span></div><div class="kvg2">${L[0]}${L[1] || ''}</div>`;
+    ${dkIsIX(DK.ck) ? '' : `<div class="dksh"><span>KEDIA calls</span></div><div class="kvg2">${L[0]}${L[1] || ''}</div>`}`;
 }
 function kvLeft() {
   const c = DK.calls, me = dkIsME(DK.ck), nm = esc(CFG[DK.ck].tab);
@@ -4397,7 +4423,7 @@ async function kvFill() {
         : `<tr><td class="${r2[0][0] === 'R' ? 'dn' : r2[0][0] === 'S' ? 'up' : 'dkgold'}"><b>${r2[0]}</b></td><td class="n">${dkFmt(r2[1])}</td><td class="n ${cls(r2[1] / live - 1)}">${pc((r2[1] / live - 1) * 100)}</td></tr>`).join('')}</tbody></table>`; }
 }
 function kvRight() {
-  const k = DK.ck, me = dkIsME(k), s = S[k], nm = esc(CFG[k].tab.toLowerCase()), istNow = new Date(Date.now() + 5.5 * 3600e3).toISOString(), today = istNow.slice(0, 10), nowHm = istNow.slice(11, 16), ev = [];
+  const k = DK.ck, me = dkEcoG(k), s = S[k], nm = esc(CFG[k].tab.toLowerCase()), istNow = new Date(Date.now() + 5.5 * 3600e3).toISOString(), today = istNow.slice(0, 10), nowHm = istNow.slice(11, 16), ev = [];
   const add = (t, h, m, tg, past) => ev.push(`<div class="kvev${past ? ' past' : ''}"><div class="t">${t}</div><div><div><b>${h}</b>${tg ? ' ' + tg : ''}</div>${m ? `<div class="dkm" style="margin-top:2px">${m}</div>` : ''}</div></div>`);
   const tag = (sc, lab) => lab ? `<span class="dktag ${sc > 0 ? 'up' : sc < 0 ? 'dn' : 'na'}">${esc(lab)}</span>` : '';
   /* team alerts typed in the back panel (Desk notes, type Breaking news / Economic data / Technical alert) - last 2 days */
