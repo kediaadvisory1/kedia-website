@@ -2914,9 +2914,11 @@ async function cqNew() {
       <button class="abtn" id="cqAdd">Add query</button></div></div>`);
   const ty = () => { const v = $('cqTy').value === 'view'; $('cqCatF').style.display = v ? 'none' : ''; $('cqComF').style.display = $('cqHzF').style.display = v ? '' : 'none'; };
   $('cqTy').onchange = ty; ty();
-  if (!CQ.cl) { try { const r = await cqCall({ action: 'qa_clients' }); CQ.cl = r.clients || []; } catch (e) { CQ.cl = null; if ($('cqPick')) $('cqPick').textContent = e.message; return; } if ($('cqPick')) $('cqPick').textContent = 'No client chosen yet.'; }
+  /* 29-Dec-2026 (user: Navin could not add a query): if the client list does not load, the form still works - the client is saved as typed */
+  let clErr = '';
+  if (!CQ.cl) { try { const r = await cqCall({ action: 'qa_clients' }); CQ.cl = r.clients || []; } catch (e) { CQ.cl = null; clErr = e.message || 'error'; } }
   if (!$('cqC')) return;
-  let picked = null; const cl = CQ.cl, norm = v => String(v || '').toLowerCase().trim(), dg = v => String(v || '').replace(/\D/g, '');
+  let picked = null; const cl = CQ.cl || [], norm = v => String(v || '').toLowerCase().trim(), dg = v => String(v || '').replace(/\D/g, '');
   /* 10-Dec-2026 (user: "query not coming"): say how many clients are in the list and why a number is not found (team logins are not clients; an RM sees own clients only) */
   const rmOnly = cqRole() === 'rm', none = `Not in the client list${rmOnly ? ' (you see only your own clients)' : ''}. You can still add the query: it is saved with the name / mobile you typed.`;
   /* 28-Dec-2026 (user: "as of now client not added so keep open"): a person who is not in the client list yet can be typed in - name and / or mobile / email */
@@ -2926,7 +2928,7 @@ async function cqNew() {
   const hits = v => { const q = norm(v), d = dg(v); return cl.filter(u => !q || norm(u.Name).includes(q) || norm(u.Email).includes(q) || (d.length >= 3 && dg(u.Mobile).includes(d.length >= 10 ? d.slice(-10) : d))); };
   const setPick = u => { picked = u; const v = $('cqC').value.trim();
     $('cqPick').innerHTML = u && u.free ? `✅ <b>${esc(u.Name)}</b>${u.Mobile ? ' · ' + esc(u.Mobile) : ''}${u.Email ? ' · ' + esc(u.Email) : ''} <span style="color:#B26206">· not in the client list, saved as typed</span>`
-      : u ? `✅ <b>${esc(u.Name)}</b> · ${esc(u.Mobile || '—')} · ${esc(u.Email)}` : v && !hits(v).length ? `<span style="color:#B26206">${none}</span>` : `No client chosen yet · ${cl.length} client${cl.length === 1 ? '' : 's'} in your list.`; };
+      : u ? `✅ <b>${esc(u.Name)}</b> · ${esc(u.Mobile || '—')} · ${esc(u.Email)}` : v && !hits(v).length ? `<span style="color:#B26206">${none}</span>` : clErr ? `<span style="color:#B26206">The client list did not load. Type the client's name or mobile – the query is saved as typed.</span>` : `No client chosen yet · ${cl.length} client${cl.length === 1 ? '' : 's'} in your list.`; };
   const one = v => { const q = norm(v), d = dg(v); if (!q) return null; const h = cl.filter(u => norm(u.Email) === q || (d.length >= 10 && dg(u.Mobile).slice(-10) === d.slice(-10)) || norm(u.Name) === q); return h.length === 1 ? h[0] : null; };
   const drawL = () => { const v = $('cqC').value.trim(), L = hits(v).slice(0, 50);
     $('cqL').innerHTML = L.map(u => `<div data-e="${esc(u.Email)}"><b>${esc(u.Name)}</b><span>${esc(u.Mobile || '')} · ${esc(u.Email)}</span></div>`).join('')
