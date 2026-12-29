@@ -1,0 +1,34 @@
+# KEDIA Market Live - day-end OPTION CHAIN from the NSE + BSE F&O bhavcopy (29-Dec-2026). No PC needed.
+# Mon-Fri 22:00 IST, and again 23:30 IST in case NSE puts the file out late (GitHub may start a few minutes late).
+# Writes oc.json to the 'data' branch (only that one file, no history); the Market Live Google project reads it.
+name: Option chain day-end (Market Live)
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '30 16 * * 1-5'
+    - cron: '0 18 * * 1-5'
+permissions:
+  contents: write
+concurrency:
+  group: oc-eod
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github/scripts
+      - name: Read the bhavcopies and make oc.json
+        run: python3 .github/scripts/oc_eod.py
+      - name: Put oc.json on the data branch
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cd out
+          git init -q
+          git checkout -q -b data
+          git add oc.json
+          git -c user.name='KEDIA robot' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -qm "Option chain $(TZ=Asia/Kolkata date '+%d-%b-%Y %H:%M') IST"
+          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" data
+          echo "oc.json $(wc -c < oc.json) bytes sent to the data branch" >> $GITHUB_STEP_SUMMARY
