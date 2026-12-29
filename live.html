@@ -2407,7 +2407,7 @@ function showUserChip() {
   $('uAv').textContent = (ME.name || ME.email || 'K').trim().charAt(0).toUpperCase(); $('uName').textContent = (ME.name || ME.email).split(' ')[0];
   $('uInfo').innerHTML = `<b style="color:#1E2761">${esc(ME.name || '')}</b><br>${esc(ME.email)}<br>` + (ME.plan ? `Plan: <b>${esc(ME.plan)}</b><br>` : '') +
     (ME.end ? `Access till <b>${fmtDate(ME.end)}</b>` : 'Access: no end date') + (ME.role !== 'user' ? `<br><span style="color:#B26206;font-weight:700">${ME.role === 'admin' ? 'Admin' : 'Relationship Manager'}</span>` : '');
-  if ((ME.role === 'admin' || ME.role === 'rm') && !$('btnPanel')) { const b = document.createElement('button'); b.id = 'btnPanel'; b.textContent = '⚙ Back panel'; b.onclick = () => window.open(ADMIN_URL, '_blank'); $('uMenu').insertBefore(b, $('btnChgPw')); }
+  /* 29-Dec-2026 (user): the old app's "⚙ Back panel" button removed - the old app + old back panel are switched off; the KEDIA website Back Panel is used */
   /* clients: no PDF / picture / WhatsApp / refresh tools; prices refresh every 1 minute */
   const client = AUTH_ON && (ME.role || 'user') === 'user';
   document.body.classList.toggle('client', client);
