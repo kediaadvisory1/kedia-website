@@ -141,8 +141,8 @@ def main():
         line('- %s: %s - %s' % (now().strftime('%H:%M:%S'), res, '; '.join(notes)))
         if rounds and n >= rounds:
             break
-        if not fresh and now().hour * 60 + now().minute >= 9 * 60 + 45:
-            line('No fresh data by 09:45 - market holiday or NSE blocked. Stopping.'); break
+        if not fresh and n >= 6 and now().hour * 60 + now().minute >= 9 * 60 + 45:
+            line('No fresh data for 30 minutes (after 09:45) - market holiday or NSE blocked. Stopping.'); break
         nxt = slot + timedelta(minutes=5, seconds=20)          # 20 s after each 5-minute mark: NSE has updated by then
         time.sleep(max(5, (nxt - now()).total_seconds()))
 
