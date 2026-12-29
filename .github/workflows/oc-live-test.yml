@@ -1,0 +1,25 @@
+# KEDIA Market Live - TEST only: does NSE's LIVE option chain answer GitHub in market hours? (30-Dec-2026, 09:10-10:00 IST)
+# Reads the Nifty weekly + Bank Nifty monthly chains every 5 minutes and lists the results. Nothing is saved.
+name: Live option chain test
+on:
+  workflow_dispatch:
+    inputs:
+      rounds:
+        description: 'How many reads (0 = until 10:00 IST)'
+        default: '1'
+  schedule:
+    - cron: '40 3 30 12 *'
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 80
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github/scripts
+      - name: Read the live chains every 5 minutes
+        env:
+          ROUNDS: ${{ github.event.inputs.rounds || '0' }}
+        run: python3 .github/scripts/oc_live_test.py
