@@ -3,7 +3,7 @@
  "short_name": "KEDIA Website",
  "id": "/kedia-website/",
  "lang": "en",
- "description": "Commodity Live, Technical Team and Task Manager with one login - KEDIA ADVISORY",
+ "description": "Market Live, Technical Team and Task Manager with one login - KEDIA ADVISORY",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
