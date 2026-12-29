@@ -114,7 +114,7 @@ def main():
     rounds = int(os.environ.get('ROUNDS') or 0)
     line('### Live option chain, started %s IST (until %s)' % (now().strftime('%d-%b-%Y %H:%M'), end.strftime('%H:%M')))
     ex, fresh, n, keep = {}, False, 0, []
-    while now() < end:
+    while now() < end or (rounds and n < rounds):          # a by-hand run with ROUNDS ignores the end time
         n += 1
         for sym, rule in IDX:
             if not ex.get(sym) or ex[sym] < now().date() or (ex[sym] == now().date() and now().hour * 60 + now().minute >= 931):
