@@ -3359,11 +3359,11 @@ function dkOcCard(full) {
   return dkC(t, esc(O.src || 'bhavcopy') + ' · day close ' + ocD(O.d), `<p style="margin:0">Contract: <b>${ocD(O.exp)}</b> expiry (${O.rule === 'weekly' ? 'weekly' : 'monthly'}) · ${esc(S[DK.ck].name || DK.ck)} at close <b>${nf(O.und, 2)}</b></p>
     <p style="font-size:16px;margin:6px 0 0">PCR <b class="${rd[1]}">${I.pcr == null ? '—' : I.pcr.toFixed(2)}</b> <span class="dkm">(put OI ÷ call OI)</span></p><div class="${rd[1]}" style="font-size:12px"><b>${rd[0]}</b></div>
     <table style="margin-top:6px"><tbody>
-      <tr><td>Resistance · highest call OI</td><td class="n"><b class="dn">${ocK(I.ceTop[0][0])}</b> <span class="dkm">${ocK(I.ceTop[0][2])} contracts</span></td></tr>
-      <tr><td>Support · highest put OI</td><td class="n"><b class="up">${ocK(I.peTop[0][0])}</b> <span class="dkm">${ocK(I.peTop[0][6])} contracts</span></td></tr>
-      <tr><td>Max pain <span class="dkm">(expiry level with least loss to option writers)</span></td><td class="n"><b>${ocK(I.mp)}</b></td></tr>
-      <tr><td>Most calls added</td><td class="n">${ocK(I.ceAdd[0])} <span class="dkm">${fdN(I.ceAdd[3])}</span></td></tr>
-      <tr><td>Most puts added</td><td class="n">${ocK(I.peAdd[0])} <span class="dkm">${fdN(I.peAdd[7])}</span></td></tr></tbody></table>
+      <tr><td>Resistance<div class="dkm">highest call OI</div></td><td class="n"><b class="dn">${ocK(I.ceTop[0][0])}</b><div class="dkm">${ocK(I.ceTop[0][2])} contracts</div></td></tr>
+      <tr><td>Support<div class="dkm">highest put OI</div></td><td class="n"><b class="up">${ocK(I.peTop[0][0])}</b><div class="dkm">${ocK(I.peTop[0][6])} contracts</div></td></tr>
+      <tr><td>Max pain<div class="dkm">least loss to option writers</div></td><td class="n"><b>${ocK(I.mp)}</b></td></tr>
+      <tr><td>Most calls added</td><td class="n">${ocK(I.ceAdd[0])}<div class="dkm">${fdN(I.ceAdd[3])}</div></td></tr>
+      <tr><td>Most puts added</td><td class="n">${ocK(I.peAdd[0])}<div class="dkm">${fdN(I.peAdd[7])}</div></td></tr></tbody></table>
     ${gone ? '<div class="dkm" style="margin-top:6px">This contract expires today or has expired. The next contract comes with tonight\'s update (after 10 PM).</div>' : ''}
     ${full ? '' : `<div class="dkm" style="margin-top:6px">Full chain and PCR history: <a href="#" data-gotab="an" data-goan="op" style="color:var(--dgo)">Data analysis → Option chain</a>.</div>`}`);
 }
