@@ -1,0 +1,47 @@
+# 29-Dec-2026 TEST (KEDIA Market Live, option chain): can GitHub's computers download the NSE and BSE F&O bhavcopy?
+# Only checks: HTTP code, size and time of each file. Nothing is saved or sent anywhere.
+# Runs by hand (Run workflow) and Mon-Fri 22:00 IST (16:30 UTC; GitHub may start it some minutes late).
+name: Bhavcopy access test
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '30 16 * * 1-5'
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Try NSE and BSE F&O bhavcopy, last 5 trading days
+        shell: bash
+        run: |
+          UA='Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36'
+          S=$GITHUB_STEP_SUMMARY
+          echo "### Bhavcopy test at $(TZ=Asia/Kolkata date '+%d-%b-%Y %H:%M') IST" >> $S
+          echo "| File | Day | HTTP | Size | Seconds |" >> $S
+          echo "|---|---|---|---|---|" >> $S
+          try() {
+            r=$(curl -s -o /tmp/f -w '%{http_code} %{size_download} %{time_total}' --max-time 60 -A "$UA" -H "Referer: $3" "$2" || echo "000 0 60")
+            set -- "$1" $r "$4"
+            echo "| $1 | $5 | $2 | $3 | $4 |" >> $S
+            echo "$1 $5: HTTP $2, $3 bytes, $4 s"
+          }
+          n=0; d=0
+          while [ $n -lt 5 ] && [ $d -lt 12 ]; do
+            day=$(TZ=Asia/Kolkata date -d "-$d day" +%Y%m%d); dow=$(TZ=Asia/Kolkata date -d "-$d day" +%u); d=$((d+1))
+            [ "$dow" -gt 5 ] && continue
+            try NSE-FO "https://nsearchives.nseindia.com/content/fo/BhavCopy_NSE_FO_0_0_0_${day}_F_0000.csv.zip" https://www.nseindia.com/ "$day"
+            try BSE-FO "https://www.bseindia.com/download/Bhavcopy/Derivative/BhavCopy_BSE_FO_0_0_0_${day}_F_0000.CSV" https://www.bseindia.com/ "$day"
+            if [ $n -lt 2 ]; then
+              dmy=$(TZ=Asia/Kolkata date -d "-$((d-1)) day" +%d%m%Y); dby=$(TZ=Asia/Kolkata date -d "-$((d-1)) day" +%d-%b-%Y)
+              try NSE-participant-OI "https://nsearchives.nseindia.com/content/nsccl/fao_participant_oi_${dmy}.csv" https://www.nseindia.com/ "$day"
+              try NSE-FII-stats "https://nsearchives.nseindia.com/content/fo/fii_stats_${dby}.xls" https://www.nseindia.com/ "$day"
+              try NSE-CM-bhavcopy "https://nsearchives.nseindia.com/content/cm/BhavCopy_NSE_CM_0_0_0_${day}_F_0000.csv.zip" https://www.nseindia.com/ "$day"
+              try NSE-index-closes "https://nsearchives.nseindia.com/content/indices/ind_close_all_${dmy}.csv" https://www.nseindia.com/ "$day"
+            fi
+            n=$((n+1))
+          done
+          try NSE-index-members "https://nsearchives.nseindia.com/content/indices/ind_nifty50list.csv" https://www.nseindia.com/ today
+          try NSE-option-chain-live "https://www.nseindia.in/api/option-chain-contract-info?symbol=NIFTY" https://www.nseindia.in/option-chain today
+          try NSE-FII-DII-cash "https://www.nseindia.in/api/fiidiiTradeReact" https://www.nseindia.in/ today
