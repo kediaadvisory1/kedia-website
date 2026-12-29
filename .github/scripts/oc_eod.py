@@ -110,9 +110,9 @@ def chain(R, sym, rule, day):
     fu = sorted((r['XpryDt'], f(r['ClsPric'])) for r in R if r['FinInstrmTp'] == 'IDF' and r['TckrSymb'] == sym and r['XpryDt'] > day)
     lot = next((int(f(r['NewBrdLotQty'])) for r in opt if r['XpryDt'] == exp and f(r['NewBrdLotQty'])), None)
     unit = 'shares'
-    if lot:                                         # bhavcopy OI and volume are in shares: show contracts (lots)
+    if lot:                                         # bhavcopy OI is in shares: show contracts (lots); volume is already in contracts
         for r in rows:
-            for j in (2, 3, 4, 6, 7, 8):
+            for j in (2, 3, 6, 7):
                 r[j] = int(round(r[j] / lot))
         unit = 'contracts'
     ce, pe = sum(r[2] for r in rows), sum(r[6] for r in rows)
