@@ -2620,7 +2620,7 @@ const HTTPS = 'https:' + '/' + '/';           /* no double slash in the page scr
 const DK_OIL = ['CPO', 'SOYOIL', 'SUNOIL', 'COTWASOIL'];
 const DK_OIL_SYMS = ['MYX:FCPO1!', 'CBOT:ZL1!', 'CBOT:ZM1!', 'TVC:UKOIL', 'FX_IDC:USDMYR', 'FX_IDC:USDIDR', 'FX:USDINR', 'NCDEX:CPO', 'NCDEX:SYOREF', 'NCDEX:SUNOIL', 'NCDEX:COTWASOIL'];
 const dkSubTabs = k => (DK_OIL.includes(k) ? [['eo', 'Edible oil drivers']] : [])
-  .concat(dkIsIX(k) ? [['ec', 'Economic data'], ['ss', 'Seasonality'], ['dr', 'Drivers']] : dkIsME(k) ? [['oi', 'Open interest & positioning'], ['ec', 'Economic data'], ['ss', 'Seasonality'], ['dr', 'Drivers']] : [['ss', 'Seasonality'], ['ec', 'Weather'], ['oi', 'Open interest'], ['dr', 'Drivers & outlook']])
+  .concat(dkIsIX(k) ? (S[k].futRoot ? [['oi', 'Futures OI build-up']] : []).concat([['ec', 'Economic data'], ['ss', 'Seasonality'], ['dr', 'Drivers']]) : dkIsME(k) ? [['oi', 'Open interest & positioning'], ['ec', 'Economic data'], ['ss', 'Seasonality'], ['dr', 'Drivers']] : [['ss', 'Seasonality'], ['ec', 'Weather'], ['oi', 'Open interest'], ['dr', 'Drivers & outlook']])
   .concat(dkClient() ? [] : [['sr', 'Sources']]);
 const dkAdmin = () => !AUTH_ON || !!(ME && ME.role === 'admin');
 /* 5-Dec-2026 (user): agri commodities in groups - group first, then its commodities, then the tabs */
@@ -2963,20 +2963,21 @@ async function cqNew() {
 /* 5-Dec-2026 (user): DATA ANALYSIS tab - sub-tabs instead of many top tabs */
 function dkAnalysis() {
   const subs = dkSubTabs(DK.ck), me = dkEcoG(DK.ck); if (!subs.some(x => x[0] === DK.an)) DK.an = subs[0][0];
-  const a = DK.an, body = a === 'eo' ? dkOil() : a === 'sr' ? dkSrc() : a === 'ss' ? dkSeason() : a === 'ec' ? (me ? dkEco() : dkWea()) : a === 'oi' ? dkOiTab() : dkDr();
+  const a = DK.an, body = a === 'eo' ? dkOil() : a === 'sr' ? dkSrc() : a === 'ss' ? dkSeason() : a === 'ec' ? (me ? dkEco() : dkWea()) : a === 'oi' ? (dkIsIX(DK.ck) ? dkIxOi() : dkOiTab()) : dkDr();
   return `<div class="dksub">${subs.map(([v, n]) => `<button data-an="${v}" class="${v === a ? 'on' : ''}">${n}</button>`).join('')}</div>${body}`;
 }
 /* 5-Dec-2026 (user): OPEN INTEREST & POSITIONING - MCX (all expiries, today vs last session) + international funds (CFTC) + Shanghai (reference) */
 function dkOiProfile() {
   const cv = (DK.L.curve || []), n0 = cv[0], maxOi = Math.max(1, ...cv.map(x => x.oi || 0));
   const oiTot = cv.reduce((a, c) => a + (c.oi || 0), 0), oiPrevTot = cv.reduce((a, c) => a + (c.oiPrev || 0), 0), hasPrev = cv.some(c => c.oiPrev != null);
-  const oiRead = (dp, doi) => dp == null || doi == null ? ['—', 'na'] : doi === 0 ? ['No change', 'na'] : dp >= 0 && doi > 0 ? ['Fresh buying', 'up'] : dp < 0 && doi > 0 ? ['Fresh selling', 'dn'] : dp >= 0 && doi < 0 ? ['Short covering', 'up'] : ['Long unwinding', 'dn'];
+  const IX = !!S[DK.ck].index, oiRead = IX ? IX_RD : (dp, doi) => dp == null || doi == null ? ['—', 'na'] : doi === 0 ? ['No change', 'na'] : dp >= 0 && doi > 0 ? ['Fresh buying', 'up'] : dp < 0 && doi > 0 ? ['Fresh selling', 'dn'] : dp >= 0 && doi < 0 ? ['Short covering', 'up'] : ['Long unwinding', 'dn'];
   if (!cv.length) return dkC(esc(S[DK.ck].exch) + ' open-interest profile', '', '<div class="dkm">No contract data.</div>');
-  const g = dkG(), tr = hasPrev ? oiRead(g && g.change, oiTot - oiPrevTot) : null;
-  return dkC(esc(S[DK.ck].exch) + ' open-interest profile', 'live · vs ' + (DK.L.oiPrevDay ? fmtDate(DK.L.oiPrevDay) : 'last session'), `${tr ? `<p style="margin:0 0 6px">All expiries together: <b class="${tr[1]}">${tr[0]}</b> <span class="dkm">(price ${pc(g && g.change)} · OI ${sgn(oiTot - oiPrevTot)}${nf(oiTot - oiPrevTot, 0)})</span></p>` : ''}<table><thead><tr><th>Expiry</th><th style="width:26%"></th><th class="n">OI</th><th class="n">OI chg</th><th class="n">Price %</th><th>Read</th></tr></thead><tbody>${cv.map(c => {
+  const g = IX ? { change: n0.chp } : dkG(), tr = hasPrev ? oiRead(g && g.change, oiTot - oiPrevTot) : null;     /* index: the near future's own day % */
+  return dkC(esc(S[DK.ck].exch) + ' open-interest profile', 'live · vs ' + (DK.L.oiPrevDay ? fmtDate(DK.L.oiPrevDay) : 'last session'), `${tr ? `<p style="margin:0 0 6px">All expiries together: <b class="${tr[1]}">${tr[0]}</b> <span class="dkm">(price ${pc(g && g.change)} · OI ${sgn(oiTot - oiPrevTot)}${nf(oiTot - oiPrevTot, 0)})</span></p>` : ''}<table><thead><tr><th>Expiry</th>${IX ? '' : '<th style="width:26%"></th>'}<th class="n">OI</th><th class="n">OI chg</th>${IX ? '' : '<th class="n">Price %</th>'}<th>Read</th></tr></thead><tbody>${cv.map(c => {
       const doi = c.oiPrev != null && c.oi != null ? c.oi - c.oiPrev : null, rd = oiRead(c.chp, doi);
+      if (IX) return `<tr><td>${ixShort(c.expiry)}<div style="height:5px;margin-top:3px;background:var(--dgr);border-radius:3px;overflow:hidden"><i style="display:block;height:100%;width:${(c.oi || 0) / maxOi * 100}%;background:var(--dgo)"></i></div></td><td class="n">${nf(c.oi, 0)}</td><td class="n ${cls(doi)}">${doi == null ? '—' : sgn(doi) + nf(doi, 0)}<div class="dkm ${cls(c.chp)}">price ${pc(c.chp)}</div></td><td class="${rd[1]}"><b>${rd[0]}</b></td></tr>`;   /* 29-Dec-2026: index = 4 columns (fits a phone) */
       return `<tr><td>${fmtDate(c.expiry)}</td><td><div style="height:9px;background:var(--dgr);border-radius:3px;overflow:hidden"><i style="display:block;height:100%;width:${(c.oi || 0) / maxOi * 100}%;background:var(--dgo)"></i></div></td><td class="n">${nf(c.oi, 0)}</td>${cell(doi, 0, '')}${cell(c.chp)}<td class="${rd[1]}"><b>${rd[0]}</b></td></tr>`; }).join('')}</tbody></table>
-    <div class="dkm" style="margin-top:6px">Total OI ${nf(oiTot, 0)}${hasPrev ? ` (${sgn(oiTot - oiPrevTot)}${nf(oiTot - oiPrevTot, 0)})` : ''} · near month ${Math.round((n0.oi || 0) / Math.max(1, oiTot) * 100)}%${hasPrev ? '' : ' · OI change shows after the first full day'}. Price up + OI up = fresh buying; price down + OI up = fresh selling; price up + OI down = short covering; price down + OI down = long unwinding.</div>`);
+    <div class="dkm" style="margin-top:6px">Total OI ${nf(oiTot, 0)}${hasPrev ? ` (${sgn(oiTot - oiPrevTot)}${nf(oiTot - oiPrevTot, 0)})` : ''} · near month ${Math.round((n0.oi || 0) / Math.max(1, oiTot) * 100)}%${hasPrev ? '' : ' · OI change shows after the first full day'}. Price up + OI up = ${IX ? 'long build-up' : 'fresh buying'}; price down + OI up = ${IX ? 'short build-up' : 'fresh selling'}; price up + OI down = short covering; price down + OI down = long unwinding.</div>`);
 }
 function dkOiTab() {
   const me = dkIsME(DK.ck), cv = DK.L.curve || [];
@@ -3107,7 +3108,7 @@ function dkSummary(b) {                    /* 4-Dec-2026: one card with the main
     pts.push(`MCX vs import cost: ${pc(pL)}${st ? ` (normal ${pc(st.avg)})` : ''} – ${!st ? 'history still loading' : z != null && z >= DK.par.band ? '<b class="dn">MCX rich</b> (see Opportunities)' : z != null && z <= -DK.par.band ? '<b class="up">MCX cheap</b> (see Opportunities)' : 'in its usual range'}.`); }
   const y = b.filter(x => x.time >= b[b.length - 1].time - 365 * 86400), hi = Math.max(...y.map(x => x.h)), lo = Math.min(...y.map(x => x.l));
   pts.push(`52-week range: ${((price - lo) / (hi - lo) * 100).toFixed(0)}% of the way from low ${nf(lo)} to high ${nf(hi)}.`);
-  const cv = L.curve || []; if (cv.length > 1) { const tot = cv.reduce((a, c) => a + (c.oi || 0), 0); pts.push(`Open interest: ${nf(tot, 0)} lots in all expiries, ${Math.round((cv[0].oi || 0) / Math.max(1, tot) * 100)}% in the near month (expiry ${fmtDate(cv[0].expiry)}).`); }
+  const cv = L.curve || []; if (cv.length > 1) { const tot = cv.reduce((a, c) => a + (c.oi || 0), 0); pts.push(`Open interest: ${nf(tot, 0)} ${S[DK.ck].index ? 'units' : 'lots'} in all expiries, ${Math.round((cv[0].oi || 0) / Math.max(1, tot) * 100)}% in the near month (expiry ${fmtDate(cv[0].expiry)}).`); }
   if (DK.calls && (DK.calls.open || []).length) pts.push(`KEDIA calls: <b>${DK.calls.open.length} open</b> for ${esc(CFG[k].tab)} (see KEDIA View).`);
   return dkC('Desk summary', 'live · auto read from this page', `<ul>${pts.map(p => `<li>${p}</li>`).join('')}</ul><div class="dkm" style="margin-top:6px">Analytical read for the desk, not a buy / sell recommendation.</div>`);
 }
@@ -3171,18 +3172,71 @@ function dkIxVal() {
     <div class="dkm" style="margin-top:4px">PE = price ÷ earnings · PB = price ÷ book value · Read = now vs its own 1-year average.</div>
     ${pes.length > 5 ? `<div style="margin-top:8px">${dkSpark(pes, 260, 44)}</div><div class="dkm">PE over the last year (${fmtDate(V.from)} – ${fmtDate(V.date)}).</div>` : ''}`);
 }
+/* ---------------------------------------------------------------- 29-Dec-2026 (user: "Start step 2: futures curve and OI build-up for Index").
+   Only Nifty 50, Bank Nifty, Fin Services (FINNIFTY) and Sensex (BSE BSX) have futures (S[k].futRoot). Futures prices + OI = TradingView
+   (live); yesterday's OI per contract = Google sheet "oiday"; daily history = Google sheet "ixoi" (NSE / BSE F&O bhavcopy before 29-Dec,
+   then Google adds one row each day). OI change = only contracts that traded both days, so an expired contract is not "unwinding". */
+const IX_RD = (dp, doi) => dp == null || doi == null ? ['—', 'na'] : doi === 0 ? ['No change', 'na'] : dp >= 0 && doi > 0 ? ['Long build-up', 'up'] : dp < 0 && doi > 0 ? ['Short build-up', 'dn'] : dp >= 0 && doi < 0 ? ['Short covering', 'up'] : ['Long unwinding', 'dn'];
+const ixDay = t => new Date((t + 19800) * 1000).toISOString().slice(0, 10);
+const ixShort = d => d.slice(8, 10) + '-' + MON[+d.slice(5, 7) - 1];
+function dkIxBu() {                         /* today's numbers (live) + the history rows, newest last */
+  const cv = DK.L.curve || [], n0 = cv[0], td = (DK.L.now || '').slice(0, 10), hasPrev = cv.some(c => c.oiPrev != null);
+  const tot = cv.reduce((a, c) => a + (c.oi || 0), 0), d = hasPrev ? cv.reduce((a, c) => a + (c.oi || 0) - (c.oiPrev || 0), 0) : null;
+  const H = (DK.L.ixoi || []).map(r => ({ d: r[0], exp: r[1], close: r[2], chp: r[3], tot: r[4], doi: r[5], near: r[6] }));
+  const traded = n0 && (DK.L.live || (n0.t && ixDay(n0.t) === td));
+  if (n0 && hasPrev && traded && !(H.length && H[H.length - 1].d >= td)) H.push({ d: td, exp: n0.expiry, close: n0.close, chp: n0.chp, tot, doi: d, near: n0.oi, live: true });
+  return { cv, n0, td, hasPrev, tot, d, nd: n0 && n0.oiPrev != null ? n0.oi - n0.oiPrev : null, H };
+}
+function dkIxCurve(cv) {
+  const g = dkG(), ix = g && g.close, td = (DK.L.now || '').slice(0, 10);
+  if (!cv.length) return dkC('Futures curve', '', '<div class="dkm">No futures prices just now.</div>');
+  return dkC('Futures curve · premium over the index', 'live · all open expiries', `<table><thead><tr><th>Expiry</th><th class="n">Price</th><th class="n">Day %</th><th class="n">Premium</th><th class="n">%/yr*</th></tr></thead><tbody>${cv.map(c => {
+      const p = ix ? c.close - ix : null, pp = ix ? p / ix * 100 : null, dl = Math.max(0, Math.round((Date.parse(c.expiry) - Date.parse(td)) / 864e5)), y = pp != null && dl > 0 ? pp * 365 / dl : null;
+      return `<tr><td>${fmtDate(c.expiry)}<div class="dkm">${dl} day${dl === 1 ? '' : 's'} left</div></td><td class="n">${nf(c.close, 2)}</td>${cell(c.chp)}<td class="n ${cls(p)}">${p == null ? '—' : sgn(p) + nf(p, 2)}<div class="dkm">${pp == null ? '' : pc(pp)}</div></td><td class="n">${y == null ? '—' : y.toFixed(1) + '%'}</td></tr>`; }).join('')}</tbody></table>
+    <div class="dkm" style="margin-top:6px">Index now ${nf(ix, 2)}. Premium = futures − index (futures prices from TradingView can be a few minutes behind the index, so the premium moves a little in market hours). * Premium as a yearly % (× 365 ÷ days left): compare it with the interest rate minus dividends (cost of carry). A premium well above normal = buyers paying up; a discount = heavy selling or hedging. Near expiry the premium goes to zero. Daily OI build-up: <a href="#" data-gotab="an" data-goan="oi" style="color:var(--dgo)">Data analysis → Futures OI build-up</a>.</div>`);
+}
+function dkIxFutCard() {                    /* Overview + first card of the OI tab */
+  const B = dkIxBu(), n0 = B.n0, g = dkG(), ix = g && g.close;
+  if (!n0) return dkC('Futures & OI build-up', '', '<div class="dkm">No futures prices just now.</div>');
+  const all = B.hasPrev ? IX_RD(n0.chp, B.d) : null, nr = B.nd != null ? IX_RD(n0.chp, B.nd) : null, p = ix ? n0.close - ix : null;
+  const last = B.H.slice(-5).reverse();
+  const sub = (t, c) => t ? `<div class="dkm ${c || ''}" style="font-size:11px">${t}</div>` : '';
+  return dkC('Futures & OI build-up', 'live · OI vs ' + (DK.L.oiPrevDay ? fmtDate(DK.L.oiPrevDay) : 'last session'), `${all ? `<p style="font-size:16px;margin:0 0 6px">Today: <b class="${all[1]}">${all[0]}</b></p>` : ''}<table><thead><tr><th></th><th class="n">Now</th><th class="n">Change</th></tr></thead><tbody>
+      <tr><td>Near futures<div class="dkm">${fmtDate(n0.expiry)}</div></td><td class="n">${nf(n0.close, 2)}${sub(p == null ? '' : 'premium ' + sgn(p) + nf(p, 2), cls(p))}</td>${cell(n0.chp)}</tr>
+      <tr><td>OI, all expiries</td><td class="n">${nf(B.tot, 0)}</td><td class="n ${cls(B.d)}">${B.d == null ? '—' : sgn(B.d) + nf(B.d, 0)}${sub(B.d == null || !(B.tot - B.d) ? '' : pc(B.d / (B.tot - B.d) * 100, 1))}</td></tr>
+      <tr><td>OI, near month</td><td class="n">${nf(n0.oi, 0)}</td><td class="n ${cls(B.nd)}">${B.nd == null ? '—' : sgn(B.nd) + nf(B.nd, 0)}${sub(nr ? '<b>' + nr[0] + '</b>' : '', nr ? nr[1] : '')}</td></tr></tbody></table>
+    ${last.length ? `<div class="dkm" style="margin:8px 0 3px">Last ${last.length} days</div><div style="display:flex;flex-wrap:wrap;gap:4px">${last.map(r => { const x = IX_RD(r.chp, r.doi); return `<span class="${x[1]}" style="border:1px solid var(--dgr);border-radius:6px;padding:2px 6px;font-size:11.5px">${ixShort(r.d)}${r.live ? ' (live)' : ''}: <b>${x[0]}</b></span>`; }).join('')}</div>` : ''}
+    <div class="dkm" style="margin-top:6px">${B.hasPrev ? '' : 'OI change shows after one full day of closing OI. '}Price up + OI up = long build-up; price down + OI up = short build-up; price up + OI down = short covering; price down + OI down = long unwinding. OI = units, all expiries together (rollover near expiry moves OI from the near to the next month).</div>`);
+}
+function dkIxOi() {
+  const B = dkIxBu(), H = B.H.slice(-30), R = H.slice().reverse();
+  const cnt = n => { const o = {}; H.slice(-n).forEach(r => { const x = IX_RD(r.chp, r.doi)[0]; if (x !== '—') o[x] = (o[x] || 0) + 1; }); return Object.keys(o).sort((a, b) => o[b] - o[a]).map(k => `${k} ${o[k]}`).join(' · ') || '—'; };
+  const span = n => { const a = H.slice(-n - 1); if (a.length < 2) return null; const f = a[0], l = a[a.length - 1];
+    const oi = a.slice(1).reduce((s, r) => s + (r.doi || 0), 0), px = a.slice(1).reduce((s, r) => s * (1 + (r.chp || 0) / 100), 1) - 1;
+    return { oi, oip: f.tot ? oi / f.tot * 100 : null, px: px * 100, rd: IX_RD(px, oi) }; };
+  const s5 = span(5), s20 = span(20);
+  const sum = dkC('OI build-up · summary', 'NSE / BSE · ' + (H.length ? ixShort(H[0].d) + ' – ' + ixShort(H[H.length - 1].d) : ''), H.length ? `<table><thead><tr><th>Period</th><th class="n">Price</th><th class="n">OI chg</th><th>Read</th></tr></thead><tbody>
+      ${[['Last 5 days', s5], ['Last 20 days', s20]].map(([n, x]) => x ? `<tr><td>${n}</td>${cell(x.px)}<td class="n ${cls(x.oi)}">${sgn(x.oi)}${nf(x.oi, 0)}<div class="dkm">${x.oip == null ? '' : pc(x.oip, 1)}</div></td><td class="${x.rd[1]}"><b>${x.rd[0]}</b></td></tr>` : '').join('')}</tbody></table>
+    <div class="dkm" style="margin-top:6px">Days by read, last 5: ${cnt(5)}<br>Last 20: ${cnt(20)}</div>
+    ${H.length > 5 ? `<div class="dkm" style="margin-top:8px">Near futures price</div>${dkSpark(H.map(r => r.close), 260, 40)}<div class="dkm" style="margin-top:4px">Total OI (all expiries)</div>${dkSpark(H.map(r => r.tot), 260, 40)}` : ''}` : '<div class="dkm">History not loaded yet.</div>');
+  const mx = Math.max(1, ...R.map(r => Math.abs(r.doi || 0)));
+  const hist = dkC('OI build-up · day by day', 'newest first · OI change = contracts that traded both days', R.length ? `<table><thead><tr><th>Day</th><th class="n">Futures</th><th class="n">OI chg</th><th>Read</th></tr></thead><tbody>${R.map(r => { const x = IX_RD(r.chp, r.doi);
+      return `<tr><td>${ixShort(r.d)}${r.live ? ' <span class="dkm">live</span>' : ''}</td><td class="n">${nf(r.close, 2)}<div class="dkm ${cls(r.chp)}">${pc(r.chp)}</div></td><td class="n ${cls(r.doi)}">${r.doi == null ? '—' : sgn(r.doi) + nf(r.doi, 0)}<div style="height:4px;margin-top:2px;background:var(--dgr);border-radius:2px;overflow:hidden"><i style="display:block;height:100%;width:${Math.abs(r.doi || 0) / mx * 100}%;background:${(r.doi || 0) >= 0 ? 'var(--dgo)' : '#E15759'};margin-left:auto"></i></div></td><td class="${x[1]}"><b>${x[0]}</b></td></tr>`; }).join('')}</tbody></table>
+    <div class="dkm" style="margin-top:6px">Futures = near-month close and its day %. OI in units. Source: NSE / BSE F&amp;O bhavcopy; today = TradingView live.</div>` : '<div class="dkm">History not loaded yet.</div>', 'wide2');
+  return `<div class="dkg3">${dkIxFutCard()}${sum}${dkOiProfile()}</div><div class="dkg3">${hist}</div>`;
+}
 function dkOv() {
   const b = dkDaily(), s = S[DK.ck], c = DK.calls;
   return dkHero() + `<div class="dkov2">${dkSummary(b)}${dkAlerts(b)}</div><div class="dksh"><span>Market snapshot</span></div><div class="dktiles" id="dkTiles">${dkTilesHtml()}</div>
     ${DK_PM[DK.ck] ? dkPmBrief() : ''}${dkEcoG(DK.ck) ? '' : dkAgBrief()}${dkRatOv()}
     <div class="dksh"><span>Chart, technicals, levels and news</span></div><div class="dkg3">
     ${dkC(esc(CFG[DK.ck].fut || CFG[DK.ck].tab) + ' · daily chart', 'live · 3 months · lines: 20 dotted gold · 50 red · 200 white', '<div class="dkch" data-chart="fut" data-rng="3M" data-ty="l"></div>')}
-    ${dkTech(b)}${dkLevels()}${dkIsIX(DK.ck) ? dkIxVal() : ''}${dkNewsCard(7)}${dkPerfCard(b)}
+    ${dkTech(b)}${dkLevels()}${dkIsIX(DK.ck) ? (s.futRoot ? dkIxFutCard() : '') + dkIxVal() : ''}${dkNewsCard(7)}${dkPerfCard(b)}
     ${dkIsIX(DK.ck) ? '' : dkC('KEDIA calls', 'live · back panel upload', c == null ? dkWait : (c.open || []).length || (c.closed || []).length ? dkCallsList(c.open, c.closed, 4) + (c.openHidden ? `<div class="dkm">${c.openHidden} open call(s) on paid plans</div>` : '') : '<div class="dkm">No calls for this commodity in the last upload.</div>')}
     ${dkNotesCard(dkEcoG(DK.ck) ? 'Decision board' : 'Key highlights · outlook')}</div>`;
 }
 function dkCh() {
-  const s = S[DK.ck], cv = (DK.L.curve || []), n0 = cv[0], fam = (s.family || []).map(f => DK.L.fut[f[0]]).filter(Boolean), maxOi = Math.max(1, ...cv.map(x => x.oi || 0)), maxV = Math.max(1, ...cv.map(x => x.vol || 0));
+  const s = S[DK.ck], cv = (DK.L.curve || []), n0 = cv[0], fam = s.index ? [] : (s.family || []).map(f => DK.L.fut[f[0]]).filter(Boolean), maxOi = Math.max(1, ...cv.map(x => x.oi || 0)), maxV = Math.max(1, ...cv.map(x => x.vol || 0));
   const seg = (k, opts, cur) => `<div class="dkseg">${opts.map(([v, n]) => `<button data-${k}="${v}" class="${v === cur ? 'on' : ''}">${n}</button>`).join('')}</div>`;
   /* 4-Dec-2026 (user): time frames 1H..Monthly only (no 1m-15m, no range row: each time frame opens on its own range);
      RSI / MACD / Choppiness panes under the MCX chart like the old page; momentum card here; OI read per contract; full spread table */
@@ -3200,15 +3254,15 @@ function dkCh() {
     ${dkC(esc(cname) + ' · ' + tfn, 'live · lines: 20 dotted gold · 50 red · 200 white · panes: CHOP · RSI · MACD', ctl + `<div class="dkch big" data-chart="${csrc}" data-tf="${DK.ctf}" data-rng="${rng}" data-ty="${DK.ty}" data-ind="1"></div>
       <div class="dkpane" data-pane="chop"></div><div class="dkpane" data-pane="rsi"></div><div class="dkpane" data-pane="macd"></div>`, 'wide')}</div>
     ${s.index && !cv.length ? '' : `<div class="dksh"><span>Futures curve</span></div><div class="dkg3">
-    ${dkC('Futures curve', 'live · all open expiries', cv.length ? `<table><thead><tr><th>Expiry</th><th class="n">Price</th><th class="n">Day %</th><th class="n">Spread</th><th class="n">Carry %/yr*</th></tr></thead><tbody>${cv.map((c, i) => {
+    ${s.index ? dkIxCurve(cv) : dkC('Futures curve', 'live · all open expiries', cv.length ? `<table><thead><tr><th>Expiry</th><th class="n">Price</th><th class="n">Day %</th><th class="n">Spread</th><th class="n">Carry %/yr*</th></tr></thead><tbody>${cv.map((c, i) => {
       const dd = (new Date(c.expiry) - new Date(n0.expiry)) / 864e5, carry = i && dd > 0 ? (c.close / n0.close - 1) * 365 / dd * 100 : null;
       return `<tr><td>${fmtDate(c.expiry)}</td><td class="n">${nf(c.close)}</td>${cell(c.chp)}<td class="n">${i ? sgn(c.close - n0.close) + nf(c.close - n0.close) : '—'}</td><td class="n">${carry == null ? '—' : carry.toFixed(1) + '%'}</td></tr>`; }).join('')}</tbody></table><div class="dkm" style="margin-top:6px">* derived: (far ÷ near − 1) × 365 ÷ days between expiries. Open interest by expiry: <a href="#" data-gotab="an" data-goan="oi" style="color:var(--dgo)">Data analysis → Open interest</a>.</div>` : '<div class="dkm">No curve.</div>')}
-    ${dkC('Volume by contract', 'live · today · lots', cv.map(c => `<div class="dkbar"><span>${fmtDate(c.expiry)}</span><div><i style="width:${(c.vol || 0) / maxV * 100}%;background:var(--dcy)"></i></div><b>${nf(c.vol, 0)}</b></div>`).join('') +
+    ${dkC('Volume by contract', 'live · today · ' + (s.index ? 'units' : 'lots'), cv.map(c => `<div class="dkbar"><span>${fmtDate(c.expiry)}</span><div><i style="width:${(c.vol || 0) / maxV * 100}%;background:var(--dcy)"></i></div><b>${nf(c.vol, 0)}</b></div>`).join('') +
       /* 4-Dec-2026 (user): the other contracts of the family (Gold Mini, Ten, Guinea, Petal ...) under it */
       (fam.length > 1 ? (() => { const fr = fam.filter(v => v.root !== s.root), mv = Math.max(1, ...fr.map(v => v.volume || 0));
         return fr.length ? `<div class="dkm" style="margin:10px 0 2px;text-transform:uppercase;letter-spacing:.08em;font-size:9.5px">Other contracts (near month)</div>` + fr.map(v => `<div class="dkbar"><span>${esc(v.name)}</span><div><i style="width:${(v.volume || 0) / mv * 100}%;background:var(--dgo)"></i></div><b>${nf(v.volume, 0)}</b></div>`).join('') : ''; })() : ''))}
     ${fam.length > 1 ? dkC('Contract family', 'live · ' + esc(s.exch), `<table><thead><tr><th>Contract</th><th>Grade</th><th>Lot</th><th class="n">Price</th><th class="n">Day %</th><th class="n">OI</th></tr></thead><tbody>${fam.map(v => `<tr><td>${esc(v.name)}</td><td>${esc(v.purity)}</td><td>${esc(v.lot)}</td><td class="n">${nf(v.close)}</td>${cell(v.change)}<td class="n">${nf(v.open_interest, 0)}</td></tr>`).join('')}</tbody></table>`) : ''}
-    ${cv.length > 1 ? dkC('Curve spreads · every pair', 'live · later − earlier', `<table><thead><tr><th>Spread</th><th class="n">Later</th><th class="n">Earlier</th><th class="n">Value</th><th class="n">%</th><th class="n">Carry %/yr</th></tr></thead><tbody>${pairs.map(([a, b]) => {
+    ${cv.length > 1 && !s.index ? dkC('Curve spreads · every pair', 'live · later − earlier', `<table><thead><tr><th>Spread</th><th class="n">Later</th><th class="n">Earlier</th><th class="n">Value</th><th class="n">%</th><th class="n">Carry %/yr</th></tr></thead><tbody>${pairs.map(([a, b]) => {
         const mn = c => MON[+c.expiry.slice(5, 7) - 1] + ' ' + c.expiry.slice(2, 4), dd = (new Date(b.expiry) - new Date(a.expiry)) / 864e5, carry = dd > 0 ? (b.close / a.close - 1) * 365 / dd * 100 : null;
         return `<tr><td>${mn(b)} − ${mn(a)}</td><td class="n">${nf(b.close)}</td><td class="n">${nf(a.close)}</td>${cell(b.close - a.close, S[DK.ck].dec || 0, '')}${cell((b.close / a.close - 1) * 100)}<td class="n">${carry == null ? '—' : carry.toFixed(1) + '%'}</td></tr>`; }).join('')}</tbody></table>
       <div class="dkm" style="margin-top:6px">Positive = contango (later costs more). Carry = the spread as a yearly %, to compare with the interest rate.</div>`, 'wide2') : ''}</div>`}`;
@@ -4772,7 +4826,7 @@ $('duty').oninput = renderParity;
   const meP = AUTH_ON && TOKEN ? authCall({ action: 'me', token: TOKEN }).catch(() => ({ ok: false })) : null;
   const cfgP = api('/api/config').then(r => { if (r && typeof r === 'object' && Object.keys(r).length) dkCPut('/api/config', r); return r; });
   const cS = await dkCGet('/api/config');
-  if (cS && Object.keys(cS).length) { S = cS; cfgP.catch(() => {}); }
+  if (cS && Object.keys(cS).length) { S = cS; cfgP.then(r => { if (r && typeof r === 'object') Object.keys(r).forEach(k => { if (S[k] && r[k]) Object.assign(S[k], r[k]); }); }).catch(() => {}); }   /* 29-Dec-2026: new settings at once (were used only from the next visit) */
   else { try { S = await cfgP; } catch (e) { $('srvBanner').style.display = 'block'; return; } }
   if (AUTH_ON && !(await authStart(meP))) return;          /* login screen shown; boot() runs after a good login */
   boot();
