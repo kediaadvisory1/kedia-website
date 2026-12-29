@@ -1,0 +1,32 @@
+# KEDIA Market Live - MARKET BREADTH helpers for the Index group (29-Dec-2026). No PC needed (replaces br_members.py + br_seed.py).
+# Mon-Fri 21:30 IST: NSE member lists of each index + each index's close breadth of the last ~40 days from the CM bhavcopy.
+# Writes brdata.json to the 'br' branch (only that one file); the Market Live Google project reads it (fills only missing days).
+name: Breadth day-end (Market Live)
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 16 * * 1-5'
+permissions:
+  contents: write
+concurrency:
+  group: br-eod
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github/scripts
+      - name: Read the NSE member lists + CM bhavcopies and make brdata.json
+        run: python3 .github/scripts/br_eod.py
+      - name: Put brdata.json on the br branch
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cd out
+          git init -q
+          git checkout -q -b br
+          git add brdata.json
+          git -c user.name='KEDIA robot' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -qm "Breadth $(TZ=Asia/Kolkata date '+%d-%b-%Y %H:%M') IST"
+          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" br
