@@ -2852,15 +2852,15 @@ function cqDraw() {
     return `<tr data-q="${esc(q.ID)}"><td><b class="dkgold">${esc(q.ID)}</b></td><td><b>${esc(q.Name)}</b><br><span class="dkm">${esc(q.Email)}</span></td>
       <td>${q.Type === 'view' ? `<b>${esc(q.Commodity)}</b><br><span class="dkm">${esc(q.Horizon)}</span>` : esc(q.Category)}</td><td class="cqx">${esc(q.Subject)}</td>
       <td>${cqPill(q.Status)}${q.Shared === 'yes' ? '<br><span class="dkm">shared with all</span>' : ''}</td><td>${esc(q.Assigned)}</td>
-      <td>${cqOpen(q) ? `<span class="${late(q) ? 'cqlate' : 'dkm'}">${cqWait(h)}</span>` : '—'}</td><td class="dkm">${cqT(q.Updated)}</td></tr>`; }).join('')
-    : '<tr><td colspan="8"><div class="dkm" style="padding:10px 0">No queries here.</div></td></tr>';
+      <td>${cqOpen(q) ? `<span class="${late(q) ? 'cqlate' : 'dkm'}">${cqWait(h)}</span>` : '—'}</td><td class="dkm">${cqT(q.Created)}</td><td class="dkm">${cqT(q.Updated)}</td></tr>`; }).join('')
+    : '<tr><td colspan="9"><div class="dkm" style="padding:10px 0">No queries here.</div></td></tr>';
   box.innerHTML = `<div class="cqk">${kp.map(([l, v, s]) => `<div><span>${l}</span><b${l === 'Late' && v ? ' class="cqlate"' : ''}>${v}</b><small>${s}</small></div>`).join('')}</div>` +
     dkC(isAn ? 'View questions' : 'Client queries', 'staff only · ' + (isAn ? 'research desk' : cqRole() === 'admin' ? 'admin' : 'your clients'),
       `<div class="cqbar">${isAn ? '' : `<div class="dksub" style="margin:0"><button data-cqt="view" class="${isV ? 'on' : ''}">📈 View questions (${oc('view')})</button><button data-cqt="service" class="${isV ? '' : 'on'}">🛠 Service issues (${oc('service')})</button></div>`}
         <span class="sp"></span><button class="dkbtn" data-cq="ref">↻ Refresh</button><button class="dkbtn cqnew" data-cq="new">+ New query</button></div>
       <div class="cqbar"><div class="dksub" style="margin:0">${[['all', 'All'], ['open', 'Open'], ['done', 'Resolved']].map(([v, l]) => `<button data-cqs="${v}" class="${CQ.st === v ? 'on' : ''}">${l}</button>`).join('')}</div>
         <label><input type="checkbox" id="cqMine"${CQ.mine ? ' checked' : ''}> Only mine</label><span class="sp"></span><input id="cqQ" class="cqin" type="search" placeholder="Search client, question, ID" value="${esc(CQ.q)}"></div>
-      <table><thead><tr><th>ID</th><th>Client</th><th>${isV ? 'Commodity · time frame' : 'About'}</th><th>Question</th><th>Status</th><th>With</th><th>Waiting</th><th>Last update</th></tr></thead><tbody>${rows}</tbody></table>`);
+      <table><thead><tr><th>ID</th><th>Client</th><th>${isV ? 'Commodity · time frame' : 'About'}</th><th>Question</th><th>Status</th><th>With</th><th>Waiting</th><th>Raised on</th><th>Last update</th></tr></thead><tbody>${rows}</tbody></table>`);
   box.querySelectorAll('[data-cqt]').forEach(b => b.onclick = () => { CQ.type = b.dataset.cqt; cqDraw(); });
   box.querySelectorAll('[data-cqs]').forEach(b => b.onclick = () => { CQ.st = b.dataset.cqs; cqDraw(); });
   box.querySelector('[data-cq="ref"]').onclick = () => cqStart(true);
