@@ -2749,6 +2749,7 @@ async function dkLive() {                   /* every 30 s: new prices into the h
   if (DK.tab === 'gd' && dkGuarOk(k)) dkGuarLive(k);
   if (DK.tab === 'op' && DK_OIL.includes(k)) dkOilpLive(k);
   if (DK.tab === 'ov' || DK.tab === 'rt') dkBasisLive(k);
+  if (OC_KEYS.includes(k) && (DK.tab === 'ov' || (DK.tab === 'an' && DK.an === 'op'))) dkOcLive(k);
 }
 function dkStat() {
   const L = DK.L; if (!L) return 'loading…';
@@ -2963,7 +2964,7 @@ async function cqNew() {
 /* 5-Dec-2026 (user): DATA ANALYSIS tab - sub-tabs instead of many top tabs */
 function dkAnalysis() {
   const subs = dkSubTabs(DK.ck), me = dkEcoG(DK.ck); if (!subs.some(x => x[0] === DK.an)) DK.an = subs[0][0];
-  const a = DK.an, body = a === 'eo' ? dkOil() : a === 'sr' ? dkSrc() : a === 'ss' ? dkSeason() : a === 'ec' ? (me ? dkEco() : dkWea()) : a === 'oi' ? (dkIsIX(DK.ck) ? dkIxOi() : dkOiTab()) : a === 'br' ? dkBrTab() : a === 'fd' ? dkFdTab() : a === 'op' ? dkOcTab() : dkDr();
+  const a = DK.an, body = a === 'eo' ? dkOil() : a === 'sr' ? dkSrc() : a === 'ss' ? dkSeason() : a === 'ec' ? (me ? dkEco() : dkWea()) : a === 'oi' ? (dkIsIX(DK.ck) ? dkIxOi() : dkOiTab()) : a === 'br' ? dkBrTab() : a === 'fd' ? dkFdTab() : a === 'op' ? '<div id="dkOcTabBox">' + dkOcTab() + '</div>' : dkDr();
   return `<div class="dksub">${subs.map(([v, n]) => `<button data-an="${v}" class="${v === a ? 'on' : ''}">${n}</button>`).join('')}</div>${body}`;
 }
 /* 5-Dec-2026 (user): OPEN INTEREST & POSITIONING - MCX (all expiries, today vs last session) + international funds (CFTC) + Shanghai (reference) */
@@ -3349,14 +3350,15 @@ function ocInfo() {
   const O = DK.oc; if (!O || !O.rows) return null;
   const R = O.rows, u = O.und, atm = R.reduce((b, r) => Math.abs(r[0] - u) < Math.abs(b[0] - u) ? r : b, R[0]);
   const top = (j, n) => R.slice().sort((a, b) => b[j] - a[j]).slice(0, n), h = O.hist || [], L = h[h.length - 1] || [];
-  return { O, R, u, atm, ceTop: top(2, 5), peTop: top(6, 5), ceAdd: top(3, 1)[0], peAdd: top(7, 1)[0], pcr: L[5], mp: L[6], ce: L[3], pe: L[4], h };
+  const V = O.live;                                   /* live (market hours): PCR / max pain of this moment, not of the last day close */
+  return { O, R, u, atm, ceTop: top(2, 5), peTop: top(6, 5), ceAdd: top(3, 1)[0], peAdd: top(7, 1)[0], pcr: V ? V.pcr : L[5], mp: V ? V.mp : L[6], ce: V ? V.ce : L[3], pe: V ? V.pe : L[4], h };
 }
 function dkOcCard(full) {
   const t = 'Option chain · key levels', I = ocInfo();
   if (DK.oc === null) return dkC(t, '', dkWait);
   if (!I) return dkC(t, '', '<div class="dkm">The option chain is not available right now.</div>');
-  const O = I.O, rd = OC_RD(I.pcr), gone = O.exp <= new Date(Date.now() + 19800000).toISOString().slice(0, 10);
-  return dkC(t, esc(O.src || 'bhavcopy') + ' · day close ' + ocD(O.d), `<p style="margin:0">Contract: <b>${ocD(O.exp)}</b> expiry (${O.rule === 'weekly' ? 'weekly' : 'monthly'}) · ${esc(S[DK.ck].name || DK.ck)} at close <b>${nf(O.und, 2)}</b></p>
+  const O = I.O, rd = OC_RD(I.pcr), gone = !O.live && O.exp <= new Date(Date.now() + 19800000).toISOString().slice(0, 10);
+  return dkC(t, O.live ? '<b class="up">● Live</b> · NSE ' + O.live.ts.slice(11, 16) : esc(O.src || 'bhavcopy') + ' · day close ' + ocD(O.d), `<p style="margin:0">Contract: <b>${ocD(O.exp)}</b> expiry (${O.rule === 'weekly' ? 'weekly' : 'monthly'}) · ${esc(S[DK.ck].name || DK.ck)} ${O.live ? 'now' : 'at close'} <b>${nf(O.und, 2)}</b></p>
     <p style="font-size:16px;margin:6px 0 0">PCR <b class="${rd[1]}">${I.pcr == null ? '—' : I.pcr.toFixed(2)}</b> <span class="dkm">(put OI ÷ call OI)</span></p><div class="${rd[1]}" style="font-size:12px"><b>${rd[0]}</b></div>
     <table style="margin-top:6px"><tbody>
       <tr><td>Resistance<div class="dkm">highest call OI</div></td><td class="n"><b class="dn">${ocK(I.ceTop[0][0])}</b><div class="dkm">${ocK(I.ceTop[0][2])} contracts</div></td></tr>
@@ -3367,6 +3369,16 @@ function dkOcCard(full) {
     ${gone ? '<div class="dkm" style="margin-top:6px">This contract expires today or has expired. The next contract comes with tonight\'s update (after 10 PM).</div>' : ''}
     ${full ? '' : `<div class="dkm" style="margin-top:6px">Full chain and PCR history: <a href="#" data-gotab="an" data-goan="op" style="color:var(--dgo)">Data analysis → Option chain</a>.</div>`}`);
 }
+async function dkOcLive(k) {                     /* market hours: fresh live chain about every 2 minutes (the robot writes every 5) */
+  const t = new Date(Date.now() + 19800000), m = t.getUTCHours() * 60 + t.getUTCMinutes(), wd = t.getUTCDay();
+  if (wd === 0 || wd === 6 || m < 555 || m > 950 || Date.now() - (DK.ocAt || 0) < 120000) return;
+  DK.ocAt = Date.now(); let r; try { r = await api(`/api/oc?c=${k}`); } catch (e) { return; }
+  if (k !== DK.ck || !r || !r.rows || !r.rows.length) return;
+  const same = DK.oc && DK.oc.live && r.live && DK.oc.live.ts === r.live.ts; DK.oc = r; if (same) return;
+  const b = $('dkOcBox'), tb = $('dkOcTabBox');
+  if (b && DK.tab === 'ov') { b.innerHTML = dkOcCard(); dkCardBtns(); }
+  if (tb && DK.tab === 'an' && DK.an === 'op') { tb.innerHTML = dkOcTab(); dkCardBtns(); }
+}
 function dkOcTab() {
   const I = ocInfo(); if (!I) return `<div class="dkg3">${dkOcCard(true)}</div>`;
   const R = I.R, ai = R.indexOf(I.atm), W = R.slice(Math.max(0, ai - 12), ai + 13), mx = Math.max(1, ...W.map(r => Math.max(r[2], r[6])));
@@ -3376,9 +3388,9 @@ function dkOcTab() {
     return `<tr${at ? ' style="background:var(--dgr);font-weight:600"' : ''}><td class="n" style="${ci && !at ? sh : ''}">${ocK(r[2])}${bar(r[2], 'var(--ddn)', true)}</td><td class="n" style="${ci && !at ? sh : ''}">${ch(r[3])}</td><td class="n" style="${ci && !at ? sh : ''}">${r[1] == null ? '—' : nf(r[1], 2)}</td>
       <td style="text-align:center"><b>${ocK(r[0])}</b>${at ? '<div class="dkm">ATM</div>' : ''}</td>
       <td class="n" style="${pi && !at ? sh : ''}">${r[5] == null ? '—' : nf(r[5], 2)}</td><td class="n" style="${pi && !at ? sh : ''}">${ch(r[7])}</td><td class="n" style="${pi && !at ? sh : ''}">${ocK(r[6])}${bar(r[6], 'var(--dup)')}</td></tr>`; }).join('');
-  const chain = dkC('Chain table · ' + ocD(I.O.exp) + ' expiry', 'day close ' + ocD(I.O.d) + ' · OI in contracts', `<div style="overflow-x:auto"><table style="min-width:520px"><thead><tr><th class="n" colspan="3" style="text-align:center;color:var(--ddn)">CALLS</th><th></th><th class="n" colspan="3" style="text-align:center;color:var(--dup)">PUTS</th></tr>
+  const chain = dkC('Chain table · ' + ocD(I.O.exp) + ' expiry', (I.O.live ? 'live · NSE ' + I.O.live.ts.slice(11, 16) : 'day close ' + ocD(I.O.d)) + ' · OI in contracts', `<div style="overflow-x:auto"><table style="min-width:520px"><thead><tr><th class="n" colspan="3" style="text-align:center;color:var(--ddn)">CALLS</th><th></th><th class="n" colspan="3" style="text-align:center;color:var(--dup)">PUTS</th></tr>
     <tr><th class="n">OI</th><th class="n">OI change</th><th class="n">Close</th><th style="text-align:center">Strike</th><th class="n">Close</th><th class="n">OI change</th><th class="n">OI</th></tr></thead><tbody>${rows}</tbody></table></div>
-    <div class="dkm" style="margin-top:6px">12 strikes each side of the ATM strike (nearest to the close ${nf(I.u, 2)}). Shaded = in the money. Big call OI above the price = resistance; big put OI below = support. Day-end figures from the ${esc(I.O.src || 'bhavcopy')}.</div>`, 'wide2');
+    <div class="dkm" style="margin-top:6px">12 strikes each side of the ATM strike (nearest to ${nf(I.u, 2)}). Shaded = in the money. Big call OI above the price = resistance; big put OI below = support. ${I.O.live ? 'Live figures from NSE, updated every 5 minutes; Close = last traded price.' : 'Day-end figures from the ' + esc(I.O.src || 'bhavcopy') + '.'}</div>`, 'wide2');
   const tp = (L, j) => L.map(r => `<tr><td>${ocK(r[0])}</td><td class="n">${ocK(r[j])}</td><td class="n">${ch(r[j + 1])}</td></tr>`).join('');
   const tops = dkC('Biggest OI strikes', 'whole chain', `<table><thead><tr><th>Call strike</th><th class="n">OI</th><th class="n">Change</th></tr></thead><tbody>${tp(I.ceTop, 2)}</tbody></table>
     <table style="margin-top:8px"><thead><tr><th>Put strike</th><th class="n">OI</th><th class="n">Change</th></tr></thead><tbody>${tp(I.peTop, 6)}</tbody></table>`);
@@ -3387,7 +3399,7 @@ function dkOcTab() {
     <table><thead><tr><th>Day</th><th class="n">PCR</th><th class="n">Max pain</th><th class="n">Close</th><th class="n">Expiry</th></tr></thead><tbody>${H.map(r => `<tr><td>${ixShort(r[0])}</td><td class="n ${OC_RD(r[5])[1]}">${r[5] == null ? '—' : r[5].toFixed(2)}</td><td class="n">${ocK(r[6])}</td><td class="n">${nf(r[2], 2)}</td><td class="n dkm">${ixShort(r[1])}</td></tr>`).join('')}</tbody></table>
     <div class="dkm" style="margin-top:6px">PCR read: 1.3+ very high · 1.0-1.3 bullish tilt · 0.8-1.0 neutral · 0.6-0.8 bearish tilt · under 0.6 very low. A jump in the expiry column = the next contract started.</div>`);
   return `<div class="dkg3">${dkOcCard(true)}${chain}</div><div class="dkg3">${tops}${hist}</div>
-    <div class="dkm" style="margin:4px 2px">Source: ${esc(I.O.src || 'bhavcopy')} (${I.O.sym === 'SENSEX' ? 'BSE' : 'NSE'}), read each trading day after 10 PM. Live figures during market hours are being tested.${I.O.at ? ' Last update ' + esc(fmtDT(I.O.at + ':00')) + '.' : ''}</div>`;
+    <div class="dkm" style="margin:4px 2px">${I.O.sym === 'SENSEX' ? 'Source: BSE bhavcopy, read each trading day after 10 PM (no live chain: BSE does not allow it).' : 'Market hours: live chain from NSE, every 5 minutes. After hours: NSE bhavcopy, read each trading day after 10 PM.'} PCR / max pain history = day-end figures.${I.O.at ? ' Last update ' + esc(fmtDT(I.O.at + ':00')) + '.' : ''}</div>`;
 }
 function dkOv() {
   const b = dkDaily(), s = S[DK.ck], c = DK.calls;
@@ -3395,7 +3407,7 @@ function dkOv() {
     ${DK_PM[DK.ck] ? dkPmBrief() : ''}${dkEcoG(DK.ck) ? '' : dkAgBrief()}${dkRatOv()}
     <div class="dksh"><span>Chart, technicals, levels and news</span></div><div class="dkg3">
     ${dkC(esc(CFG[DK.ck].fut || CFG[DK.ck].tab) + ' · daily chart', 'live · 3 months · lines: 20 dotted gold · 50 red · 200 white', '<div class="dkch" data-chart="fut" data-rng="3M" data-ty="l"></div>')}
-    ${dkTech(b)}${dkLevels()}${dkIsIX(DK.ck) ? dkBrCard() + dkFdCard() + (OC_KEYS.includes(DK.ck) ? dkOcCard() : '') + (s.futRoot ? dkIxFutCard() : '') + dkIxVal() : ''}${dkNewsCard(7)}${dkPerfCard(b)}
+    ${dkTech(b)}${dkLevels()}${dkIsIX(DK.ck) ? dkBrCard() + dkFdCard() + (OC_KEYS.includes(DK.ck) ? '<div id="dkOcBox" style="display:contents">' + dkOcCard() + '</div>' : '') + (s.futRoot ? dkIxFutCard() : '') + dkIxVal() : ''}${dkNewsCard(7)}${dkPerfCard(b)}
     ${dkC('KEDIA calls', 'live · back panel upload', c == null ? dkWait : (c.open || []).length || (c.closed || []).length ? dkCallsList(c.open, c.closed, 4) + (c.openHidden ? `<div class="dkm">${c.openHidden} open call(s) on paid plans</div>` : '') : '<div class="dkm">No calls for this ' + (dkIsIX(DK.ck) ? 'index' : 'commodity') + ' in the last upload.</div>')}
     ${dkNotesCard(dkEcoG(DK.ck) ? 'Decision board' : 'Key highlights · outlook')}</div>`;
 }
