@@ -1,5 +1,6 @@
 # KEDIA Market Live - LIVE option chain every 5 minutes in market hours (29-Dec-2026). No PC needed.
-# Mon-Fri: one run 09:05-12:22 IST, a second 12:10-15:35 IST (a GitHub job may last at most 6 hours; the second waits for the first).
+# Mon-Fri: one run until 12:22 IST, a second until 15:35 IST (a GitHub job may last at most 6 hours; the second waits for the first).
+# Start times every 30 min (30-Dec-2026): if GitHub skips one, the next starts it. A run that starts after 15:35 ends at once.
 # Writes live/oc_YYYYMMDD_HHMM.json on the 'live' branch ONLY when NSE's own time stamp is fresh; else the page keeps the day-end chain.
 name: Live option chain (Market Live)
 on:
@@ -11,9 +12,9 @@ on:
       anyage:
         description: 'Test only: 1 = also write old (after-hours) data'
         default: '0'
-  schedule:
-    - cron: '35 3 * * 1-5'
-    - cron: '40 6 * * 1-5'
+  schedule:                       # 30-Dec-2026: GitHub sometimes skips a timed run, so it is asked every 30 minutes;
+    - cron: '35 3 * * 1-5'          # 09:05 IST
+    - cron: '5,35 4-9 * * 1-5'      # 09:35, 10:05 ... 15:05 IST - only one run works at a time (concurrency), the others wait or are dropped
 permissions:
   contents: write
 concurrency:
