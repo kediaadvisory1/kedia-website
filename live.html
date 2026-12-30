@@ -350,6 +350,13 @@ body.client #tabs a.dknew { display: none !important; }
 .dkmap td:first-child { font-weight: 700; } .dkmap td { white-space: normal; }
 #deskView .dkok { color: var(--dup); font-weight: 700; } #deskView .dkwip { color: #f59e0b; font-weight: 700; } #deskView .dkman { color: var(--dcy); font-weight: 700; }
 #deskView input.dkq { background: var(--din); border: 1px solid var(--dbd); color: var(--dtx); border-radius: 12px; padding: 4px 10px; font: inherit; min-width: 180px; }
+/* 30-Dec-2026: Index group stock news */
+.snbar { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin: 2px 0 10px; max-width: 1000px; } .snbar input.dkq { flex: 1 1 320px; padding: 7px 12px; font-size: 13px; }
+#deskView select.dkq { background: var(--din); border: 1px solid var(--dbd); color: var(--dtx); border-radius: 12px; padding: 6px 10px; font: inherit; font-size: 12px; max-width: 100%; }
+.dkc.snw { max-width: 1000px; } .dkc.snw .bd { max-height: none; } .snr { padding: 9px 0; border-bottom: 1px solid var(--dgr); } .snr:last-of-type { border-bottom: 0; }
+.snr a { color: var(--dtx); font-weight: 700; font-size: 14px; line-height: 1.38; text-decoration: none; } .snr a:hover { color: var(--dgo); text-decoration: underline; }
+.snr small { display: block; margin-top: 3px; font-size: 11px; color: var(--dmu); } .snr small b { color: var(--dgo); font-weight: 700; }
+.snr p { margin: 4px 0 0; font-size: 12.5px; line-height: 1.5; color: var(--dtx); opacity: .85; } #dkSnMore { margin-top: 10px; }
 @media (max-width: 700px) { .dkhp { margin-left: 0; text-align: left; } .dkhp b { font-size: 26px; } .dkg3 { grid-template-columns: 1fr; } .dkch.big { height: 300px; } }
 /* My profile & plan */
 .mywrap { position: fixed; inset: 0; z-index: 60; background: rgba(15,20,50,.5); display: flex; align-items: flex-start; justify-content: center; padding: 40px 16px; overflow-y: auto; }
@@ -2769,32 +2776,78 @@ function dkRender() {
   const agG = GL ? ((GL.find(x => x[1].includes(LK || DK.ck)) || [lastG])[0]) : null, agGs = agG ? GL.map(([n, l]) => [n, ks.filter(k => l.includes(k) || (n === lastG && !GL.some(x => x[1].includes(k))))]).filter(x => x[1].length) : [];
   const ks2 = agG ? ((agGs.find(x => x[0] === agG) || agGs[0] || [0, []])[1]) : ks;
   if (!tabs.some(t => t[0] === DK.tab)) DK.tab = 'ov';
-  el.innerHTML = `<div class="dktop"><div><h2>${esc(CFG[LK || DK.ck].tab)} <em>· Desk view</em></h2><div class="st" id="dkStat">${LK ? 'not in your plan' : dkStat()}</div></div>
+  el.innerHTML = `<div class="dktop"><div>${DK.snw ? `<h2>Stock news <em>· India</em></h2><div class="st" id="dkSnStat">${dkSnStat()}</div>` : `<h2>${esc(CFG[LK || DK.ck].tab)} <em>· Desk view</em></h2><div class="st" id="dkStat">${LK ? 'not in your plan' : dkStat()}</div>`}</div>
       <div style="display:flex;gap:6px;flex-wrap:wrap">${DESK_MAIN ? '<button class="dkbtn" data-dk="spot">NCDEX Spot (all)</button>' : ''}<button class="dkbtn" data-dk="theme">◐ ${DK.th === 'dark' ? 'Light' : 'Dark'}</button></div></div>
     <div class="dkgrp"><button class="dkbtn${DK.grp === 'ME' ? ' on' : ''}" data-grp="ME">Metals &amp; energy</button><button class="dkbtn${DK.grp === 'AG' ? ' on' : ''}" data-grp="AG">Agri</button><button class="dkbtn${DK.grp === 'IX' ? ' on' : ''}" data-grp="IX">Index</button></div>
-    ${agG ? `<div class="dkgchips">${agGs.map(([n, l]) => `<button data-agg="${esc(n)}" class="${n === agG ? 'on' : ''}">${esc(n)}<em>${l.length}</em></button>`).join('')}</div>` : ''}
-    <div class="dkchips">${ks2.map(k => locked(k) ? `<button class="dkchip lk${k === LK ? ' on' : ''}" data-lk="${k}" title="Not in your plan"><i>${esc(dkSym(k))}</i>${esc(CFG[k].tab)} 🔒</button>`
+    ${agG ? `<div class="dkgchips">${agGs.map(([n, l]) => `<button data-agg="${esc(n)}" class="${n === agG && !DK.snw ? 'on' : ''}">${esc(n)}<em>${l.length}</em></button>`).join('')}${DK.grp === 'IX' ? `<button data-snw="1" class="${DK.snw ? 'on' : ''}">📰 News</button>` : ''}</div>` : ''}
+    <div class="dkchips"${DK.snw ? ' style="display:none"' : ''}>${ks2.map(k => locked(k) ? `<button class="dkchip lk${k === LK ? ' on' : ''}" data-lk="${k}" title="Not in your plan"><i>${esc(dkSym(k))}</i>${esc(CFG[k].tab)} 🔒</button>`
       : `<button class="dkchip${k === DK.ck && !LK ? ' on' : ''}" data-ck="${k}"><i>${esc(dkSym(k))}</i>${esc(CFG[k].tab)}${k === DK.ck && g ? ` <em class="${cls(g.change)}" style="font-style:normal">${pc(g.change)}</em>` : ''}</button>`).join('')}</div>
-    ${LK ? '' : `<nav class="dknav">${tabs.map(([t, n]) => `<a data-dt="${t}" class="${t === DK.tab ? 'on' : ''}">${n}</a>`).join('')}</nav>`}
-    <div id="dkBody">${LK ? dkLockCard(LK) : DK.L ? dkBody() : dkWait}</div>
+    ${LK || DK.snw ? '' : `<nav class="dknav">${tabs.map(([t, n]) => `<a data-dt="${t}" class="${t === DK.tab ? 'on' : ''}">${n}</a>`).join('')}</nav>`}
+    <div id="dkBody">${DK.snw ? dkSnews() : LK ? dkLockCard(LK) : DK.L ? dkBody() : dkWait}</div>
     <div class="dkm" style="margin-top:12px;font-size:10px">KEDIA ADVISORY · Kedia Stocks and Commodities Research Pvt Ltd · SEBI Research Analyst INH000006156. Analytical views only, not a buy / sell recommendation. Derived figures are marked.</div>`;
   el.querySelector('[data-dk="theme"]').onclick = () => { DK.th = DK.th === 'dark' ? 'light' : 'dark'; try { localStorage.setItem('kediaDeskTheme', DK.th); } catch (e) {} dkRender(); };
   const sp = el.querySelector('[data-dk="spot"]'); if (sp) sp.onclick = () => { location.hash = '#spot'; };
   const addr = k => { if (DESK_MAIN) try { history.replaceState(null, '', '#' + k.toLowerCase()); } catch (e) {} };     /* link / reload opens the same commodity */
-  el.querySelectorAll('[data-grp]').forEach(b => b.onclick = () => { DK.grp = b.dataset.grp; const inG = k => CFG[k] && dkGrpOf(k) === DK.grp;
+  el.querySelectorAll('[data-grp]').forEach(b => b.onclick = () => { DK.grp = b.dataset.grp; DK.snw = false; const inG = k => CFG[k] && dkGrpOf(k) === DK.grp;
     const first = Object.keys(S).find(k => inG(k) && !locked(k)); if (first) { DK.lockK = null; addr(first); dkLoad(first); return; }
     const lk = Object.keys(S).find(inG); if (lk) { DK.lockK = lk; addr(lk); dkRender(); } });
   /* 5-Dec-2026: agri group click = open the group's first commodity in your plan (its commodities show in the row below) */
-  el.querySelectorAll('[data-agg]').forEach(b => b.onclick = () => { const l = (GL.find(x => x[0] === b.dataset.agg) || [0, null])[1], inG = k => CFG[k] && dkGrpOf(k) === DK.grp && (l ? l.includes(k) : !GL.some(x => x[1].includes(k)));
+  el.querySelectorAll('[data-agg]').forEach(b => b.onclick = () => { DK.snw = false; if (DK.ck && dkGrpOf(DK.ck) === DK.grp && (GL.find(x => x[0] === b.dataset.agg) || [0, []])[1].includes(DK.ck) && DK.L && !DK.lockK) { dkRender(); return; } const l = (GL.find(x => x[0] === b.dataset.agg) || [0, null])[1], inG = k => CFG[k] && dkGrpOf(k) === DK.grp && (l ? l.includes(k) : !GL.some(x => x[1].includes(k)));
     const first = Object.keys(S).find(k => inG(k) && !locked(k)); if (first) { DK.lockK = null; addr(first); dkLoad(first); return; }
     const lk = Object.keys(S).find(inG); if (lk) { DK.lockK = lk; addr(lk); dkRender(); } });
   el.querySelectorAll('[data-an]').forEach(b => b.onclick = () => { DK.an = b.dataset.an; dkRender(); });
   el.querySelectorAll('[data-cty]').forEach(r => r.onclick = () => { DK.cty = DK.cty === r.dataset.cty ? null : r.dataset.cty; const y = window.scrollY; dkRender(); window.scrollTo(0, y); });
   el.querySelectorAll('[data-gotab]').forEach(a => a.onclick = e => { e.preventDefault(); DK.tab = a.dataset.gotab; if (a.dataset.goan) DK.an = a.dataset.goan; dkRender(); const n = document.querySelector('#deskView .dknav'); if (n) n.scrollIntoView({ block: 'start' }); });
-  el.querySelectorAll('[data-ck]').forEach(b => b.onclick = () => { const k = b.dataset.ck; addr(k); if (DK.lockK) { DK.lockK = null; if (k === DK.ck && DK.L) { dkRender(); return; } } dkLoad(k); });
+  el.querySelectorAll('[data-ck]').forEach(b => b.onclick = () => { const k = b.dataset.ck; DK.snw = false; addr(k); if (DK.lockK) { DK.lockK = null; if (k === DK.ck && DK.L) { dkRender(); return; } } dkLoad(k); });
   el.querySelectorAll('[data-lk]').forEach(b => b.onclick = () => { DK.lockK = b.dataset.lk; addr(DK.lockK); dkRender(); });
   el.querySelectorAll('[data-dt]').forEach(a => a.onclick = () => { DK.tab = a.dataset.dt; dkRender(); });
+  /* 30-Dec-2026 (user): Index group "News" button = stock news (dkSnews) */
+  const snb = el.querySelector('[data-snw]'); if (snb) snb.onclick = () => { DK.snw = true; dkRender(); if (!DK.sn) dkSnLoad(); };
+  if (DK.snw) { dkSnWire(); dkAfter(); return; }
   if (DK.L && !LK) dkAfter();
+}
+/* 30-Dec-2026 (user): Index group "News" - news of Indian stocks only, from the big trusted sources, last 15 days, newest first;
+   search box = latest news of one stock / company. Google reads the news sites (StockNews.gs, /api/snews); headline + short line only,
+   the full story opens on the news site. Method notes are in the back panel How it works. */
+function dkSnLocked() { const ix = Object.keys(S).filter(k => CFG[k] && dkIsIX(k)); return !ix.length || ix.every(k => locked(k)); }
+function dkSnStat() {
+  if (DK.snBusy) return '<i style="background:#f59e0b"></i>getting the news…';
+  const N = DK.sn; if (!N || N.__error) return 'last 15 days · trusted news sites';
+  return `<i></i>${N.q ? 'News for “' + esc(N.q) + '”' : 'Latest stock news'} · last ${N.days || 15} days · checked ${new Date(DK.snAt || Date.now()).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' })} · new stories every 15 min`;
+}
+function dkSnews() {
+  if (dkSnLocked()) return `<div class="dkc dklock"><div class="bd"><div class="big2">🔒</div><h2>Stock news is not in your plan</h2><p>Stock news comes with the Index group. To add it, please contact your relationship manager.</p><p>${CONTACT}</p></div></div>`;
+  const N = DK.sn, ok = N && !N.__error, srcs = ok ? (N.sources || []) : [];
+  if (!srcs.some(x => x[0] === DK.snSrc)) DK.snSrc = 'all';
+  const bar = `<div class="snbar"><input class="dkq" id="dkSnQ" placeholder="Search a stock – e.g. Reliance, Hindalco" value="${esc(DK.snQ || '')}" maxlength="60" enterkeyhint="search">
+    <button class="dkbtn on" id="dkSnGo">Search</button>${DK.snQ ? '<button class="dkbtn" id="dkSnAll">Latest news</button>' : ''}
+    <select class="dkq" id="dkSnSrc"><option value="all">All sources${ok ? ' (' + N.items.length + ')' : ''}</option>${srcs.map(([n, c]) => `<option value="${esc(n)}"${n === DK.snSrc ? ' selected' : ''}>${esc(n)} (${c})</option>`).join('')}</select></div>`;
+  if (!N) return bar + dkWait;
+  if (N.__error) return bar + dkC('Stock news', '', `<div class="dkm">News could not be loaded (${esc(String(N.__error).replace(/^NOT_IN_PLAN.*/, 'not in your plan'))}). Please try again in a minute.</div>`, 'snw');
+  const list = N.items.filter(x => DK.snSrc === 'all' || x.source === DK.snSrc), show = list.slice(0, DK.snN || 40);
+  const day = t => new Date(t * 1000).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
+  const rows = show.map(x => `<div class="snr"><a href="${esc(x.link)}" target="_blank" rel="noopener">${esc(x.title)}</a><small><b>${esc(x.source)}</b> · ${ago(x.ts)} · ${day(x.ts)}</small>${x.desc ? `<p>${esc(x.desc)}</p>` : ''}</div>`).join('');
+  const more = list.length > show.length ? `<button class="dkbtn noshot" id="dkSnMore">Show more (${list.length - show.length} more)</button>` : '';
+  const none = `<div class="dkm">${esc(N.error || 'No news for this choice.')}${N.q ? ' Try the company name in another way (for example “Tata Steel” or “HDFC Bank”).' : ''}</div>`;
+  return bar + dkC((N.q ? 'News · ' + esc(N.q) : 'Latest stock news') + ' · ' + list.length, 'last 15 days · newest first', (rows || none) + more, 'snw');
+}
+function dkSnDraw() { const b = $('dkBody'); if (!b || !DK.snw) return; const y = window.scrollY; b.innerHTML = dkSnews(); const st = $('dkSnStat'); if (st) st.innerHTML = dkSnStat(); dkSnWire(); dkCardBtns(); window.scrollTo(0, y); }
+function dkSnWire() {
+  const q = $('dkSnQ'), go = () => { DK.snQ = q.value.replace(/\s+/g, ' ').trim(); DK.snSrc = 'all'; dkSnLoad(); };
+  if (q) q.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); go(); } };
+  const b = id => $(id) || {};
+  b('dkSnGo').onclick = go;
+  b('dkSnAll').onclick = () => { DK.snQ = ''; DK.snSrc = 'all'; dkSnLoad(); };
+  b('dkSnSrc').onchange = e => { DK.snSrc = e.target.value; DK.snN = 40; dkSnDraw(); };
+  b('dkSnMore').onclick = () => { DK.snN = (DK.snN || 40) + 40; dkSnDraw(); };
+}
+async function dkSnLoad() {
+  const q = DK.snQ || '', key = q.toLowerCase(), C = DK.snC || (DK.snC = {}), h = C[key]; DK.snN = 40;
+  if (h && Date.now() - h.t < 5 * 60e3) { DK.sn = h.r; DK.snAt = h.t; dkSnDraw(); return; }
+  const my = DK.snSeq = (DK.snSeq || 0) + 1; DK.snBusy = true; dkSnDraw();
+  let r; try { r = await api('/api/snews?q=' + encodeURIComponent(q)); } catch (e) { r = { __error: String(e && e.message || e), q, items: [] }; }
+  if (my !== DK.snSeq) return;
+  DK.snBusy = false; DK.sn = r; DK.snAt = Date.now(); if (!r.__error) C[key] = { t: DK.snAt, r }; dkSnDraw();
 }
 /* 4-Dec-2026 (main page): a commodity outside the user's plan - same words as the old lock card */
 function dkLockCard(k) {
@@ -4760,6 +4813,7 @@ function dkShotName(card) {
     : h ? h.textContent.replace(/\s+/g, ' ').trim() : (card.querySelector('h2, b') || { textContent: 'Desk' }).textContent.replace(/\s+/g, ' ').trim().slice(0, 50);
   if (DK.tab === 'gd') { const all = card.classList.contains('gdw'); return { com: 'Guar', tab: '', box: all ? 'Dashboard' : box, gd: 1, title: all ? 'Guar Dashboard' : /^Guar/.test(box) ? box : 'Guar ' + box }; }
   if (DK.tab === 'op') { const all = card.classList.contains('gdw'); return { com: 'Edible oil', tab: '', box: all ? 'Import parity' : box, gd: 1, title: all ? 'Edible Oil Import Parity' : box }; }
+  if (card.classList.contains('snw')) return { com: 'Stock news', tab: '', box: DK.sn && DK.sn.q ? DK.sn.q : 'Latest', sn: 1 };      /* 30-Dec-2026: first 15 stories in the picture */
   if (card.classList.contains('bsc')) { const nm = (CFG[DK.ck] && CFG[DK.ck].tab) || DK.ck; return { com: nm, tab: '', box: box.replace(/ · /g, ' '), bs: /^Basis/.test(box) ? `${nm} basis (${box.split(' · ').pop()})` : /^Ratios/.test(box) ? nm + ' ratios' : box.replace(/^Ratio · /, '') + ' ratio' }; }      /* one title, date only */
   return { com: (CFG[DK.ck] && CFG[DK.ck].tab) || DK.ck, tab: tb + (sub ? ' › ' + sub : ''), box };
 }
@@ -4775,6 +4829,7 @@ async function dkCardCanvas(card) {
     ignoreElements: el => el.classList && (el.classList.contains('dkx') || el.classList.contains('noshot') || el.classList.contains('dkctl') || el.classList.contains('dkseg') || el.classList.contains('dkzm')),
     onclone: doc => { const ck = doc.querySelector('[data-kshot]'); if (ck) Object.assign(ck.style, { width: wide + 'px', maxWidth: 'none', height: 'auto', minHeight: '0', alignSelf: 'start', gridColumn: 'auto' });
       if (n.bs && ck) { const h = ck.querySelector(':scope > h4'); if (h) h.style.display = 'none'; }
+      if (n.sn && ck) { ck.querySelectorAll('.snr').forEach((r, i) => { if (i >= 15) r.remove(); }); const h = ck.querySelector(':scope > h4'); if (h) h.style.display = 'none'; }
       if (n.gd && ck) { ck.classList.add('gshot'); const dv = doc.getElementById('deskView'); if (dv) dv.classList.add('lt'); }
       doc.querySelectorAll('.dkc span.dkm').forEach(s => { if (/mouse wheel/.test(s.textContent)) s.remove(); });
       const st = doc.createElement('style'); st.textContent = '.dkc .bd{max-height:none!important;overflow:visible!important} .dkc{border-radius:0!important}'; doc.head.appendChild(st);
