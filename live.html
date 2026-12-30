@@ -1221,7 +1221,7 @@ function renderHero() {
   } else
   $('futNote').innerHTML = `Last trade ${g.ltt ? fmtDT(g.ltt) : '—'} · contract expires ${g.expiry ? fmtDate(g.expiry) : '—'}` + (L.meta.scanErr ? ` · <span class="dn">${esc(L.meta.scanErr)}</span>` : '');
   if (S[ck].intl) {
-    const I = S[ck].intl, sp = q[I.sym] || {}, gc = q[I.fut] || {}, inr = q['FX:USDINR'] || {};
+    const I = S[ck].intl, sp = q[I.sym] || {}, gc = q[I.fut] || {}, inr = q['FX_IDC:USDINR'] || {};
     const on = sp.session === 'market'; $('pIntl').className = 'pill ' + (on ? 'on' : 'off'); $('pIntl').textContent = on ? (S[ck].spotOnly ? 'WORLD OPEN' : 'SPOT OPEN') : (S[ck].spotOnly ? 'WORLD CLOSED' : 'SPOT CLOSED');
     $('b2Lab').textContent = I.name + ' · ' + I.unit;
     const ID = I.dec == null ? 2 : I.dec, PR = S[ck].parity;
@@ -1778,7 +1778,7 @@ function renderParity() {
   /* generic since 21-Nov-2026: S[ck].parity = {sym, conv (₹ per MCX unit = intl × USDINR × conv), purity, duty, label, text} */
   const L = D.live, PR = S[ck].parity; if (!L || !PR) return;
   const I = S[ck].intl, ID = I.dec == null ? 2 : I.dec;
-  const sp = (L.quotes[PR.sym] || {}).lp, inr = (L.quotes['FX:USDINR'] || {}).lp, m = futPrice(), g = futRow();
+  const sp = (L.quotes[PR.sym] || {}).lp, inr = (L.quotes['FX_IDC:USDINR'] || {}).lp, m = futPrice(), g = futRow();
   if (!sp || !inr || !m) return;
   const f = PR.conv * (PR.purity || 1), duty = (+$('duty').value || 0) / 100, par = sp * inr * f, land = par * (1 + duty), prem = m - land, impl = m / (inr * f);
   const days = g && g.expiry ? Math.max(0, Math.round((new Date(g.expiry + 'T23:59:00') - new Date()) / 86400000)) : null;
@@ -2062,7 +2062,7 @@ function line2() {
   const L = D.live, q = L.quotes;
   if (S[ck].intl) { const I = S[ck].intl, sp = q[I.sym] || {}, d = I.dec == null ? 2 : I.dec;
     return { name: I.name + ' ' + I.unit, v: ipre() + nf(sp.lp, d, 'en-US'), ch: sp.ch, chs: `${sgn(sp.ch)}${nf(sp.ch, d, 'en-US')} (${pc(sp.chp)})`, wa: `*${I.name}*: ${ipre()}${nf(sp.lp, d, 'en-US')} (${pc(sp.chp)})` }; }
-  if (!S[ck].spots.length) { const x = q['FX:USDINR'] || {};       /* no second price (Mentha Oil): show the rupee */
+  if (!S[ck].spots.length) { const x = q['FX_IDC:USDINR'] || {};       /* no second price (Mentha Oil): show the rupee */
     return { name: 'USDINR', v: nf(x.lp, 3, 'en-US'), ch: x.ch, chs: pc(x.chp), wa: `*USDINR*: ${nf(x.lp, 2, 'en-US')} (${pc(x.chp)})` }; }
   const [n, s] = S[ck].spots[0], sp = q[s] || {}; return { name: n + ' ' + S[ck].unit, v: nf(sp.lp), ch: sp.ch, chs: `${sgn(sp.ch)}${nf(sp.ch)} (${pc(sp.chp)})`, wa: `*${n}*: ${nf(sp.lp)} (${pc(sp.chp)})` };
 }
@@ -2073,7 +2073,7 @@ function waText() {
   const ic = v => v > 0 ? '🟢' : v < 0 ? '🔴' : '⚪', l2 = line2();
   const T = [`*KEDIA Market Live – ${C.tab}* ${S[ck].intl && !S[ck].spotOnly ? '🟡' : '🌿'}`, '_' + when + '_', '',
     `${ic(g.change_abs)} *${C.fut}*: ${nf(g.close)} (${arrow(g.change_abs)} ${sgn(g.change_abs)}${nf(g.change_abs)} | ${pc(g.change)})`, `${ic(l2.ch)} ${l2.wa}`];
-  if (S[ck].intl && !S[ck].spotOnly) { const q = L.quotes; T.push(`💱 USDINR ${nf((q['FX:USDINR'] || {}).lp, 2, 'en-US')} · DXY ${nf((q['TVC:DXY'] || {}).lp, 2, 'en-US')} · US10Y ${nf((q['TVC:US10Y'] || {}).lp, 3, 'en-US')}%`); }
+  if (S[ck].intl && !S[ck].spotOnly) { const q = L.quotes; T.push(`💱 USDINR ${nf((q['FX_IDC:USDINR'] || {}).lp, 2, 'en-US')} · DXY ${nf((q['TVC:DXY'] || {}).lp, 2, 'en-US')} · US10Y ${nf((q['TVC:US10Y'] || {}).lp, 3, 'en-US')}%`); }
   if (D.eco && D.eco.next) { const n = D.eco.nextUS; if (n) T.push(`📅 *Next US data*: ${n.title} · ${ecoWhen(n.ist)} IST (forecast ${n.forecast || '—'})`); }
   if (e && !e.live && e.value) T.push('', `🔔 *Expected MCX opening*: ${nf(e.value)} (${sgn(e.chg)}${nf(e.chg)} | ${pc(e.pct)})`);
   if (w && w.overall) T.push('', `🌦️ *Crop weather impact*: 7d ${w.overall['7'].impact} · 15d ${w.overall['15'].impact} · 30d ${w.overall['30'].impact}`);
@@ -2092,7 +2092,7 @@ $('btnImg').onclick = async () => {
   if (e) b3 = e.live ? `<div class="l">MCX trading now</div><div class="v">${nf(g.close)}</div><div class="s">Opened at ${nf(e.opened)}${e.lastExpected ? ' · expected was ' + nf(e.lastExpected) : ''}</div>`
     : `<div class="l">Expected MCX opening</div><div class="v">${nf(e.value)}</div><div class="c" style="color:${col(e.chg)}">${sgn(e.chg)}${nf(e.chg)} (${pc(e.pct)})</div><div class="s">${e.next ? 'Opens ' + fmtDT(e.next) : ''}</div>`;
   else if (w) b3 = `<div class="l">Crop weather impact</div><div class="v" style="font-size:22px;color:${icol(w.overall['7'].score)}">${w.overall['7'].impact}</div><div class="s">next 7 days · 15d ${w.overall['15'].impact} · 30d ${w.overall['30'].impact}</div><div class="s">Stage: ${esc(w.stageNow)}</div>`;
-  else { const q = L.quotes, inr = q['FX:USDINR'] || {}, dxy = q['TVC:DXY'] || {}, y10 = q['TVC:US10Y'] || {};
+  else { const q = L.quotes, inr = q['FX_IDC:USDINR'] || {}, dxy = q['TVC:DXY'] || {}, y10 = q['TVC:US10Y'] || {};
     b3 = `<div class="l">USDINR</div><div class="v">${nf(inr.lp, 3, 'en-US')}</div><div class="c" style="color:${col(inr.chp)}">${pc(inr.chp)}</div><div class="s">Dollar Index ${nf(dxy.lp, 2, 'en-US')} (${pc(dxy.chp)}) · US 10Y ${nf(y10.lp, 3, 'en-US')}%</div>`; }
   $('shot').innerHTML = `<div class="sh"><img src="${window.KEDIA_LOGO}"><div><h3>Market Live – ${C.tab}</h3><div>${when}</div></div></div>
    <div class="sb">
@@ -2605,7 +2605,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.q
 const DK_STK = ['GOLD', 'SILVER', 'COPPER', 'ALUMINIUM', 'ZINC', 'LEAD', 'NICKEL', 'CRUDEOIL', 'NATURALGAS'];
 /* 4-Dec-2026 (user): gold / silver brief - spot, ratio, East vs West, miners (daily bars via /api/bars) */
 const DK_PM = { GOLD: 1, SILVER: 1 };
-const DK_PM_SYMS = ['TVC:GOLD', 'TVC:SILVER', 'FX:USDINR', 'FX_IDC:USDCNY', 'AMEX:GDX', 'AMEX:SIL', 'NYSE:NEM', 'NYSE:AEM', 'NYSE:PAAS', 'NYSE:AG', 'TVC:USOIL', 'NSE:GOLDBEES', 'AMEX:GLD', 'NSE:SILVERBEES', 'AMEX:SLV'];   /* 5-Dec-2026: + crude (gold / crude ratio) + ETFs */
+const DK_PM_SYMS = ['TVC:GOLD', 'TVC:SILVER', 'FX_IDC:USDINR', 'FX_IDC:USDCNY', 'AMEX:GDX', 'AMEX:SIL', 'NYSE:NEM', 'NYSE:AEM', 'NYSE:PAAS', 'NYSE:AG', 'TVC:USOIL', 'NSE:GOLDBEES', 'AMEX:GLD', 'NSE:SILVERBEES', 'AMEX:SLV'];   /* 5-Dec-2026: + crude (gold / crude ratio) + ETFs */
 /* 5-Dec-2026 (user list): "Rates & parity" = OPPORTUNITIES; Seasonality + Economic data + Open interest (+ drivers) = ONE "Data analysis" tab with
    sub-tabs (fewer tabs); agri: Seasonality + Weather + Drivers & outlook = Data analysis; "What is live" = admin login only */
 const dkTabs = k => dkIsIX(k)
@@ -2618,7 +2618,7 @@ const dkTabs = k => dkIsIX(k)
 /* 6-Dec-2026 (user): CPO / edible oils get "Edible oil drivers" first; staff get "Sources" last (team source links + automatic sources) */
 const HTTPS = 'https:' + '/' + '/';           /* no double slash in the page script (Google cuts it there) */
 const DK_OIL = ['CPO', 'SOYOIL', 'SUNOIL', 'COTWASOIL'];
-const DK_OIL_SYMS = ['MYX:FCPO1!', 'CBOT:ZL1!', 'CBOT:ZM1!', 'TVC:UKOIL', 'FX_IDC:USDMYR', 'FX_IDC:USDIDR', 'FX:USDINR', 'NCDEX:CPO', 'NCDEX:SYOREF', 'NCDEX:SUNOIL', 'NCDEX:COTWASOIL'];
+const DK_OIL_SYMS = ['MYX:FCPO1!', 'CBOT:ZL1!', 'CBOT:ZM1!', 'TVC:UKOIL', 'FX_IDC:USDMYR', 'FX_IDC:USDIDR', 'FX_IDC:USDINR', 'NCDEX:CPO', 'NCDEX:SYOREF', 'NCDEX:SUNOIL', 'NCDEX:COTWASOIL'];
 const dkSubTabs = k => (DK_OIL.includes(k) ? [['eo', 'Edible oil drivers']] : [])
   .concat(dkIsIX(k) ? [['br', 'Market breadth'], ['fd', 'FII / DII positions']].concat(OC_KEYS.includes(k) ? [['op', 'Option chain']] : [], S[k].futRoot ? [['oi', 'Futures OI build-up']] : [], [['ec', 'Economic data'], ['ss', 'Seasonality'], ['dr', 'Drivers']]) : dkIsME(k) ? [['oi', 'Open interest & positioning'], ['ec', 'Economic data'], ['ss', 'Seasonality'], ['dr', 'Drivers']] : [['ss', 'Seasonality'], ['ec', 'Weather'], ['oi', 'Open interest'], ['dr', 'Drivers & outlook']])
   .concat(dkClient() ? [] : [['sr', 'Sources']]);
@@ -2687,7 +2687,7 @@ async function dkLoad(k) {
   /* 6-Dec-2026: src = team source links (staff, Google only), oilx = edible oil drivers (USDA oils, CFTC soy oil funds, El Nino) */
   const want = { L: 1, fut: 1, intl: s.intl && !s.spotOnly, news: 1, eco: s.eco, arr: s.agmark, w: s.weather, trade: s.trade, cot: COT_KEYS.includes(k), notes: 1, stk: DK_STK.includes(k), dm: DK_DEMAT.includes(k), lease: DK_LEASE_CK[k], dmAll: dkGrpOf(k) === 'AG',
     src: AUTH_ON && !dkClient(), oilx: AUTH_ON && DK_OIL.includes(k), lcot: AUTH_ON && DK_LCOT.includes(k), guar: dkGuarOk(k), oilp: DK_OIL.includes(k), basis: !s.index, br: !!s.index, fd: !!s.index, oc: OC_KEYS.includes(k) };
-  const syms = [...new Set((s.intl ? ['FX:USDINR', s.intl.fut] : []).concat(DK_PM[k] ? DK_PM_SYMS : []).concat(DK_OIL.includes(k) ? DK_OIL_SYMS : []).concat([...(s.ticker || []), ...(s.peers || [])].map(x => x[1])).concat(s.peerBase ? [s.peerBase] : []))].filter(Boolean).slice(0, DK_PM[k] || DK_OIL.includes(k) ? 28 : 18);
+  const syms = [...new Set((s.intl ? ['FX_IDC:USDINR', s.intl.fut] : []).concat(DK_PM[k] ? DK_PM_SYMS : []).concat(DK_OIL.includes(k) ? DK_OIL_SYMS : []).concat([...(s.ticker || []), ...(s.peers || [])].map(x => x[1])).concat(s.peerBase ? [s.peerBase] : []))].filter(Boolean).slice(0, DK_PM[k] || DK_OIL.includes(k) ? 28 : 18);
   const pmPath = `/api/barsm?syms=${encodeURIComponent(syms.join(','))}&res=1D&n=300`;
   /* 1. saved copy first */
   const keys = Object.keys(P).filter(x => want[x]), saved = await Promise.all(keys.map(x => dkCGet(P[x]))), pmSaved = syms.length ? await dkCGet(pmPath) : null;
@@ -3102,9 +3102,9 @@ function dkSummary(b) {                    /* 4-Dec-2026: one card with the main
   let base = b[b.length - 2]; if (L.live && g) { const t = dstr(g.update_time + IST), pv = b.filter(x => dstr(x.time) < t); base = pv[pv.length - 1] || base; }
   if (base) { const P = pivots(base.h, base.l, base.c), lv = [['S3', P.S3], ['S2', P.S2], ['S1', P.S1], ['Pivot', P.P], ['R1', P.R1], ['R2', P.R2], ['R3', P.R3]], up = lv.find(x => x[1] > price), dn = [...lv].reverse().find(x => x[1] < price);
     pts.push(`Price ${nf(price)} is ${price >= P.P ? 'above' : 'below'} the daily pivot ${nf(P.P)}${dn ? ` · support ${dn[0]} ${nf(dn[1])}` : ''}${up ? ` · resistance ${up[0]} ${nf(up[1])}` : ''}.`); }
-  const PR = s.parity, I = s.intl, inr = (L.quotes['FX:USDINR'] || {}).lp, sp = PR && (L.quotes[PR.sym] || {}).lp;
+  const PR = s.parity, I = s.intl, inr = (L.quotes['FX_IDC:USDINR'] || {}).lp, sp = PR && (L.quotes[PR.sym] || {}).lp;
   if (PR && I && sp && inr && g) { const dP = dkDuty(k), f = PR.conv * (PR.purity || 1);
-    const land = sp * inr * f * (1 + dP / 100), pL = (price / land - 1) * 100, M = dkByDay(DK.fut), SP = dkByDay(DK.intl), R = dkByDay(DK.peers['FX:USDINR']);
+    const land = sp * inr * f * (1 + dP / 100), pL = (price / land - 1) * 100, M = dkByDay(DK.fut), SP = dkByDay(DK.intl), R = dkByDay(DK.peers['FX_IDC:USDINR']);
     const st = dkSt(Object.keys(M).sort().slice(-90).map(d => SP[d] && R[d] ? (M[d] / (SP[d] * R[d] * f * (1 + dP / 100)) - 1) * 100 : null)), z = dkZ(pL, st);
     pts.push(`MCX vs import cost: ${pc(pL)}${st ? ` (normal ${pc(st.avg)})` : ''} – ${!st ? 'history still loading' : z != null && z >= DK.par.band ? '<b class="dn">MCX rich</b> (see Opportunities)' : z != null && z <= -DK.par.band ? '<b class="up">MCX cheap</b> (see Opportunities)' : 'in its usual range'}.`); }
   const y = b.filter(x => x.time >= b[b.length - 1].time - 365 * 86400), hi = Math.max(...y.map(x => x.h)), lo = Math.min(...y.map(x => x.l));
@@ -3484,7 +3484,7 @@ function dkOpp() {
   /* 1 cash vs futures */
   if (cv.length && PR && (k === 'GOLD' || k === 'SILVER')) {
     const ib = null;      /* 5-Dec-2026 (user): IBJA dropped - spot = landed spot only */
-    const sp0 = (L.quotes[PR.sym] || {}).lp, inr = (L.quotes['FX:USDINR'] || {}).lp, dP = dkDuty(k);
+    const sp0 = (L.quotes[PR.sym] || {}).lp, inr = (L.quotes['FX_IDC:USDINR'] || {}).lp, dP = dkDuty(k);
     let spot = null, src = '';
     if (ib) { const v = parseFloat(String(ib.val).replace(/,/g, '')); spot = k === 'GOLD' ? v * 0.995 / 0.999 : v; src = `IBJA 999 ₹${nf(v)} (${fmtDate(ib.d)}${ib.text ? ', ' + esc(ib.text) : ''})${k === 'GOLD' ? ' → 995 basis' : ''}`; }
     else if (sp0 && inr) { spot = sp0 * inr * PR.conv * (PR.purity || 1) * (1 + dP / 100); src = `landed spot = world spot × USDINR + ${nf(dP, 1, 'en-US')}% import duty`; }
@@ -3603,14 +3603,14 @@ const dkSymRows = sym => (DK.peers[sym] || []).map(b => [dstr(b.time), b.c]);
 const dkLiveP = sym => { const q = ((DK.L && DK.L.quotes) || {})[sym]; if (q && q.lp) return q.lp; const b = DK.peers[sym]; return b && b.length ? b[b.length - 1].c : null; };
 const dkMoz = (v, d = 2) => v == null ? '—' : nf(v / 1e6, d, 'en-US');
 function dkPmPrem() {                        /* daily premium history: India (MCX near vs spot) and Shanghai (SHFE busiest vs spot), % */
-  const g = DK.ck === 'GOLD', spot = dkAsof(dkSymRows(g ? 'TVC:GOLD' : 'TVC:SILVER')), inr = dkAsof(dkSymRows('FX:USDINR')), cny = dkAsof(dkSymRows('FX_IDC:USDCNY'));
+  const g = DK.ck === 'GOLD', spot = dkAsof(dkSymRows(g ? 'TVC:GOLD' : 'TVC:SILVER')), inr = dkAsof(dkSymRows('FX_IDC:USDINR')), cny = dkAsof(dkSymRows('FX_IDC:USDCNY'));
   const usdIn = (p, fx) => g ? p / 10 * OZ_G / fx : p / OZ_KG / fx, usdCn = (p, fx) => g ? p * OZ_G / fx : p / OZ_KG / fx;
   const ind = [], chn = [], lim = new Date(Date.now() - 400 * 864e5).toISOString().slice(0, 10);
   (DK.fut || []).forEach(b => { const d = dstr(b.time); if (d < lim) return; const fx = inr(d), sp = spot(d); if (fx && sp) ind.push([d, (usdIn(b.c, fx) / sp - 1) * 100, usdIn(b.c, fx)]); });
   ((DK.stk && DK.stk.shpx) || []).forEach(([d, p]) => { const fx = cny(d), sp = spot(d); if (fx && sp) chn.push([d, (usdCn(p, fx) / sp - 1) * 100, usdCn(p, fx)]); });
   const avg = (a, n) => { const x = a.slice(-n); return x.length ? x.reduce((s, r) => s + r[1], 0) / x.length : null; };
   /* live India figure: MCX now, spot now, USDINR now */
-  const L = DK.L, f = L && L.fut && L.fut[S[DK.ck].root], sp = dkLiveP(g ? 'TVC:GOLD' : 'TVC:SILVER'), fx = dkLiveP('FX:USDINR');
+  const L = DK.L, f = L && L.fut && L.fut[S[DK.ck].root], sp = dkLiveP(g ? 'TVC:GOLD' : 'TVC:SILVER'), fx = dkLiveP('FX_IDC:USDINR');
   const indNow = f && f.close && sp && fx ? [(usdIn(f.close, fx) / sp - 1) * 100, usdIn(f.close, fx)] : ind.length ? [ind[ind.length - 1][1], ind[ind.length - 1][2]] : null;
   return { g, ind, chn, indNow, ind30: avg(ind, 22), chn30: avg(chn, 22), spot: sp, usdIn, usdCn };
 }
@@ -3882,13 +3882,13 @@ function dkDuty(k) {
 function dkParDesk() {
   const k = DK.ck, s = S[k], L = DK.L, g = dkG(), PR = s.parity, I = s.intl;
   if (!PR || !I || !g) return `<div class="dkg3">${dkTodo('Parity', 'No international link for this commodity.', 'Parity needs an international price (e.g. CBOT / ICE) and a conversion.')}</div>`;
-  const inr = (L.quotes['FX:USDINR'] || {}).lp, sp = (L.quotes[PR.sym] || {}).lp, m = g.close, f = PR.conv * (PR.purity || 1);
+  const inr = (L.quotes['FX_IDC:USDINR'] || {}).lp, sp = (L.quotes[PR.sym] || {}).lp, m = g.close, f = PR.conv * (PR.purity || 1);
   const dutyP = dkDuty(k), duty = dutyP / 100;
   const fut = I.fut && I.fut !== I.sym ? I.fut : null, fq = fut ? (L.quotes[fut] || {}).lp : null, fk = k === 'COPPER' ? DK_LB_T : 1;   /* COMEX copper $/lb -> $/t */
   const iDec = I.dec == null ? 2 : I.dec, u = I.unit;
   if (!inr || !sp) return dkWait;
   /* daily history for the 60-day normal */
-  const M = dkByDay(DK.fut), SP = dkByDay(DK.intl), R = dkByDay(DK.peers['FX:USDINR']), F = fut ? dkByDay(DK.peers[fut]) : {};
+  const M = dkByDay(DK.fut), SP = dkByDay(DK.intl), R = dkByDay(DK.peers['FX_IDC:USDINR']), F = fut ? dkByDay(DK.peers[fut]) : {};
   const days = Object.keys(M).sort().slice(-90);
   const histLand = days.map(d => SP[d] && R[d] ? (M[d] / (SP[d] * R[d] * f * (1 + duty)) - 1) * 100 : null).filter(x => x != null);
   const histCmx = fut ? days.map(d => F[d] && R[d] ? (M[d] / (F[d] * fk * R[d] * f * (1 + duty)) - 1) * 100 : null).filter(x => x != null) : [];
@@ -4334,15 +4334,15 @@ const DK_OIL_MK = [   /* name, symbol, unit, to $/t (v, usdinr, usdmyr) */
 const dkCm = sym => { const m = {}; (DK.peers[sym] || []).forEach(b => { m[dstr(b.time)] = b.c; }); return m; };
 const dkLp = sym => { const q = DK.L && DK.L.quotes ? DK.L.quotes[sym] : null, b = DK.peers[sym]; return q && q.lp != null ? q.lp : b && b.length ? b[b.length - 1].c : null; };
 function dkOilSpread(name, a, b, fa, fb, unit, readHi, readLo) {     /* a - b on common days, last 1 year: now, avg, high, low, place */
-  const A = dkCm(a), B = dkCm(b), FX = dkCm('FX:USDINR'), MY = dkCm('FX_IDC:USDMYR');
-  const days = Object.keys(A).filter(d => B[d] != null).sort().slice(-260), ser = days.map(d => { const x = fa(A[d], FX[d] || dkLp('FX:USDINR'), MY[d] || dkLp('FX_IDC:USDMYR')), y = fb(B[d], FX[d] || dkLp('FX:USDINR'), MY[d] || dkLp('FX_IDC:USDMYR')); return x != null && y != null ? x - y : null; }).filter(v => v != null);
+  const A = dkCm(a), B = dkCm(b), FX = dkCm('FX_IDC:USDINR'), MY = dkCm('FX_IDC:USDMYR');
+  const days = Object.keys(A).filter(d => B[d] != null).sort().slice(-260), ser = days.map(d => { const x = fa(A[d], FX[d] || dkLp('FX_IDC:USDINR'), MY[d] || dkLp('FX_IDC:USDMYR')), y = fb(B[d], FX[d] || dkLp('FX_IDC:USDINR'), MY[d] || dkLp('FX_IDC:USDMYR')); return x != null && y != null ? x - y : null; }).filter(v => v != null);
   if (ser.length < 20) return `<tr><td>${name}</td><td class="n na" colspan="5">history loading…</td></tr>`;
   const now = ser[ser.length - 1], hi = Math.max(...ser), lo = Math.min(...ser), avg = ser.reduce((s, v) => s + v, 0) / ser.length, pl = hi > lo ? (now - lo) / (hi - lo) * 100 : 50;
   const rd = pl >= 75 ? readHi : pl <= 25 ? readLo : ['near its normal', 'na'];
   return `<tr><td>${name}<div class="dkm" style="font-size:10px">${unit}</div></td><td class="n"><b>${nf(now, 0, 'en-US')}</b></td><td class="n">${nf(avg, 0, 'en-US')}</td><td class="n">${nf(lo, 0, 'en-US')} – ${nf(hi, 0, 'en-US')}</td><td class="n">${pl.toFixed(0)}%</td><td class="${rd[1]}" style="white-space:normal">${rd[0]}</td></tr>${''}<tr><td colspan="6" style="padding:0 0 6px">${dkSpark(ser.slice(-120), 520, 30).replace('<svg ', '<svg style="width:100%" preserveAspectRatio="none" ')}</td></tr>`;
 }
 function dkOil() {
-  const X = DK.oilx, r = dkLp('FX:USDINR'), m = dkLp('FX_IDC:USDMYR'), k = DK.ck;
+  const X = DK.oilx, r = dkLp('FX_IDC:USDINR'), m = dkLp('FX_IDC:USDMYR'), k = DK.ck;
   if (!DK.peers['MYX:FCPO1!'] && !DK.peers['CBOT:ZL1!']) return `<div class="dkg3">${dkC('Edible oil drivers', '', dkWait)}</div>`;
   /* 1 price board + cheapest */
   const rows = DK_OIL_MK.map(([n, sym, u, f]) => { const v = dkLp(sym); return { n, sym, u, v, t: v == null ? null : f(v, r, m), b: DK.peers[sym] }; });
@@ -4372,7 +4372,7 @@ function dkOil() {
   const corrC = dkC('Moves together · 60-day link', 'daily changes · +1 = same way', CS.length > 2 ? `<div style="overflow-x:auto"><table><thead><tr><th></th>${CS.map(x => `<th class="n" style="font-size:10px">${x[0]}</th>`).join('')}</tr></thead><tbody>${CS.map((x, i) => `<tr><td style="white-space:nowrap">${x[0]}</td>${CS.map((y, j2) => i === j2 ? '<td class="n na">1</td>' : cc(cr(i, j2))).join('')}</tr>`).join('')}</tbody></table></div>
     <div class="dkm" style="margin-top:6px">Palm with Brent = biodiesel link (mandates). Palm with USDMYR is usually negative: weaker ringgit → higher Bursa price in MYR.</div>` : '<div class="dkm">Prices loading…</div>');
   /* 5 currencies */
-  const FXL = [['USDMYR', 'FX_IDC:USDMYR', 'ringgit', 'Malaysia'], ['USDIDR', 'FX_IDC:USDIDR', 'rupiah', 'Indonesia'], ['USDINR', 'FX:USDINR', 'rupee', 'India']];
+  const FXL = [['USDMYR', 'FX_IDC:USDMYR', 'ringgit', 'Malaysia'], ['USDIDR', 'FX_IDC:USDIDR', 'rupiah', 'Indonesia'], ['USDINR', 'FX_IDC:USDINR', 'rupee', 'India']];
   const fxc = dkC('Currency factor', 'live · daily bars', `<table><thead><tr><th>Pair</th><th class="n">Last</th><th class="n">1 week</th><th class="n">1 month</th><th>Read</th></tr></thead><tbody>${FXL.map(([n, sym, cu, co]) => { const b = DK.peers[sym], c1 = dkChg(b, 30);
       return `<tr><td>${n}</td><td class="n">${nf(dkLp(sym), sym === 'FX_IDC:USDIDR' ? 0 : 3, 'en-US')}</td>${cell(dkChg(b, 7))}${cell(c1)}<td style="white-space:normal">${c1 == null ? '' : c1 > 0.7 ? `${cu} weaker – ${co === 'India' ? 'imports cost more in ₹ (supports Indian prices)' : co + ' palm cheaper in $ (more exports; supports local price)'}` : c1 < -0.7 ? `${cu} stronger – ${co === 'India' ? 'imports cheaper in ₹' : co + ' palm dearer in $ (pressure on local price)'}` : 'steady'}</td></tr>`; }).join('')}</tbody></table>`);
   /* 6 landed cost India */
