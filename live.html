@@ -356,7 +356,12 @@ body.client #tabs a.dknew { display: none !important; }
 .dkc.snw { max-width: 1000px; } .dkc.snw .bd { max-height: none; } .snr { padding: 9px 0; border-bottom: 1px solid var(--dgr); } .snr:last-of-type { border-bottom: 0; }
 .snr a { color: var(--dtx); font-weight: 700; font-size: 14px; line-height: 1.38; text-decoration: none; } .snr a:hover { color: var(--dgo); text-decoration: underline; }
 .snr small { display: block; margin-top: 3px; font-size: 11px; color: var(--dmu); } .snr small b { color: var(--dgo); font-weight: 700; }
-.snr p { margin: 4px 0 0; font-size: 12.5px; line-height: 1.5; color: var(--dtx); opacity: .85; } #dkSnMore { margin-top: 10px; }
+.snr p { margin: 4px 0 0; font-size: 12.5px; line-height: 1.5; color: var(--dtx); opacity: .85; } #dkSnMore, #dkSinMore { margin-top: 10px; }
+.sing { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); gap: 12px; align-items: start; max-width: 1500px; } .sing .dkc .bd { max-height: none; }
+@media (max-width: 1000px) { .sing { grid-template-columns: minmax(0, 1fr); } }
+.sintb tr.sinr { cursor: pointer; } .sintb tr.sinr:hover td { background: var(--din); } .sintb td.sins { font-size: 11px; color: var(--dmu); white-space: normal; }
+.sintb { width: 100%; } .sintb td:nth-child(2) { white-space: normal; } .sinsm { white-space: normal; overflow-wrap: anywhere; display: none; font-size: 10.5px; color: var(--dmu); line-height: 1.35; margin-top: 2px; } @media (max-width: 600px) { .sintb th:nth-child(4), .sintb td.sins { display: none; } .sinsm { display: block; } } .sintb td b { font-size: 13px; } .sintb td.n, .sintb th.n { text-align: center; } .sinb { font-size: 11.5px; display: inline-block; min-width: 22px; text-align: center; border-radius: 10px; padding: 1px 7px; font-weight: 800; border: 1px solid var(--dbd); } .sinb.hi { background: var(--dgo); color: #10131c; border-color: var(--dgo); }
+.sinn { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; } .sinn button { background: var(--din); border: 1px solid var(--dbd); color: var(--dtx); border-radius: 10px; padding: 1px 8px; font: inherit; font-size: 10.5px; font-weight: 700; cursor: pointer; } .sinn button:hover { border-color: var(--dgo); color: var(--dgo); }
 @media (max-width: 700px) { .dkhp { margin-left: 0; text-align: left; } .dkhp b { font-size: 26px; } .dkg3 { grid-template-columns: 1fr; } .dkch.big { height: 300px; } }
 /* My profile & plan */
 .mywrap { position: fixed; inset: 0; z-index: 60; background: rgba(15,20,50,.5); display: flex; align-items: flex-start; justify-content: center; padding: 40px 16px; overflow-y: auto; }
@@ -2776,10 +2781,10 @@ function dkRender() {
   const agG = GL ? ((GL.find(x => x[1].includes(LK || DK.ck)) || [lastG])[0]) : null, agGs = agG ? GL.map(([n, l]) => [n, ks.filter(k => l.includes(k) || (n === lastG && !GL.some(x => x[1].includes(k))))]).filter(x => x[1].length) : [];
   const ks2 = agG ? ((agGs.find(x => x[0] === agG) || agGs[0] || [0, []])[1]) : ks;
   if (!tabs.some(t => t[0] === DK.tab)) DK.tab = 'ov';
-  el.innerHTML = `<div class="dktop"><div>${DK.snw ? `<h2>Stock news <em>· India</em></h2><div class="st" id="dkSnStat">${dkSnStat()}</div>` : `<h2>${esc(CFG[LK || DK.ck].tab)} <em>· Desk view</em></h2><div class="st" id="dkStat">${LK ? 'not in your plan' : dkStat()}</div>`}</div>
+  el.innerHTML = `<div class="dktop"><div>${DK.snw ? `<h2>${DK.snm === 'sin' ? 'Stocks in news <em>· today</em>' : 'Stock news <em>· India</em>'}</h2><div class="st" id="dkSnStat">${dkSnStat()}</div>` : `<h2>${esc(CFG[LK || DK.ck].tab)} <em>· Desk view</em></h2><div class="st" id="dkStat">${LK ? 'not in your plan' : dkStat()}</div>`}</div>
       <div style="display:flex;gap:6px;flex-wrap:wrap">${DESK_MAIN ? '<button class="dkbtn" data-dk="spot">NCDEX Spot (all)</button>' : ''}<button class="dkbtn" data-dk="theme">◐ ${DK.th === 'dark' ? 'Light' : 'Dark'}</button></div></div>
     <div class="dkgrp"><button class="dkbtn${DK.grp === 'ME' ? ' on' : ''}" data-grp="ME">Metals &amp; energy</button><button class="dkbtn${DK.grp === 'AG' ? ' on' : ''}" data-grp="AG">Agri</button><button class="dkbtn${DK.grp === 'IX' ? ' on' : ''}" data-grp="IX">Index</button></div>
-    ${agG ? `<div class="dkgchips">${agGs.map(([n, l]) => `<button data-agg="${esc(n)}" class="${n === agG && !DK.snw ? 'on' : ''}">${esc(n)}<em>${l.length}</em></button>`).join('')}${DK.grp === 'IX' ? `<button data-snw="1" class="${DK.snw ? 'on' : ''}">📰 News</button>` : ''}</div>` : ''}
+    ${agG ? `<div class="dkgchips">${agGs.map(([n, l]) => `<button data-agg="${esc(n)}" class="${n === agG && !DK.snw ? 'on' : ''}">${esc(n)}<em>${l.length}</em></button>`).join('')}${DK.grp === 'IX' ? `<button data-snw="news" class="${DK.snw && DK.snm !== 'sin' ? 'on' : ''}">📰 News</button><button data-snw="sin" class="${DK.snw && DK.snm === 'sin' ? 'on' : ''}">🗞 Stocks in news</button>` : ''}</div>` : ''}
     <div class="dkchips"${DK.snw ? ' style="display:none"' : ''}>${ks2.map(k => locked(k) ? `<button class="dkchip lk${k === LK ? ' on' : ''}" data-lk="${k}" title="Not in your plan"><i>${esc(dkSym(k))}</i>${esc(CFG[k].tab)} 🔒</button>`
       : `<button class="dkchip${k === DK.ck && !LK ? ' on' : ''}" data-ck="${k}"><i>${esc(dkSym(k))}</i>${esc(CFG[k].tab)}${k === DK.ck && g ? ` <em class="${cls(g.change)}" style="font-style:normal">${pc(g.change)}</em>` : ''}</button>`).join('')}</div>
     ${LK || DK.snw ? '' : `<nav class="dknav">${tabs.map(([t, n]) => `<a data-dt="${t}" class="${t === DK.tab ? 'on' : ''}">${n}</a>`).join('')}</nav>`}
@@ -2802,7 +2807,8 @@ function dkRender() {
   el.querySelectorAll('[data-lk]').forEach(b => b.onclick = () => { DK.lockK = b.dataset.lk; addr(DK.lockK); dkRender(); });
   el.querySelectorAll('[data-dt]').forEach(a => a.onclick = () => { DK.tab = a.dataset.dt; dkRender(); });
   /* 30-Dec-2026 (user): Index group "News" button = stock news (dkSnews) */
-  const snb = el.querySelector('[data-snw]'); if (snb) snb.onclick = () => { DK.snw = true; dkRender(); if (!DK.sn) dkSnLoad(); };
+  el.querySelectorAll('[data-snw]').forEach(b => b.onclick = () => { DK.snw = true; DK.snm = b.dataset.snw; dkRender();
+    if (DK.snm === 'sin') { if (!DK.sin || DK.sin.__error || Date.now() - (DK.sinAt || 0) > 5 * 60e3) dkSinLoad(); } else if (!DK.sn) dkSnLoad(); });      /* 30-Dec-2026: + Stocks in news */
   if (DK.snw) { dkSnWire(); dkAfter(); return; }
   if (DK.L && !LK) dkAfter();
 }
@@ -2811,17 +2817,21 @@ function dkRender() {
    the full story opens on the news site. Method notes are in the back panel How it works. */
 function dkSnLocked() { const ix = Object.keys(S).filter(k => CFG[k] && dkIsIX(k)); return !ix.length || ix.every(k => locked(k)); }
 function dkSnStat() {
+  if (DK.snm === 'sin') { const N = DK.sin; if (DK.sinBusy) return '<i style="background:#f59e0b"></i>getting today\'s stories…'; if (!N || N.__error) return 'today\'s stocks in news';
+    const since = new Date(N.since * 1000).toLocaleString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
+    return `<i></i>${N.items.length} stories from ${N.platforms} platforms since ${since} · checked ${new Date(DK.sinAt || Date.now()).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' })} · new stories every 10 min`; }
   if (DK.snBusy) return '<i style="background:#f59e0b"></i>getting the news…';
   const N = DK.sn; if (!N || N.__error) return 'last 15 days · trusted news sites';
   return `<i></i>${N.q ? 'News for “' + esc(N.q) + '”' : 'Latest stock news'} · last ${N.days || 15} days · checked ${new Date(DK.snAt || Date.now()).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' })} · new stories every 15 min`;
 }
 function dkSnews() {
   if (dkSnLocked()) return `<div class="dkc dklock"><div class="bd"><div class="big2">🔒</div><h2>Stock news is not in your plan</h2><p>Stock news comes with the Index group. To add it, please contact your relationship manager.</p><p>${CONTACT}</p></div></div>`;
+  if (DK.snm === 'sin') return dkSinView();
   const N = DK.sn, ok = N && !N.__error, srcs = ok ? (N.sources || []) : [];
-  if (!srcs.some(x => x[0] === DK.snSrc)) DK.snSrc = 'all';
+  DK.snSrc = 'all';
   const bar = `<div class="snbar"><input class="dkq" id="dkSnQ" placeholder="Search a stock – e.g. Reliance, Hindalco" value="${esc(DK.snQ || '')}" maxlength="60" enterkeyhint="search">
     <button class="dkbtn on" id="dkSnGo">Search</button>${DK.snQ ? '<button class="dkbtn" id="dkSnAll">Latest news</button>' : ''}
-    <select class="dkq" id="dkSnSrc"><option value="all">All sources${ok ? ' (' + N.items.length + ')' : ''}</option>${srcs.map(([n, c]) => `<option value="${esc(n)}"${n === DK.snSrc ? ' selected' : ''}>${esc(n)} (${c})</option>`).join('')}</select></div>`;
+    </div>`;      /* 30-Dec-2026 (user): the "All sources" box is removed */
   if (!N) return bar + dkWait;
   if (N.__error) return bar + dkC('Stock news', '', `<div class="dkm">News could not be loaded (${esc(String(N.__error).replace(/^NOT_IN_PLAN.*/, 'not in your plan'))}). Please try again in a minute.</div>`, 'snw');
   const list = N.items.filter(x => DK.snSrc === 'all' || x.source === DK.snSrc), show = list.slice(0, DK.snN || 40);
@@ -2830,6 +2840,24 @@ function dkSnews() {
   const more = list.length > show.length ? `<button class="dkbtn noshot" id="dkSnMore">Show more (${list.length - show.length} more)</button>` : '';
   const none = `<div class="dkm">${esc(N.error || 'No news for this choice.')}${N.q ? ' Try the company name in another way (for example “Tata Steel” or “HDFC Bank”).' : ''}</div>`;
   return bar + dkC((N.q ? 'News · ' + esc(N.q) : 'Latest stock news') + ' · ' + list.length, 'last 15 days · newest first', (rows || none) + more, 'snw');
+}
+/* 30-Dec-2026 (user): "Stocks in news" = today's morning stories (stocks to watch / in focus / to buy ...) from many platforms since the
+   last market close, and the stocks those headlines name, counted by platform. Click a stock = its News search. */
+function dkSinView() {
+  const N = DK.sin; if (!N) return dkWait;
+  if (N.__error) return dkC('Stocks in news', '', `<div class="dkm">Could not be loaded (${esc(String(N.__error).replace(/^NOT_IN_PLAN.*/, 'not in your plan'))}). Please try again in a minute.</div>`, 'sinw');
+  const st = N.stocks || [], it = N.items || [], show = it.slice(0, DK.sinN || 30), day = t => new Date(t * 1000).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
+  const tbl = st.length ? `<table class="sintb"><thead><tr><th class="n">#</th><th>Stock</th><th class="n">Platforms</th></tr></thead><tbody>${st.map((x, i) => `<tr class="sinr" data-sinq="${esc(x.name)}" title="Named by ${x.n} platform${x.n > 1 ? 's' : ''} today - click for its news"><td class="n">${i + 1}</td><td><b>${esc(x.name)}</b></td><td class="n"><span class="sinb${x.n > 2 ? ' hi' : ''}">${x.n}</span></td></tr>`).join('')}</tbody></table>`
+    : '<div class="dkm">No stock names in today\'s headlines yet.</div>';
+  const rows = show.map(x => `<div class="snr"><a href="${esc(x.link)}" target="_blank" rel="noopener">${esc(x.title)}</a><small><b>${esc(x.source)}</b> · ${ago(x.ts)} · ${day(x.ts)}</small>${x.desc ? `<p>${esc(x.desc)}</p>` : ''}${(x.names || []).length ? `<div class="sinn">${x.names.map(n => `<button data-sinq="${esc(n)}">${esc(n)}</button>`).join('')}</div>` : ''}</div>`).join('');
+  const more = it.length > show.length ? `<button class="dkbtn noshot" id="dkSinMore">Show more (${it.length - show.length} more)</button>` : '';
+  return `<div class="sing">${dkC('Stocks in news today · ' + st.length, 'named in today\'s headlines', tbl, 'sinw sint')}${dkC('Morning stories · ' + it.length, 'newest first', (rows || `<div class="dkm">${esc(N.error || 'No stories yet.')}</div>`) + more, 'sinw sinl')}</div>`;
+}
+async function dkSinLoad() {
+  const my = DK.sinSeq = (DK.sinSeq || 0) + 1; DK.sinBusy = true; DK.sinN = 30; dkSnDraw();
+  let r; try { r = await api('/api/snews?m=sin'); } catch (e) { r = { __error: String(e && e.message || e), items: [], stocks: [] }; }
+  if (my !== DK.sinSeq) return;
+  DK.sinBusy = false; DK.sin = r; DK.sinAt = Date.now(); dkSnDraw();
 }
 function dkSnDraw() { const b = $('dkBody'); if (!b || !DK.snw) return; const y = window.scrollY; b.innerHTML = dkSnews(); const st = $('dkSnStat'); if (st) st.innerHTML = dkSnStat(); dkSnWire(); dkCardBtns(); window.scrollTo(0, y); }
 function dkSnWire() {
@@ -2840,6 +2868,9 @@ function dkSnWire() {
   b('dkSnAll').onclick = () => { DK.snQ = ''; DK.snSrc = 'all'; dkSnLoad(); };
   b('dkSnSrc').onchange = e => { DK.snSrc = e.target.value; DK.snN = 40; dkSnDraw(); };
   b('dkSnMore').onclick = () => { DK.snN = (DK.snN || 40) + 40; dkSnDraw(); };
+  b('dkSinMore').onclick = () => { DK.sinN = (DK.sinN || 30) + 30; dkSnDraw(); };
+  /* Stocks in news: a stock name = open its News search */
+  document.querySelectorAll('#dkBody [data-sinq]').forEach(x => x.onclick = e => { e.preventDefault(); DK.snm = 'news'; DK.snQ = x.dataset.sinq; DK.snSrc = 'all'; dkRender(); dkSnLoad(); window.scrollTo(0, 0); });
 }
 async function dkSnLoad() {
   const q = DK.snQ || '', key = q.toLowerCase(), C = DK.snC || (DK.snC = {}), h = C[key]; DK.snN = 40;
@@ -4813,7 +4844,8 @@ function dkShotName(card) {
     : h ? h.textContent.replace(/\s+/g, ' ').trim() : (card.querySelector('h2, b') || { textContent: 'Desk' }).textContent.replace(/\s+/g, ' ').trim().slice(0, 50);
   if (DK.tab === 'gd') { const all = card.classList.contains('gdw'); return { com: 'Guar', tab: '', box: all ? 'Dashboard' : box, gd: 1, title: all ? 'Guar Dashboard' : /^Guar/.test(box) ? box : 'Guar ' + box }; }
   if (DK.tab === 'op') { const all = card.classList.contains('gdw'); return { com: 'Edible oil', tab: '', box: all ? 'Import parity' : box, gd: 1, title: all ? 'Edible Oil Import Parity' : box }; }
-  if (card.classList.contains('snw')) return { com: 'Stock news', tab: '', box: DK.sn && DK.sn.q ? DK.sn.q : 'Latest', sn: 1 };      /* 30-Dec-2026: first 15 stories in the picture */
+  if (card.classList.contains('snw')) return { com: 'Stock news', tab: '', box: DK.sn && DK.sn.q ? DK.sn.q : 'Latest', sn: 1 };
+  if (card.classList.contains('sinw')) return { com: 'Stocks in news', tab: '', box: card.classList.contains('sint') ? 'Today' : 'Morning stories', sn: 1 };      /* 30-Dec-2026: first 15 stories in the picture */
   if (card.classList.contains('bsc')) { const nm = (CFG[DK.ck] && CFG[DK.ck].tab) || DK.ck; return { com: nm, tab: '', box: box.replace(/ · /g, ' '), bs: /^Basis/.test(box) ? `${nm} basis (${box.split(' · ').pop()})` : /^Ratios/.test(box) ? nm + ' ratios' : box.replace(/^Ratio · /, '') + ' ratio' }; }      /* one title, date only */
   return { com: (CFG[DK.ck] && CFG[DK.ck].tab) || DK.ck, tab: tb + (sub ? ' › ' + sub : ''), box };
 }
@@ -4829,7 +4861,7 @@ async function dkCardCanvas(card) {
     ignoreElements: el => el.classList && (el.classList.contains('dkx') || el.classList.contains('noshot') || el.classList.contains('dkctl') || el.classList.contains('dkseg') || el.classList.contains('dkzm')),
     onclone: doc => { const ck = doc.querySelector('[data-kshot]'); if (ck) Object.assign(ck.style, { width: wide + 'px', maxWidth: 'none', height: 'auto', minHeight: '0', alignSelf: 'start', gridColumn: 'auto' });
       if (n.bs && ck) { const h = ck.querySelector(':scope > h4'); if (h) h.style.display = 'none'; }
-      if (n.sn && ck) { ck.querySelectorAll('.snr').forEach((r, i) => { if (i >= 15) r.remove(); }); const h = ck.querySelector(':scope > h4'); if (h) h.style.display = 'none'; }
+      if (n.sn && ck) { ck.querySelectorAll('.snr').forEach((r, i) => { if (i >= 15) r.remove(); }); ck.querySelectorAll('tr.sinr').forEach((r, i) => { if (i >= 25) r.remove(); }); const h = ck.querySelector(':scope > h4'); if (h) h.style.display = 'none'; }
       if (n.gd && ck) { ck.classList.add('gshot'); const dv = doc.getElementById('deskView'); if (dv) dv.classList.add('lt'); }
       doc.querySelectorAll('.dkc span.dkm').forEach(s => { if (/mouse wheel/.test(s.textContent)) s.remove(); });
       const st = doc.createElement('style'); st.textContent = '.dkc .bd{max-height:none!important;overflow:visible!important} .dkc{border-radius:0!important}'; doc.head.appendChild(st);
