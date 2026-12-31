@@ -2820,8 +2820,8 @@ function dkRender() {
    the full story opens on the news site. Method notes are in the back panel How it works. */
 /* 31-Dec-2026 (user): news impact - which commodity, sector and stocks a headline may move. Built-in word rules only (no AI, no PC).
    niOf(title, desc) -> { c: [[name, dir]], s: [[sector, dir]], k: [[stock, dir]] }, dir = 1 up, -1 down, 0 not clear. Method notes: back panel How it works. */
-const NI_UP = /\b(jump(s|ed)?|surg(e|es|ed)|soar(s|ed)?|ris(e|es|ing)|rose|rall(y|ies|ied)|gain(s|ed)?|climb(s|ed)?|rebound(s|ed)?|recover(s|ed|y)?|spike(s|d)?|zoom(s|ed)?|record high|\d+-(year|month|week) high|all-time high|fresh high|upgrade(s|d)?|beat(s)? (estimates|expectations|street)|tops? estimates|win(s)?|won|bag(s|ged)?|secure(s|d)?|bullish|strong|robust|boost(s|ed)?|approv(es|ed|al)|allows?|support(s|ed)?|clears?|buyback|bonus issue|order(s)? (worth|from|of)|bags? order|new order|wins? order|price hike|hikes? prices|record (profit|revenue|sales|output)|profit (rises|jumps|up|surges|grows)|loss narrows|turns profitable|above normal|surplus|higher|demand rises|stake buy|acquires?|expansion|eas(e|es|ing) curbs|lifts? ban|cut in (gst|duty|tax)|duty cut|tax cut|rate cut|cuts? (repo|rates?|interest))\b/i;
-const NI_DN = /\b(fall(s|ing)?|fell|drop(s|ped)?|slump(s|ed)?|plung(e|es|ed)|tank(s|ed)?|crash(es|ed)?|slid(e|es)?|declin(e|es|ed)|dip(s|ped)?|sink(s)?|sank|tumbl(e|es|ed)|slip(s|ped)?|lower|weak(er|ens|ness)?|downgrade(s|d)?|miss(es|ed)? (estimates|expectations)|net loss|loss widens|profit (falls|drops|declines|slumps|down)|probe|raid(s|ed)?|penalty|fined|ban(s|ned)?|bearish|cuts? (target|rating|forecast|guidance)|resign(s|ed)?|default(s|ed)?|fraud|strike|shutdown|halt(s|ed)?|recall(s|ed)?|deficit|deficient|below normal|drought|sell-?off|record low|\d+-(year|month|week) low|all-time low|52-week low|curbs?|tariffs?|duty hike|rate hike|hikes? (repo|rates?|interest)|glut|oversupply|delay(s|ed)?|disrupt(s|ed|ion)|outage|fire at|blast)\b/gi;
+const NI_UP = /\b(jump(s|ed)?|surg(e|es|ed)|soar(s|ed)?|ris(e|es|ing)|rose|rall(y|ies|ied)|gain(s|ed)?|climb(s|ed)?|rebound(s|ed)?|recover(s|ed|y)?|spike(s|d)?|zoom(s|ed)?|record high|\d+-(year|month|week) high|all-time high|fresh high|upgrade(s|d)?|beat(s)? (estimates|expectations|street)|tops? estimates|win(s)?|won|bag(s|ged)?|secure(s|d)?|bullish|strong|robust|up \d+(\.\d+)?%|shines?|outperform(s|ed)?|lead(s)? gains|high notes|top gainers?|boost(s|ed)?|approv(es|ed|al)|allows?|support(s|ed)?|clears?|buyback|bonus issue|order(s)? (worth|from|of)|bags? order|new order|wins? order|price hike|hikes? prices|record (profit|revenue|sales|output)|profit (rises|jumps|up|surges|grows)|loss narrows|turns profitable|above normal|surplus|higher|demand rises|stake buy|acquires?|expansion|eas(e|es|ing) curbs|lifts? ban|cut in (gst|duty|tax)|duty cut|tax cut|rate cut|cuts? (repo|rates?|interest))\b/i;
+const NI_DN = /\b(fall(s|ing)?|fell|drop(s|ped)?|slump(s|ed)?|plung(e|es|ed)|tank(s|ed)?|crash(es|ed)?|slid(e|es)?|declin(e|es|ed)|dip(s|ped)?|sink(s)?|sank|tumbl(e|es|ed)|slip(s|ped)?|lower|weak(er|ens|ness)?|downgrade(s|d)?|miss(es|ed)? (estimates|expectations)|net loss|loss widens|profit (falls|drops|declines|slumps|down)|probe|raid(s|ed)?|penalty|fined|ban(s|ned)?|bearish|cuts? (target|rating|forecast|guidance)|resign(s|ed)?|default(s|ed)?|fraud|workers'? strike|on strike|shutdown|halt(s|ed)?|recall(s|ed)?|deficit|deficient|below normal|drought|sell-?off|record low|\d+-(year|month|week) low|all-time low|52-week low|curbs?|tariffs?|duty hike|rate hike|hikes? (repo|rates?|interest)|glut|oversupply|down (up to |by )?\d+|drags?|weighs?|laggards?|top losers?|delay(s|ed)?|disrupt(s|ed|ion)|outage|fire at|blast)\b/gi;
 const niDir = t => { const u = (t.match(new RegExp(NI_UP.source, 'gi')) || []).length, d = (t.match(NI_DN) || []).length; return u > d ? 1 : d > u ? -1 : 0; };
 /* commodity / macro themes: re = words, c = commodity shown, s / k = sectors / stocks with sign (+1 moves with the commodity, -1 against it) */
 const NI_TH = [
@@ -2871,6 +2871,11 @@ const NI_SEC = [
   { re: /\b(fii|fpi|foreign investors?) (inflows?|buying|buy|pour)/i, r: () => 1, s: [['Banks', 1], ['Broad market', 1]], k: [], c: [] },
   { re: /\b(gst (cut|rate cut|council|rationali[sz]ation))\b/i, s: [['Consumption', 1]], k: [], c: [] }
 ];
+/* sector words written in the headline ("auto stocks", "metals, FMCG shine", "NBFC stocks down") */
+const NI_SW = [[/\b(auto|automobile)s?\b/i, 'Auto'], [/\bmetals?\b/i, 'Metals'], [/\bfmcg\b/i, 'FMCG'], [/\bIT (stocks|shares|sector|index|majors?|services)\b|\btech stocks\b/, 'IT services'], [/\b(bank(s|ing)?|lenders)\b/i, 'Banks'], [/\bpsu banks?\b/i, 'PSU banks'],
+  [/\bpharma(ceuticals?)?\b/i, 'Pharma'], [/\b(realty|real estate)\b/i, 'Realty'], [/\bnbfcs?\b/i, 'NBFCs'], [/\bdefen[cs]e\b/i, 'Defence'], [/\bcapital markets?\b/i, 'Capital markets'], [/\b(power|energy) (stocks|shares|sector)\b/i, 'Power'],
+  [/\boil (and|&) gas\b/i, 'Oil & Gas'], [/\bcement\b/i, 'Cement'], [/\btelecom\b/i, 'Telecom'], [/\btextiles?\b/i, 'Textiles'], [/\bchemicals?\b/i, 'Chemicals'], [/\binfra(structure)?\b/i, 'Infrastructure'], [/\bpsu stocks\b/i, 'PSU stocks'],
+  [/\b(smallcaps?|small-caps?)\b/i, 'Smallcaps'], [/\b(midcaps?|mid-caps?)\b/i, 'Midcaps'], [/\b(sensex|nifty)\b/i, 'Broad market'], [/\bmedia\b/i, 'Media'], [/\bhealthcare|hospitals?\b/i, 'Hospitals'], [/\binsurance\b/i, 'Insurance']];
 /* listed companies: name in the headline -> stock + its sector. Short capital names (ITC, BEL ...) must be written in capitals. */
 const NI_CO = ('Reliance Industries,Reliance,RIL=Reliance|Oil & Gas;TCS,Tata Consultancy=TCS|IT services;Infosys|IT services;Wipro|IT services;HCLTech,HCL Tech,HCL Technologies=HCLTech|IT services;Tech Mahindra|IT services;LTIMindtree|IT services;^Persistent|IT services;Coforge|IT services;Mphasis|IT services;' +
   'HDFC Bank|Banks;ICICI Bank|Banks;SBI,State Bank of India=SBI|Banks;Axis Bank|Banks;Kotak Mahindra Bank,Kotak Bank=Kotak Mahindra Bank|Banks;IndusInd Bank|Banks;Bank of Baroda|Banks;Punjab National Bank,PNB=Punjab National Bank|Banks;Canara Bank|Banks;Union Bank|Banks;IDFC First Bank|Banks;Yes Bank|Banks;Federal Bank|Banks;Bandhan Bank|Banks;AU Small Finance Bank,AU Bank=AU Small Finance Bank|Banks;' +
@@ -2895,7 +2900,7 @@ const NI_CO = ('Reliance Industries,Reliance,RIL=Reliance|Oil & Gas;TCS,Tata Con
   'Balrampur Chini|Sugar;Triveni Engineering|Sugar;EID Parry|Sugar;Dhampur Sugar|Sugar;Praj Industries,Praj=Praj Industries|Distilleries;KRBL|Rice exporters;LT Foods|Rice exporters;' +
   'KPR Mill|Textiles;^Trident|Textiles;Vardhman Textiles|Textiles;Welspun Living|Textiles;Gokaldas Exports|Textiles;Avanti Feeds|Shrimp / seafood;' +
   'BSE|Capital markets;CDSL|Capital markets;MCX|Capital markets;Angel One|Capital markets;HDFC AMC|Capital markets;' +
-  'Zee Entertainment,Zee=Zee Entertainment|Media;Info Edge,Naukri=Info Edge|Internet;Tata Elxsi|IT services;Bajaj Housing Finance|NBFCs;Adani Energy|Power;Tata Chemicals|Chemicals;SRF|Chemicals;Deepak Nitrite|Chemicals')
+  'Zee Entertainment,Zee=Zee Entertainment|Media;HDFC=HDFC Bank|Banks;Motilal Oswal|Capital markets;HUDCO|NBFCs;HEG,HEG Advanced Materials=HEG|Graphite electrodes;Graphite India|Graphite electrodes;Olectra,Olectra Greentech=Olectra|Auto;Lenskart|Retail;Jio Platforms|Telecom;NSE|Capital markets;Suzlon Energy=Suzlon|Renewables;Info Edge,Naukri=Info Edge|Internet;Tata Elxsi|IT services;Bajaj Housing Finance|NBFCs;Adani Energy|Power;Tata Chemicals|Chemicals;SRF|Chemicals;Deepak Nitrite|Chemicals')
   .split(';').map(l => { const [a, sec] = l.split('|'), al = a.split(','), last = al[al.length - 1].split('='), disp = last[1] || al[0];
     const forms = al.map(x => x.split('=')[0].replace(/^\^/, '')), cs = al.map(x => /^\^/.test(x) || /^[A-Z&]{2,5}$/.test(x.split('=')[0]));
     return { n: disp.replace(/^\^/, ''), sec, forms, cs }; });
@@ -2910,7 +2915,7 @@ function niCoFind(t) {           /* companies named in a text (longest name firs
   return out.sort((a, b) => a.at - b.at);
 }
 /* the headline in parts ("X jumps as Y falls"): each name takes the up / down of its own part */
-const NI_CUT = /\s*(?:[:;|]|\s-\s|\s–\s|\s—\s|,\s(?=while|but)|\b(?:as|after|amid|while|but|despite|even as|on hopes of)\b)\s*/i;
+const NI_CUT = /\s*(?:[:;|!?]|\s-\s|\s–\s|\s—\s|,\s(?=while|but)|\b(?:as|after|amid|while|but|despite|even as|on hopes of)\b)\s*/i;
 function niParts(t) { const P = []; let at = 0; t.split(new RegExp(NI_CUT.source, 'gi')).forEach(s => { if (s == null) return; const i = t.indexOf(s, at); if (i < 0 || !s.trim()) return; P.push({ a: i, b: i + s.length, d: niDir(s) }); at = i + s.length; }); return P; }
 function niOf(title, desc) {
   const t = String(title || ''), P = niParts(t), d0 = niDir(t) || niDir(t + ' ' + String(desc || '')), C = [], S = [], K = [];
@@ -2923,6 +2928,7 @@ function niOf(title, desc) {
     h.s.forEach(([n, g]) => add(S, n, cd * g)); if (!one) h.k.forEach(([n, g]) => add(K, n, cd * g)); });
   NI_SEC.forEach(h => { const m = h.re.exec(rest); if (!m) return; const sd = h.r ? h.r(t) : dAt(m.index);
     h.s.forEach(([n, g]) => add(S, n, sd * g)); if (!one) h.k.forEach(([n, g]) => add(K, n, sd * g)); (h.c || []).forEach(([n, g]) => add(C, n, sd * g)); });
+  NI_SW.forEach(([re, n]) => { const m = re.exec(rest); if (m) add(S, n, dAt(m.index)); });
   return { c: C.slice(0, 3), s: S.slice(0, 4), k: K.slice(0, 6) };
 }
 /* one line under a story: commodities (gold edge), sectors, stocks (click = its News search); arrow = likely up / down */
