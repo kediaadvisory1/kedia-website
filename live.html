@@ -361,6 +361,9 @@ body.client #tabs a.dknew { display: none !important; }
 @media (max-width: 1000px) { .sing { grid-template-columns: minmax(0, 1fr); } }
 .sintb tr.sinr { cursor: pointer; } .sintb tr.sinr:hover td { background: var(--din); } .sintb td.sins { font-size: 11px; color: var(--dmu); white-space: normal; }
 .sintb { width: 100%; } .sintb td:nth-child(2) { white-space: normal; } .sinsm { white-space: normal; overflow-wrap: anywhere; display: none; font-size: 10.5px; color: var(--dmu); line-height: 1.35; margin-top: 2px; } @media (max-width: 600px) { .sintb th:nth-child(4), .sintb td.sins { display: none; } .sinsm { display: block; } } .sintb td b { font-size: 13px; } .sintb td.n, .sintb th.n { text-align: center; } .sinb { font-size: 11.5px; display: inline-block; min-width: 22px; text-align: center; border-radius: 10px; padding: 1px 7px; font-weight: 800; border: 1px solid var(--dbd); } .sinb.hi { background: var(--dgo); color: #10131c; border-color: var(--dgo); }
+.sni { display: flex; flex-wrap: wrap; gap: 4px 10px; margin-top: 6px; font-size: 11px; line-height: 1.5; } .sni .nig { display: inline-flex; flex-wrap: wrap; gap: 4px; align-items: center; } .sni .nig > i { font-style: normal; color: var(--dmu); font-weight: 700; margin-right: 1px; }
+.sni .nic, .sni .nis, .sni .nik { border: 1px solid var(--dbd); border-radius: 10px; padding: 0 7px; background: var(--din); color: var(--dtx); font: inherit; font-weight: 700; white-space: nowrap; } .sni .nic { border-color: var(--dgo); } .sni .nik { cursor: pointer; } .sni .nik:hover { border-color: var(--dgo); color: var(--dgo); } .sni b { font-size: 9px; }
+.sintb small.nisec { display: block; font-size: 10.5px; color: var(--dmu); font-weight: 400; }   /* 31-Dec-2026 news impact */
 .sinn { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; } .sinn button { background: var(--din); border: 1px solid var(--dbd); color: var(--dtx); border-radius: 10px; padding: 1px 8px; font: inherit; font-size: 10.5px; font-weight: 700; cursor: pointer; } .sinn button:hover { border-color: var(--dgo); color: var(--dgo); }
 @media (max-width: 700px) { .dkhp { margin-left: 0; text-align: left; } .dkhp b { font-size: 26px; } .dkg3 { grid-template-columns: 1fr; } .dkch.big { height: 300px; } }
 /* My profile & plan */
@@ -2815,6 +2818,122 @@ function dkRender() {
 /* 30-Dec-2026 (user): Index group "News" - news of Indian stocks only, from the big trusted sources, last 15 days, newest first;
    search box = latest news of one stock / company. Google reads the news sites (StockNews.gs, /api/snews); headline + short line only,
    the full story opens on the news site. Method notes are in the back panel How it works. */
+/* 31-Dec-2026 (user): news impact - which commodity, sector and stocks a headline may move. Built-in word rules only (no AI, no PC).
+   niOf(title, desc) -> { c: [[name, dir]], s: [[sector, dir]], k: [[stock, dir]] }, dir = 1 up, -1 down, 0 not clear. Method notes: back panel How it works. */
+const NI_UP = /\b(jump(s|ed)?|surg(e|es|ed)|soar(s|ed)?|ris(e|es|ing)|rose|rall(y|ies|ied)|gain(s|ed)?|climb(s|ed)?|rebound(s|ed)?|recover(s|ed|y)?|spike(s|d)?|zoom(s|ed)?|record high|\d+-(year|month|week) high|all-time high|fresh high|upgrade(s|d)?|beat(s)? (estimates|expectations|street)|tops? estimates|win(s)?|won|bag(s|ged)?|secure(s|d)?|bullish|strong|robust|boost(s|ed)?|approv(es|ed|al)|allows?|support(s|ed)?|clears?|buyback|bonus issue|order(s)? (worth|from|of)|bags? order|new order|wins? order|price hike|hikes? prices|record (profit|revenue|sales|output)|profit (rises|jumps|up|surges|grows)|loss narrows|turns profitable|above normal|surplus|higher|demand rises|stake buy|acquires?|expansion|eas(e|es|ing) curbs|lifts? ban|cut in (gst|duty|tax)|duty cut|tax cut|rate cut|cuts? (repo|rates?|interest))\b/i;
+const NI_DN = /\b(fall(s|ing)?|fell|drop(s|ped)?|slump(s|ed)?|plung(e|es|ed)|tank(s|ed)?|crash(es|ed)?|slid(e|es)?|declin(e|es|ed)|dip(s|ped)?|sink(s)?|sank|tumbl(e|es|ed)|slip(s|ped)?|lower|weak(er|ens|ness)?|downgrade(s|d)?|miss(es|ed)? (estimates|expectations)|net loss|loss widens|profit (falls|drops|declines|slumps|down)|probe|raid(s|ed)?|penalty|fined|ban(s|ned)?|bearish|cuts? (target|rating|forecast|guidance)|resign(s|ed)?|default(s|ed)?|fraud|strike|shutdown|halt(s|ed)?|recall(s|ed)?|deficit|deficient|below normal|drought|sell-?off|record low|\d+-(year|month|week) low|all-time low|52-week low|curbs?|tariffs?|duty hike|rate hike|hikes? (repo|rates?|interest)|glut|oversupply|delay(s|ed)?|disrupt(s|ed|ion)|outage|fire at|blast)\b/gi;
+const niDir = t => { const u = (t.match(new RegExp(NI_UP.source, 'gi')) || []).length, d = (t.match(NI_DN) || []).length; return u > d ? 1 : d > u ? -1 : 0; };
+/* commodity / macro themes: re = words, c = commodity shown, s / k = sectors / stocks with sign (+1 moves with the commodity, -1 against it) */
+const NI_TH = [
+  { re: /\b(crude|brent|wti|oil prices?|opec\+?|oil output)\b/i, c: 'Crude oil', s: [['Oil producers', 1], ['Oil marketing (OMC)', -1], ['Paints', -1], ['Aviation', -1], ['Tyres', -1]], k: [['ONGC', 1], ['Oil India', 1], ['BPCL', -1], ['HPCL', -1], ['IOC', -1], ['Asian Paints', -1], ['IndiGo', -1]] },
+  { re: /\b(natural gas|lng|gas prices?|apm gas|henry hub)\b/i, c: 'Natural gas', s: [['City gas', -1], ['Fertilisers', -1]], k: [['GAIL', 1], ['IGL', -1], ['MGL', -1], ['Gujarat Gas', -1]] },
+  { re: /\b(atf|jet fuel|aviation turbine fuel)\b/i, c: 'Jet fuel (ATF)', s: [['Aviation', -1]], k: [['IndiGo', -1], ['SpiceJet', -1]] },
+  { re: /\bgold\b(?! loan)/i, c: 'Gold', s: [['Gold loan NBFCs', 1], ['Jewellery', 0]], k: [['Muthoot Finance', 1], ['Manappuram Finance', 1], ['Titan', 0], ['Kalyan Jewellers', 0]] },
+  { re: /\bsilver\b/i, c: 'Silver', s: [['Non-ferrous metals', 1]], k: [['Hindustan Zinc', 1], ['Vedanta', 1]] },
+  { re: /\bcopper\b/i, c: 'Copper', s: [['Non-ferrous metals', 1], ['Cables & wires', -1]], k: [['Hindustan Copper', 1], ['Hindalco', 1], ['Vedanta', 1], ['Polycab', -1], ['KEI Industries', -1]] },
+  { re: /\balumin(i)?um\b/i, c: 'Aluminium', s: [['Non-ferrous metals', 1]], k: [['Hindalco', 1], ['NALCO', 1], ['Vedanta', 1]] },
+  { re: /\b(zinc|lead prices?)\b/i, c: 'Zinc', s: [['Non-ferrous metals', 1]], k: [['Hindustan Zinc', 1], ['Vedanta', 1]] },
+  { re: /\bnickel\b/i, c: 'Nickel', s: [['Stainless steel', -1]], k: [['Jindal Stainless', -1]] },
+  { re: /\biron ore\b/i, c: 'Iron ore', s: [['Mining', 1], ['Steel', -1]], k: [['NMDC', 1], ['Tata Steel', -1], ['JSW Steel', -1], ['SAIL', -1]] },
+  { re: /\b(steel (prices?|imports?|demand|output|safeguard|duty)|hrc|safeguard duty)\b/i, c: 'Steel', s: [['Steel', 1]], k: [['Tata Steel', 1], ['JSW Steel', 1], ['SAIL', 1], ['Jindal Steel', 1]] },
+  { re: /\b(coal (prices?|output|production|supply|imports?)|thermal coal)\b/i, c: 'Coal', s: [['Mining', 1], ['Power', -1]], k: [['Coal India', 1]] },
+  { re: /\bsugar\b/i, c: 'Sugar', s: [['Sugar', 1]], k: [['Balrampur Chini', 1], ['Triveni Engineering', 1], ['EID Parry', 1], ['Dhampur Sugar', 1]] },
+  { re: /\bethanol\b/i, c: 'Ethanol', s: [['Sugar', 1], ['Distilleries', 1]], k: [['Balrampur Chini', 1], ['Praj Industries', 1]] },
+  { re: /\bcotton\b/i, c: 'Cotton', s: [['Textiles', -1]], k: [['KPR Mill', -1], ['Trident', -1], ['Vardhman Textiles', -1]] },
+  { re: /\b(palm oil|edible oils?|soy ?oil|soybean oil|mustard oil|sunflower oil)\b/i, c: 'Edible oil', s: [['FMCG', -1], ['Edible oil', 1]], k: [['AWL Agri', 1], ['Britannia', -1], ['HUL', -1], ['Nestle India', -1]] },
+  { re: /\b(rice|basmati)\b/i, c: 'Rice', s: [['Rice exporters', 1]], k: [['KRBL', 1], ['LT Foods', 1]] },
+  { re: /\bwheat\b/i, c: 'Wheat', s: [['FMCG', -1]], k: [['Britannia', -1], ['ITC', 0]] },
+  { re: /\b(jeera|cumin|turmeric|haldi|dhaniya|coriander|chana|chickpea|guar|cardamom|pepper|castor|mentha|kapas|cottonseed|soybean|soyabean|mustard seed|rapeseed|maize|corn|pulses|tur dal|onion|tomato)\b/i, c: m => m[1].charAt(0).toUpperCase() + m[1].slice(1).toLowerCase(), s: [], k: [] },
+  { re: /\b(monsoon|rainfall|kharif|rabi|sowing|imd forecast)\b/i, c: 'Agri crops', s: [['FMCG', 1], ['Agri inputs', 1], ['Tractors', 1]], k: [['M&M', 1], ['Escorts Kubota', 1], ['UPL', 1], ['Chambal Fertilisers', 1], ['HUL', 1]] },
+  { re: /\b(fertili[sz]er subsidy|urea|dap)\b/i, c: 'Fertilisers', s: [['Fertilisers', 1]], k: [['Chambal Fertilisers', 1], ['Coromandel International', 1], ['RCF', 1], ['Paradeep Phosphates', 1]] },
+  { re: /\b(rupee|inr|usd\/?inr)\b/i, c: 'Rupee', s: [['IT services', -1], ['Pharma', -1], ['Oil marketing (OMC)', 1]], k: [['TCS', -1], ['Infosys', -1], ['BPCL', 1]] },
+  { re: /\b(dollar index|dxy|us dollar)\b/i, c: 'US dollar', s: [['IT services', 1], ['Metals', -1]], k: [['Infosys', 1], ['Hindalco', -1]] }
+];
+/* policy and sector themes: dir comes from the headline (r = a fixed sign for words like "rate cut") */
+const NI_SEC = [
+  { re: /\b(repo rate|repo|policy rate|rbi|mpc)\b/i, r: t => /\bcut|lower|ease|easing\b/i.test(t) ? 1 : /\bhike|raise|increase|tighten/i.test(t) ? -1 : 0, s: [['Banks', 1], ['NBFCs', 1], ['Realty', 1], ['Auto', 1]], k: [['HDFC Bank', 1], ['Bajaj Finance', 1], ['DLF', 1]], c: [['Gold', 1]] },
+  { re: /\b(fed|fomc|us fed|powell)\b/i, r: t => /\bcut|lower|ease|dovish/i.test(t) ? 1 : /\bhike|raise|hawkish/i.test(t) ? -1 : 0, s: [['Banks', 1], ['IT services', 0]], k: [], c: [['Gold', 1], ['Silver', 1]] },
+  { re: /\b(tariffs?|trade war|trade deal|duty on indian)\b/i, r: t => /\bdeal|relief|cut|lower|eases?|pause|exempt/i.test(t) ? 1 : -1, s: [['Textiles', 1], ['Pharma', 1], ['Auto parts', 1], ['Shrimp / seafood', 1]], k: [['Avanti Feeds', 1], ['Welspun Living', 1], ['Gokaldas Exports', 1]], c: [] },
+  { re: /\b(h-1b|visa fee)\b/i, r: () => -1, s: [['IT services', 1]], k: [['TCS', 1], ['Infosys', 1], ['Wipro', 1], ['HCLTech', 1]], c: [] },
+  { re: /\b(defen[cs]e|army|navy|air force|missile|drdo)\b/i, s: [['Defence', 1]], k: [['HAL', 1], ['BEL', 1], ['Bharat Dynamics', 1], ['Mazagon Dock', 1]], c: [] },
+  { re: /\b(railways?|vande bharat|rail budget)\b/i, s: [['Railways', 1]], k: [['RVNL', 1], ['IRCON', 1], ['IRFC', 1], ['Titagarh Rail', 1]], c: [] },
+  { re: /\b(telecom tariffs?|mobile tariffs?|tariff hike|agr dues|5g)\b/i, s: [['Telecom', 1]], k: [['Bharti Airtel', 1], ['Vodafone Idea', 1], ['Indus Towers', 1]], c: [] },
+  { re: /\b(auto sales|car sales|two-wheeler sales|vehicle sales|pv sales|dispatches|ev policy|electric vehicles?)\b/i, s: [['Auto', 1]], k: [['Maruti Suzuki', 1], ['M&M', 1], ['Tata Motors', 1], ['Bajaj Auto', 1], ['TVS Motor', 1]], c: [] },
+  { re: /\bcement\b/i, s: [['Cement', 1]], k: [['UltraTech Cement', 1], ['Ambuja Cements', 1], ['Shree Cement', 1]], c: [] },
+  { re: /\b(usfda|us fda|drug pricing|generic drugs?)\b/i, s: [['Pharma', 1]], k: [], c: [] },
+  { re: /\b(npa|bad loans|credit growth|deposit growth|psu banks?)\b/i, s: [['Banks', 1]], k: [['SBI', 1], ['HDFC Bank', 1], ['ICICI Bank', 1]], c: [] },
+  { re: /\b(housing sales|real estate|home sales|property prices)\b/i, s: [['Realty', 1]], k: [['DLF', 1], ['Godrej Properties', 1], ['Lodha', 1]], c: [] },
+  { re: /\b(power demand|electricity demand|peak demand|power tariff)\b/i, s: [['Power', 1]], k: [['NTPC', 1], ['Tata Power', 1], ['Power Grid', 1]], c: [['Coal', 1]] },
+  { re: /\b(solar|renewable|wind energy|green hydrogen)\b/i, s: [['Renewables', 1]], k: [['Waaree Energies', 1], ['Premier Energies', 1], ['Suzlon', 1], ['Adani Green', 1]], c: [] },
+  { re: /\b(rural demand|fmcg|consumer demand|volume growth)\b/i, s: [['FMCG', 1]], k: [['HUL', 1], ['ITC', 1], ['Dabur', 1], ['Britannia', 1]], c: [] },
+  { re: /\b(f&o|derivatives? (curbs|rules|trading)|weekly expir(y|ies)|sebi)\b/i, s: [['Capital markets', 1]], k: [['BSE', 1], ['Angel One', 1], ['CDSL', 1], ['MCX', 1]], c: [] },
+  { re: /\b(fii|fpi|foreign investors?) (outflows?|selling|sell|pull)/i, r: () => -1, s: [['Banks', 1], ['Broad market', 1]], k: [], c: [] },
+  { re: /\b(fii|fpi|foreign investors?) (inflows?|buying|buy|pour)/i, r: () => 1, s: [['Banks', 1], ['Broad market', 1]], k: [], c: [] },
+  { re: /\b(gst (cut|rate cut|council|rationali[sz]ation))\b/i, s: [['Consumption', 1]], k: [], c: [] }
+];
+/* listed companies: name in the headline -> stock + its sector. Short capital names (ITC, BEL ...) must be written in capitals. */
+const NI_CO = ('Reliance Industries,Reliance,RIL=Reliance|Oil & Gas;TCS,Tata Consultancy=TCS|IT services;Infosys|IT services;Wipro|IT services;HCLTech,HCL Tech,HCL Technologies=HCLTech|IT services;Tech Mahindra|IT services;LTIMindtree|IT services;^Persistent|IT services;Coforge|IT services;Mphasis|IT services;' +
+  'HDFC Bank|Banks;ICICI Bank|Banks;SBI,State Bank of India=SBI|Banks;Axis Bank|Banks;Kotak Mahindra Bank,Kotak Bank=Kotak Mahindra Bank|Banks;IndusInd Bank|Banks;Bank of Baroda|Banks;Punjab National Bank,PNB=Punjab National Bank|Banks;Canara Bank|Banks;Union Bank|Banks;IDFC First Bank|Banks;Yes Bank|Banks;Federal Bank|Banks;Bandhan Bank|Banks;AU Small Finance Bank,AU Bank=AU Small Finance Bank|Banks;' +
+  'Bajaj Finance|NBFCs;Bajaj Finserv|NBFCs;Shriram Finance|NBFCs;Muthoot Finance,Muthoot=Muthoot Finance|Gold loan NBFCs;Manappuram Finance,Manappuram=Manappuram Finance|Gold loan NBFCs;Cholamandalam|NBFCs;Jio Financial|NBFCs;Paytm|Fintech;PB Fintech,Policybazaar=PB Fintech|Fintech;' +
+  'LIC|Insurance;SBI Life|Insurance;HDFC Life|Insurance;ICICI Prudential|Insurance;ICICI Lombard|Insurance;' +
+  'Maruti Suzuki,Maruti=Maruti Suzuki|Auto;Tata Motors|Auto;Mahindra & Mahindra,M&M=M&M|Auto;Bajaj Auto|Auto;Hero MotoCorp|Auto;TVS Motor|Auto;Eicher Motors,Royal Enfield=Eicher Motors|Auto;Ashok Leyland|Auto;Escorts Kubota,Escorts=Escorts Kubota|Tractors;Ola Electric|Auto;Hyundai Motor India,Hyundai India=Hyundai Motor India|Auto;' +
+  'Bosch|Auto parts;Motherson|Auto parts;Bharat Forge|Auto parts;Sona BLW,Sona Comstar=Sona BLW|Auto parts;Exide|Batteries;Amara Raja|Batteries;MRF|Tyres;Apollo Tyres|Tyres;CEAT|Tyres;Balkrishna Industries|Tyres;' +
+  'Tata Steel|Steel;JSW Steel|Steel;SAIL|Steel;Jindal Steel|Steel;Jindal Stainless|Steel;Hindalco|Non-ferrous metals;Vedanta|Non-ferrous metals;Hindustan Zinc|Non-ferrous metals;Hindustan Copper|Non-ferrous metals;NALCO,National Aluminium=NALCO|Non-ferrous metals;NMDC|Mining;Coal India|Mining;' +
+  'ONGC|Oil producers;Oil India|Oil producers;BPCL|Oil marketing (OMC);HPCL|Oil marketing (OMC);IOC,Indian Oil=IOC|Oil marketing (OMC);GAIL|Gas utilities;IGL,Indraprastha Gas=IGL|City gas;MGL,Mahanagar Gas=MGL|City gas;Gujarat Gas|City gas;Petronet LNG,Petronet=Petronet LNG|Gas utilities;' +
+  'NTPC|Power;Power Grid|Power;Tata Power|Power;Adani Power|Power;JSW Energy|Power;NHPC|Power;Adani Green|Renewables;Suzlon|Renewables;Waaree Energies,Waaree=Waaree Energies|Renewables;Premier Energies|Renewables;Inox Wind|Renewables;' +
+  'Adani Enterprises|Conglomerate;Adani Ports|Ports;Larsen & Toubro,Larsen and Toubro,L&T=L&T|Capital goods;Siemens|Capital goods;ABB|Capital goods;BHEL|Capital goods;Cummins|Capital goods;Polycab|Cables & wires;KEI Industries,KEI=KEI Industries|Cables & wires;Havells|Consumer durables;^Dixon,Dixon Technologies=Dixon|Electronics;' +
+  'HAL,Hindustan Aeronautics=HAL|Defence;BEL,Bharat Electronics=BEL|Defence;Bharat Dynamics,BDL=Bharat Dynamics|Defence;Mazagon Dock|Defence;Cochin Shipyard|Defence;Garden Reach|Defence;Data Patterns|Defence;' +
+  'RVNL,Rail Vikas Nigam=RVNL|Railways;IRCON|Railways;IRFC|Railways;IRCTC|Railways;Titagarh Rail,Titagarh=Titagarh Rail|Railways;RailTel|Railways;' +
+  'Bharti Airtel,Airtel=Bharti Airtel|Telecom;Vodafone Idea|Telecom;Indus Towers|Telecom;' +
+  'HUL,Hindustan Unilever=HUL|FMCG;ITC|FMCG;Nestle India,Nestle=Nestle India|FMCG;Britannia|FMCG;Dabur|FMCG;Marico|FMCG;Godrej Consumer|FMCG;Tata Consumer|FMCG;Colgate|FMCG;AWL Agri,Adani Wilmar=AWL Agri|Edible oil;Patanjali Foods|Edible oil;Varun Beverages|FMCG;United Spirits|Alcohol;' +
+  'Asian Paints|Paints;Berger Paints|Paints;Pidilite|Chemicals;^Titan|Jewellery;Kalyan Jewellers|Jewellery;^Trent|Retail;DMart,Avenue Supermarts=DMart|Retail;Zomato,^Eternal=Eternal|Internet;Swiggy|Internet;Nykaa|Internet;' +
+  'Sun Pharma|Pharma;Dr Reddys,Dr Reddy\'s,Dr. Reddy\'s=Dr Reddys|Pharma;Cipla|Pharma;Lupin|Pharma;Aurobindo|Pharma;Divi\'s,Divis=Divi\'s Labs|Pharma;Zydus|Pharma;Glenmark|Pharma;Biocon|Pharma;^Mankind|Pharma;Apollo Hospitals|Hospitals;Max Healthcare|Hospitals;' +
+  'UltraTech Cement,UltraTech=UltraTech Cement|Cement;Ambuja Cements,Ambuja=Ambuja Cements|Cement;ACC|Cement;Shree Cement|Cement;Dalmia Bharat|Cement;' +
+  'DLF|Realty;Godrej Properties|Realty;Oberoi Realty|Realty;Lodha,Macrotech=Lodha|Realty;Prestige Estates|Realty;' +
+  'IndiGo,InterGlobe=IndiGo|Aviation;SpiceJet|Aviation;' +
+  'UPL|Agri inputs;Chambal Fertilisers|Fertilisers;Coromandel International,Coromandel=Coromandel International|Fertilisers;RCF|Fertilisers;Paradeep Phosphates|Fertilisers;Dhanuka|Agri inputs;PI Industries|Agri inputs;' +
+  'Balrampur Chini|Sugar;Triveni Engineering|Sugar;EID Parry|Sugar;Dhampur Sugar|Sugar;Praj Industries,Praj=Praj Industries|Distilleries;KRBL|Rice exporters;LT Foods|Rice exporters;' +
+  'KPR Mill|Textiles;^Trident|Textiles;Vardhman Textiles|Textiles;Welspun Living|Textiles;Gokaldas Exports|Textiles;Avanti Feeds|Shrimp / seafood;' +
+  'BSE|Capital markets;CDSL|Capital markets;MCX|Capital markets;Angel One|Capital markets;HDFC AMC|Capital markets;' +
+  'Zee Entertainment,Zee=Zee Entertainment|Media;Info Edge,Naukri=Info Edge|Internet;Tata Elxsi|IT services;Bajaj Housing Finance|NBFCs;Adani Energy|Power;Tata Chemicals|Chemicals;SRF|Chemicals;Deepak Nitrite|Chemicals')
+  .split(';').map(l => { const [a, sec] = l.split('|'), al = a.split(','), last = al[al.length - 1].split('='), disp = last[1] || al[0];
+    const forms = al.map(x => x.split('=')[0].replace(/^\^/, '')), cs = al.map(x => /^\^/.test(x) || /^[A-Z&]{2,5}$/.test(x.split('=')[0]));
+    return { n: disp.replace(/^\^/, ''), sec, forms, cs }; });
+const NI_FORMS = [].concat(...NI_CO.map(c => c.forms.map((f, i) => ({ c, f, cs: c.cs[i], one: /^\^/.test(c.forms[i]) })))).sort((a, b) => b.f.length - a.f.length);
+NI_CO.forEach(c => c.forms.forEach((f, i) => { if (c.cs[i] && !/^[A-Z&]{2,5}$/.test(f)) NI_FORMS.find(x => x.c === c && x.f === f).word = 1; }));
+function niCoFind(t) {           /* companies named in a text (longest name first, no overlaps); returns [{n, sec, at, len}] */
+  const out = [];
+  NI_FORMS.forEach(F => { const e = F.f.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), re = new RegExp('(^|[^A-Za-z0-9])' + e + '(?![A-Za-z0-9])', F.cs ? 'g' : 'gi'); let m;
+    while ((m = re.exec(t))) { const at = m.index + m[1].length;
+      if (F.word && at === 0 && !/^\s+(shares?|stock|Q[1-4]|Ltd|Limited|Systems|Rail|Mill)\b/i.test(t.slice(at + F.f.length))) continue;   /* "Persistent inflation ..." at the start is a word, not the company */
+      if (!out.some(o => at < o.at + o.len && o.at < at + F.f.length)) out.push({ n: F.c.n, sec: F.c.sec, at, len: F.f.length }); } });
+  return out.sort((a, b) => a.at - b.at);
+}
+/* the headline in parts ("X jumps as Y falls"): each name takes the up / down of its own part */
+const NI_CUT = /\s*(?:[:;|]|\s-\s|\s–\s|\s—\s|,\s(?=while|but)|\b(?:as|after|amid|while|but|despite|even as|on hopes of)\b)\s*/i;
+function niParts(t) { const P = []; let at = 0; t.split(new RegExp(NI_CUT.source, 'gi')).forEach(s => { if (s == null) return; const i = t.indexOf(s, at); if (i < 0 || !s.trim()) return; P.push({ a: i, b: i + s.length, d: niDir(s) }); at = i + s.length; }); return P; }
+function niOf(title, desc) {
+  const t = String(title || ''), P = niParts(t), d0 = niDir(t) || niDir(t + ' ' + String(desc || '')), C = [], S = [], K = [];
+  const dAt = i => { if (P.length < 2) return d0; const p = P.find(x => i >= x.a && i < x.b); return p ? p.d : 0; };    /* one part = the whole headline */
+  const add = (L, n, v) => { if (!n) return; v = v || 0; const o = L.find(x => x[0] === n); if (o) { if (!o[1] && v) o[1] = v; } else L.push([n, v]); };
+  const co = niCoFind(t); co.forEach(c => { const v = dAt(c.at); add(K, c.n, v); add(S, c.sec, v); });
+  let rest = t; co.slice().sort((a, b) => b.at - a.at).forEach(c => { rest = rest.slice(0, c.at) + ' '.repeat(c.len) + rest.slice(c.at + c.len); });   /* "Tata Steel" is a company, not the steel theme */
+  const one = co.length > 0;      /* a company story: the theme's own stock list is not added (only the companies named) */
+  NI_TH.forEach(h => { const m = h.re.exec(rest); if (!m) return; const cd = dAt(m.index), cn = typeof h.c === 'function' ? h.c(m) : h.c; add(C, cn, cd);
+    h.s.forEach(([n, g]) => add(S, n, cd * g)); if (!one) h.k.forEach(([n, g]) => add(K, n, cd * g)); });
+  NI_SEC.forEach(h => { const m = h.re.exec(rest); if (!m) return; const sd = h.r ? h.r(t) : dAt(m.index);
+    h.s.forEach(([n, g]) => add(S, n, sd * g)); if (!one) h.k.forEach(([n, g]) => add(K, n, sd * g)); (h.c || []).forEach(([n, g]) => add(C, n, sd * g)); });
+  return { c: C.slice(0, 3), s: S.slice(0, 4), k: K.slice(0, 6) };
+}
+/* one line under a story: commodities (gold edge), sectors, stocks (click = its News search); arrow = likely up / down */
+function niHtml(x, skip) {      /* skip = stock names already shown as buttons (Stocks in news) */
+  const r0 = x.__ni || (x.__ni = niOf(x.title, x.desc)), sk = (skip || []).map(n => (niCoFind(n)[0] || { n }).n.toLowerCase()), r = { c: r0.c, s: r0.s, k: r0.k.filter(([n]) => sk.indexOf(n.toLowerCase()) < 0) };
+  if (!r.c.length && !r.s.length && !r.k.length) return '';
+  const ar = v => v > 0 ? ' <b class="up">▲</b>' : v < 0 ? ' <b class="dn">▼</b>' : '';
+  const g = (lab, L, cls, btn) => L.length ? `<span class="nig"><i>${lab}</i>${L.map(([n, v]) => btn ? `<button class="nik" data-sinq="${esc(n)}">${esc(n)}${ar(v)}</button>` : `<span class="${cls}">${esc(n)}${ar(v)}</span>`).join('')}</span>` : '';
+  return `<div class="sni">${g('Commodity', r.c, 'nic')}${g('Sector', r.s, 'nis')}${g('Stocks', r.k, '', 1)}</div>`;
+}
+function niSec(n) { const f = niCoFind(String(n || '')); return f.length ? f[0].sec : ''; }
 function dkSnLocked() { const ix = Object.keys(S).filter(k => CFG[k] && dkIsIX(k)); return !ix.length || ix.every(k => locked(k)); }
 function dkSnStat() {
   if (DK.snm === 'sin') { const N = DK.sin; if (DK.sinBusy) return '<i style="background:#f59e0b"></i>getting today\'s stories…'; if (!N || N.__error) return 'today\'s stocks in news';
@@ -2836,7 +2955,7 @@ function dkSnews() {
   if (N.__error) return bar + dkC('Stock news', '', `<div class="dkm">News could not be loaded (${esc(String(N.__error).replace(/^NOT_IN_PLAN.*/, 'not in your plan'))}). Please try again in a minute.</div>`, 'snw');
   const list = N.items.filter(x => DK.snSrc === 'all' || x.source === DK.snSrc), show = list.slice(0, DK.snN || 40);
   const day = t => new Date(t * 1000).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
-  const rows = show.map(x => `<div class="snr"><a href="${esc(x.link)}" target="_blank" rel="noopener">${esc(x.title)}</a><small><b>${esc(x.source)}</b> · ${ago(x.ts)} · ${day(x.ts)}</small>${x.desc ? `<p>${esc(x.desc)}</p>` : ''}</div>`).join('');
+  const rows = show.map(x => `<div class="snr"><a href="${esc(x.link)}" target="_blank" rel="noopener">${esc(x.title)}</a><small><b>${esc(x.source)}</b> · ${ago(x.ts)} · ${day(x.ts)}</small>${x.desc ? `<p>${esc(x.desc)}</p>` : ''}${niHtml(x)}</div>`).join('');      /* 31-Dec-2026 (user): likely impact under each story */
   const more = list.length > show.length ? `<button class="dkbtn noshot" id="dkSnMore">Show more (${list.length - show.length} more)</button>` : '';
   const none = `<div class="dkm">${esc(N.error || 'No news for this choice.')}${N.q ? ' Try the company name in another way (for example “Tata Steel” or “HDFC Bank”).' : ''}</div>`;
   return bar + dkC((N.q ? 'News · ' + esc(N.q) : 'Latest stock news') + ' · ' + list.length, 'last 15 days · newest first', (rows || none) + more, 'snw');
@@ -2847,9 +2966,9 @@ function dkSinView() {
   const N = DK.sin; if (!N) return dkWait;
   if (N.__error) return dkC('Stocks in news', '', `<div class="dkm">Could not be loaded (${esc(String(N.__error).replace(/^NOT_IN_PLAN.*/, 'not in your plan'))}). Please try again in a minute.</div>`, 'sinw');
   const st = N.stocks || [], it = N.items || [], show = it.slice(0, DK.sinN || 30), day = t => new Date(t * 1000).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
-  const tbl = st.length ? `<table class="sintb"><thead><tr><th class="n">#</th><th>Stock</th><th class="n">Platforms</th></tr></thead><tbody>${st.map((x, i) => `<tr class="sinr" data-sinq="${esc(x.name)}" title="Named by ${x.n} platform${x.n > 1 ? 's' : ''} today - click for its news"><td class="n">${i + 1}</td><td><b>${esc(x.name)}</b></td><td class="n"><span class="sinb${x.n > 2 ? ' hi' : ''}">${x.n}</span></td></tr>`).join('')}</tbody></table>`
+  const tbl = st.length ? `<table class="sintb"><thead><tr><th class="n">#</th><th>Stock</th><th class="n">Platforms</th></tr></thead><tbody>${st.map((x, i) => `<tr class="sinr" data-sinq="${esc(x.name)}" title="Named by ${x.n} platform${x.n > 1 ? 's' : ''} today - click for its news"><td class="n">${i + 1}</td><td><b>${esc(x.name)}</b>${niSec(x.name) ? `<small class="nisec">${esc(niSec(x.name))}</small>` : ''}</td><td class="n"><span class="sinb${x.n > 2 ? ' hi' : ''}">${x.n}</span></td></tr>`).join('')}</tbody></table>`
     : '<div class="dkm">No stock names in today\'s headlines yet.</div>';
-  const rows = show.map(x => `<div class="snr"><a href="${esc(x.link)}" target="_blank" rel="noopener">${esc(x.title)}</a><small><b>${esc(x.source)}</b> · ${ago(x.ts)} · ${day(x.ts)}</small>${x.desc ? `<p>${esc(x.desc)}</p>` : ''}${(x.names || []).length ? `<div class="sinn">${x.names.map(n => `<button data-sinq="${esc(n)}">${esc(n)}</button>`).join('')}</div>` : ''}</div>`).join('');
+  const rows = show.map(x => `<div class="snr"><a href="${esc(x.link)}" target="_blank" rel="noopener">${esc(x.title)}</a><small><b>${esc(x.source)}</b> · ${ago(x.ts)} · ${day(x.ts)}</small>${x.desc ? `<p>${esc(x.desc)}</p>` : ''}${niHtml(x, x.names)}${(x.names || []).length ? `<div class="sinn">${x.names.map(n => `<button data-sinq="${esc(n)}">${esc(n)}</button>`).join('')}</div>` : ''}</div>`).join('');
   const more = it.length > show.length ? `<button class="dkbtn noshot" id="dkSinMore">Show more (${it.length - show.length} more)</button>` : '';
   return `<div class="sing">${dkC('Stocks in news today · ' + st.length, 'named in today\'s headlines', tbl, 'sinw sint')}${dkC('Morning stories · ' + it.length, 'newest first', (rows || `<div class="dkm">${esc(N.error || 'No stories yet.')}</div>`) + more, 'sinw sinl')}</div>`;
 }
