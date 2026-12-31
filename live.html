@@ -2906,6 +2906,7 @@ function dkBody() {
    technical analyst. Clients never get the tab, and Google refuses every qa_ call from a client login anyway (Auth.gs: back-panel roles only).
    Same rules as the back panel: analyst = view questions; RM = own clients' service issues; admin = all, can assign. */
 const dkStaff = () => !AUTH_ON || !!(ME && ['admin', 'rm', 'analyst'].includes(ME.role));
+const CQ_TY = [['view', '📈 Technical views'], ['fund', '📊 Fundamentals'], ['service', '🛠 Service issues']];
 const CQ = { d: null, t: 0, busy: false, type: 'view', st: 'all',   /* 28-Dec-2026 (user): All by default */ mine: false, q: '', cl: null };
 let cqApi = o => parent.__kpLive.query(o);        /* let: a test page can swap it */
 const cqOpen = q => q.Status === 'Open' || q.Status === 'In progress';
@@ -2933,25 +2934,26 @@ function cqDraw() {
   const box = $('cqBox'), d = CQ.d; if (!box || !d) return;
   if (d.err) { box.innerHTML = dkC('Client queries', '', `<div class="dkm">${/no login on the PC/.test(d.err) ? 'Client queries open on the Google page and in the app after login. This PC copy has no login.' : esc(d.err)}</div>
     <div style="margin-top:8px"><button class="dkbtn" data-cq="ref">↻ Try again</button></div>`); box.querySelector('[data-cq="ref"]').onclick = () => cqStart(true); return; }
-  const isAn = cqRole() === 'analyst'; if (isAn) CQ.type = 'view';
-  const all = d.queries || [], vis = all.filter(q => q.Type === CQ.type), n = f => vis.filter(f).length, q0 = CQ.q.trim().toLowerCase(), isV = CQ.type === 'view';
+  /* 31-Dec-2026 (user): 3 types - Technical view (old "View question", id 'view'), Fundamental (new, id 'fund', goes to Anushka Sharma), Service issue */
+  const isAn = cqRole() === 'analyst'; if (isAn && CQ.type === 'service') CQ.type = 'view';
+  const all = d.queries || [], vis = all.filter(q => q.Type === CQ.type), n = f => vis.filter(f).length, q0 = CQ.q.trim().toLowerCase(), isV = CQ.type !== 'service';
   const stF = { open: cqOpen, wait: q => q.Status === 'Waiting for client', done: q => q.Status === 'Resolved' || q.Status === 'Closed', all: () => true }[CQ.st];
   const list = vis.filter(q => stF(q) && (!CQ.mine || cqMine(q)) && (!q0 || [q.ID, q.Name, q.Email, q.Subject, q.Commodity, q.Category].join(' ').toLowerCase().includes(q0)));
   const fa = vis.filter(q => q['First answer']).map(q => (Date.parse(q['First answer'].replace(' ', 'T')) - Date.parse(q.Created.replace(' ', 'T'))) / 3600000).filter(x => x >= 0);
-  const avg = fa.length ? fa.reduce((a, b) => a + b, 0) / fa.length : null, late = q => cqOpen(q) && cqAge(q) > (q.Type === 'view' ? 0.5 : 24);
-  const kind = isV ? 'view questions' : 'service issues';
+  const avg = fa.length ? fa.reduce((a, b) => a + b, 0) / fa.length : null, late = q => cqOpen(q) && cqAge(q) > (q.Type !== 'service' ? 0.5 : 24);
+  const kind = CQ.type === 'fund' ? 'fundamental queries' : isV ? 'technical views' : 'service issues';
   const kp = [['Open', n(cqOpen), kind + ' to answer'], ['Late', n(late), 'over ' + (isV ? '30 minutes' : '24 hours')],   /* 28-Dec-2026 (user): no "Waiting for client" */
     ['Resolved', n(q => q.Status === 'Resolved' || q.Status === 'Closed'), 'all time'], ['Average first answer', avg == null ? '—' : avg < 1 ? Math.round(avg * 60) + ' min' : avg.toFixed(1) + ' h', 'time to first reply'], ['Total', vis.length, kind]];
   const oc = t => all.filter(q => q.Type === t && cqOpen(q)).length;
   const rows = list.length ? list.map(q => { const h = cqAge(q);
     return `<tr data-q="${esc(q.ID)}"><td><b class="dkgold">${esc(q.ID)}</b></td><td><b>${esc(q.Name)}</b><br><span class="dkm">${esc(q.Email)}</span></td>
-      <td>${q.Type === 'view' ? `<b>${esc(q.Commodity)}</b><br><span class="dkm">${esc(q.Horizon)}</span>` : esc(q.Category)}</td><td class="cqx">${esc(q.Subject)}</td>
+      <td>${q.Type !== 'service' ? `<b>${esc(q.Commodity)}</b><br><span class="dkm">${esc(q.Horizon)}</span>` : esc(q.Category)}</td><td class="cqx">${esc(q.Subject)}</td>
       <td>${cqPill(q.Status)}${q.Shared === 'yes' ? '<br><span class="dkm">shared with all</span>' : ''}</td><td>${esc(q.Assigned)}</td>
       <td>${cqOpen(q) ? `<span class="${late(q) ? 'cqlate' : 'dkm'}">${cqWait(h)}</span>` : '—'}</td><td class="dkm">${cqT(q.Created)}</td><td class="dkm">${cqT(q.Updated)}</td></tr>`; }).join('')
     : '<tr><td colspan="9"><div class="dkm" style="padding:10px 0">No queries here.</div></td></tr>';
   box.innerHTML = `<div class="cqk">${kp.map(([l, v, s]) => `<div><span>${l}</span><b${l === 'Late' && v ? ' class="cqlate"' : ''}>${v}</b><small>${s}</small></div>`).join('')}</div>` +
-    dkC(isAn ? 'View questions' : 'Client queries', 'staff only · ' + (isAn ? 'research desk' : cqRole() === 'admin' ? 'admin' : 'your clients'),
-      `<div class="cqbar">${isAn ? '' : `<div class="dksub" style="margin:0"><button data-cqt="view" class="${isV ? 'on' : ''}">📈 View questions (${oc('view')})</button><button data-cqt="service" class="${isV ? '' : 'on'}">🛠 Service issues (${oc('service')})</button></div>`}
+    dkC('Client queries', 'staff only · ' + (isAn ? 'research desk' : cqRole() === 'admin' ? 'admin' : 'your clients'),
+      `<div class="cqbar"><div class="dksub" style="margin:0">${CQ_TY.filter(([t]) => !isAn || t !== 'service').map(([t, l]) => `<button data-cqt="${t}" class="${CQ.type === t ? 'on' : ''}">${l} (${oc(t)})</button>`).join('')}</div>
         <span class="sp"></span><button class="dkbtn" data-cq="ref">↻ Refresh</button><button class="dkbtn cqnew" data-cq="new">+ New query</button></div>
       <div class="cqbar"><div class="dksub" style="margin:0">${[['all', 'All'], ['open', 'Open'], ['done', 'Resolved']].map(([v, l]) => `<button data-cqs="${v}" class="${CQ.st === v ? 'on' : ''}">${l}</button>`).join('')}</div>
         <label><input type="checkbox" id="cqMine"${CQ.mine ? ' checked' : ''}> Only mine</label><span class="sp"></span><input id="cqQ" class="cqin" type="search" placeholder="Search client, question, ID" value="${esc(CQ.q)}"></div>
@@ -2968,10 +2970,10 @@ function cqShow(id) {
   const q = ((CQ.d && CQ.d.queries) || []).find(x => x.ID === id); if (!q) return;
   /* 28-Dec-2026 (user): no Status / Assign to here (queries go out by themselves, reassign = Task Manager); only the person who has the query
      writes the answer, everybody else sees the conversation with the answer; admins can delete a query */
-  const c = q.client || {}, act = q.mine, isV = q.Type === 'view', role = cqRole(), isAdm = role === 'admin', isAn = role === 'analyst';
+  const c = q.client || {}, act = q.mine, isV = q.Type !== 'service', role = cqRole(), isAdm = role === 'admin', isAn = role === 'analyst';
   const msg = m => `<div style="padding:8px 10px;border-radius:9px;${m.kind === 'note' ? 'background:#F1F2F6;border:1px dashed #CDD2DE' : m.role === 'user' ? 'background:#F4F6FA' : 'background:#FBF0D2'}">
       <div style="font-size:11px;color:#6B7280">${m.kind === 'note' ? '🔒 Team note · ' : ''}${esc(m.by || m.email)} · ${cqT(m.t)}</div><div style="font-size:13px;white-space:pre-wrap">${esc(m.text)}</div></div>`;
-  myBox(qHead((isV ? '📈 ' : '🛠 ') + esc(q.ID) + ' · ' + esc(q.Name), (isV ? 'View · ' + esc(q.Commodity) + ' · ' + esc(q.Horizon) : 'Service · ' + esc(q.Category)) + ' · ' + esc(q.Status) + ' · with ' + esc(q.Assigned)) +
+  myBox(qHead((q.Type === 'fund' ? '📊 ' : isV ? '📈 ' : '🛠 ') + esc(q.ID) + ' · ' + esc(q.Name), (isV ? (q.Type === 'fund' ? 'Fundamental · ' : 'Technical view · ') + esc(q.Commodity) + ' · ' + esc(q.Horizon) : 'Service · ' + esc(q.Category)) + ' · ' + esc(q.Status) + ' · with ' + esc(q.Assigned)) +
     `<div class="mybd"><div class="mysec"><div class="st">Client</div><div class="cqtl">
         <div><span>Email</span>${esc(q.Email)}</div><div><span>Mobile</span>${esc(c.mobile || '—')}</div>${isAn ? '' : `<div><span>Plan</span>${esc(c.plan || '—')}</div>`}<div><span>City</span>${esc(c.city || '—')}</div>
         <div><span>Sales / Service RM</span>${esc(c.srm || '—')} / ${esc(c.vrm || '—')}</div><div><span>Asked on</span>${cqT(q.Created)}</div></div></div>
@@ -2997,17 +2999,17 @@ function cqShow(id) {
 }
 async function cqNew() {
   const isAn = cqRole() === 'analyst', ks = Object.keys(CFG), def = DK.ck && CFG[DK.ck] ? DK.ck : ks[0];
-  const dv = isAn || CQ.type !== 'service';        /* 10-Dec-2026 (user): Type = the tab open outside (View questions first by default) */
+  const dv = isAn && CQ.type === 'service' ? 'view' : CQ.type;        /* 10-Dec-2026 (user): Type = the tab open outside (Technical view first by default) */
   myBox(qHead('➕ New query for a client', 'For a question that came by phone, WhatsApp or in person') + `<div class="mybd"><div class="mysec" style="display:grid;gap:12px">
       <div class="afield"><label>Client – type name, mobile or email, then click the client</label><input id="cqC" placeholder="e.g. Ajay or 9320…" autocomplete="off"><div class="cqcl" id="cqL" style="display:none"></div>
         <div id="cqPick" style="font-size:12.5px;color:#6B7280;margin-top:5px">${CQ.cl ? 'No client chosen yet.' : 'Loading clients…'}</div></div>
-      <div class="afield"><label>Type</label><select id="cqTy"><option value="view"${dv ? ' selected' : ''}>📈 View question</option><option value="service"${dv ? '' : ' selected'}>🛠 Service issue</option></select></div>
+      <div class="afield"><label>Type</label><select id="cqTy">${CQ_TY.filter(([t]) => !isAn || t !== 'service').map(([t, l]) => `<option value="${t}"${dv === t ? ' selected' : ''}>${l.replace(/s$/, '')}</option>`).join('')}</select></div>
       <div class="afield" id="cqCatF"><label>About</label><select id="cqCat">${Q_CATS.map(c => `<option>${c}</option>`).join('')}</select></div>
       <div class="afield" id="cqComF"><label>Commodity / index</label><select id="cqCom">${ks.map(k => `<option value="${k}"${k === def ? ' selected' : ''}>${esc(CFG[k].tab)}</option>`).join('')}</select></div>
       <div class="afield" id="cqHzF"><label>Time frame</label><select id="cqHz">${Q_HZ.map(h => `<option>${h}</option>`).join('')}</select></div>
       <div class="afield"><label>Question / problem</label><textarea id="cqX" class="cqta" rows="4"></textarea></div>
       <button class="abtn" id="cqAdd">Add query</button></div></div>`);
-  const ty = () => { const v = $('cqTy').value === 'view'; $('cqCatF').style.display = v ? 'none' : ''; $('cqComF').style.display = $('cqHzF').style.display = v ? '' : 'none'; };
+  const ty = () => { const v = $('cqTy').value !== 'service'; $('cqCatF').style.display = v ? 'none' : ''; $('cqComF').style.display = $('cqHzF').style.display = v ? '' : 'none'; };
   $('cqTy').onchange = ty; ty();
   /* 29-Dec-2026 (user: Navin could not add a query): if the client list does not load, the form still works - the client is saved as typed */
   let clErr = '';
@@ -3035,7 +3037,7 @@ async function cqNew() {
     const el = e.target.closest('[data-e]'); if (!el) return; e.preventDefault(); const u = cl.find(x => x.Email === el.dataset.e); $('cqC').value = u.Name; setPick(u); $('cqL').style.display = 'none'; };
   $('cqC').onblur = () => setTimeout(() => { if ($('cqL')) $('cqL').style.display = 'none'; }, 150);
   $('cqAdd').onclick = async () => {
-    const b = $('cqAdd'), t = $('cqX').value.trim(), v = $('cqTy').value === 'view';
+    const b = $('cqAdd'), t = $('cqX').value.trim(), v = $('cqTy').value !== 'service';
     if (!picked) { const h = hits($('cqC').value); if ($('cqC').value.trim() && h.length === 1) { $('cqC').value = h[0].Name; setPick(h[0]); } }     /* only one client fits what was typed = take it */
     if (!picked && $('cqC').value.trim() && !hits($('cqC').value).length) setPick(free($('cqC').value));       /* not in the list = saved as typed */
     if (!picked) { const h = hits($('cqC').value); toast(!$('cqC').value.trim() ? 'Type the client name or mobile first.' : 'More than one client fits – click the right client, or “Use as typed”, in the list.'); if (h.length) drawL(); return; }
