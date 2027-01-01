@@ -13,6 +13,8 @@ UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like 
 NSE = 'https://nsearchives.nseindia.com/content/fo/BhavCopy_NSE_FO_0_0_0_%s_F_0000.csv.zip'
 BSE = 'https://www.bseindia.com/download/Bhavcopy/Derivative/BhavCopy_BSE_FO_0_0_0_%s_F_0000.CSV'
 OLD = 'https://raw.githubusercontent.com/kediaadvisory1/kedia-website/data/oc.json'
+CD = 'https://nsearchives.nseindia.com/archives/cd/bhav/BhavCopy_NSE_CD_0_0_0_%s_F_0000.csv.zip'
+CD_PAIRS = ('USDINR', 'EURINR', 'GBPINR', 'JPYINR')
 IDX = [('NIFTY', 'nse', 'weekly'), ('BANKNIFTY', 'nse', 'monthly'), ('FINNIFTY', 'nse', 'monthly'), ('MIDCPNIFTY', 'nse', 'monthly'), ('SENSEX', 'bse', 'monthly')]
 
 
@@ -120,6 +122,32 @@ def chain(R, sym, rule, day):
             'h': [day, exp, und, ce, pe, round(pe / ce, 2) if ce else None, max_pain(rows)]}
 
 
+def cd_latest():
+    """1-Jan-2027: NSE currency futures close for the MCX Expected Opening Google page (Google itself cannot read
+    nsearchives - its reads hang). Newest NSE CD bhavcopy of the last 8 days -> {date, pairs: {USDINR: [rows]}}"""
+    d = datetime.now(IST).date()
+    for i in range(9):
+        x = d - timedelta(days=i)
+        if x.weekday() > 4:
+            continue
+        b = get(CD % x.strftime('%Y%m%d'), 'https://www.nseindia.com/')
+        if not b:
+            continue
+        try:
+            z = zipfile.ZipFile(io.BytesIO(b))
+            R = csv.DictReader(io.StringIO(z.open(z.namelist()[0]).read().decode('utf-8-sig', 'replace')))
+            pairs = {}
+            for r in R:
+                if r.get('FinInstrmTp') == 'CDF' and r.get('TckrSymb') in CD_PAIRS:
+                    pairs.setdefault(r['TckrSymb'], []).append({'exp': int(r['XpryDt'].replace('-', '')), 'settle': f(r['SttlmPric']),
+                        'close': f(r['ClsPric']), 'vol': int(f(r['TtlTradgVol']) or 0), 'oi': int(f(r['OpnIntrst']) or 0)})
+            if pairs:
+                return {'date': x.strftime('%Y%m%d'), 'pairs': pairs}
+        except Exception as e:
+            print('currency file', x, e)
+    return None
+
+
 def main():
     try:
         old = json.loads(urllib.request.urlopen(urllib.request.Request(OLD, headers={'User-Agent': UA}), timeout=30).read())
@@ -153,6 +181,14 @@ def main():
         out['idx'][sym] = c
         hh = c['hist'][-1]
         print(sym, day, 'expiry', c['exp'], len(c['rows']), 'strikes, PCR', hh[5], 'max pain', hh[6], 'underlying', c['und'], 'history days', len(c['hist']))
+    try:
+        cd = cd_latest()
+    except Exception as e:
+        cd = None
+        print('currency part failed:', e)
+    if cd or old.get('cd'):
+        out['cd'] = cd or old['cd']                   # file not out: keep the last one
+        print('currency close', out['cd']['date'], {k: len(v) for k, v in out['cd']['pairs'].items()})
     os.makedirs('out', exist_ok=True)
     json.dump(out, open('out/oc.json', 'w'), separators=(',', ':'))
     print('sources', out['src'], 'size', os.path.getsize('out/oc.json'))
