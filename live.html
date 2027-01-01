@@ -2770,8 +2770,8 @@ async function dkLive() {                   /* every 5 min: new prices into the 
 }
 function dkStat() {
   const L = DK.L; if (!L) return 'loading…';
-  if (DK.cached) return `<i style="background:#f59e0b"></i>Saved copy · prices ${L.meta && L.meta.quotesAt ? fmtDT(L.meta.quotesAt) : '—'} · getting fresh data…`;
-  return `<i style="${L.live ? '' : 'background:var(--dmu)'}"></i>${L.live ? 'Live' : 'Market closed'} · same data as Market Live · prices ${L.meta && L.meta.quotesAt ? fmtDT(L.meta.quotesAt) : '—'} · page refreshes prices every 5 min`;
+  if (DK.cached) return `<i style="background:#f59e0b"></i>Saved copy · prices ${L.meta && (L.meta.quotesAt || L.meta.lastTick) ? fmtDT(L.meta.quotesAt || L.meta.lastTick) : '—'} · getting fresh data…`;
+  return `<i style="${L.live ? '' : 'background:var(--dmu)'}"></i>${L.live ? 'Live' : 'Market closed'} · same data as Market Live · prices ${L.meta && (L.meta.quotesAt || L.meta.lastTick) ? fmtDT(L.meta.quotesAt || L.meta.lastTick) : '—'} · page refreshes prices every 5 min`;
 }
 function dkRender() {
   const el = $('deskView'); if (!el) return;
