@@ -2666,12 +2666,12 @@ async function deskOpen() {
   /* 4-Dec-2026 (main page): commodity from the address; one outside the user's plan shows the lock card (no data asked for) */
   const w = DK_WANT; DK_WANT = null;
   if (w === 'NEWS') DK.tab = 'nw';
-  else if (w && locked(w)) { DK.lockK = w; DK.grp = dkGrpOf(w); if (!DK.ck || locked(DK.ck)) DK.ck = firstOpen(); if (!DK.timer) DK.timer = setInterval(() => { if (view === 'desk') dkLive(); }, 30000); dkRender(); return; }
+  else if (w && locked(w)) { DK.lockK = w; DK.grp = dkGrpOf(w); if (!DK.ck || locked(DK.ck)) DK.ck = firstOpen(); if (!DK.timer) DK.timer = setInterval(() => { if (view === 'desk') dkLive(); }, DK_REFRESH); dkRender(); return; }
   else if (w) { DK.ck = w; DK.lockK = null; }
   if (!DK.ck || !S[DK.ck] || locked(DK.ck)) DK.ck = S[ck] && CFG[ck] && !locked(ck) ? ck : firstOpen();
   DK.lockK = null;
   DK.grp = dkGrpOf(DK.ck);
-  if (!DK.timer) DK.timer = setInterval(() => { if (view === 'desk') dkLive(); }, 30000);
+  if (!DK.timer) DK.timer = setInterval(() => { if (view === 'desk') dkLive(); }, DK_REFRESH);
   dkLoad(DK.ck);
 }
 async function dkLoad(k) {
@@ -2756,7 +2756,9 @@ function dkPart(my) {
     if (a && b.contains(a) && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return;
     const y = window.scrollY; dkRender(); window.scrollTo(0, y); }, 1500);
 }
-async function dkLive() {                   /* every 30 s: new prices into the hero + tiles only (charts are not rebuilt) */
+/* 1-Jan-2027 (user): prices refresh every 5 minutes (was 30 s) - Google's daily limit of outside calls ran out on 30-31 Dec */
+const DK_REFRESH = 300000;
+async function dkLive() {                   /* every 5 min: new prices into the hero + tiles only (charts are not rebuilt) */
   if (DK.lockK) return;                            /* lock card open */
   const k = DK.ck; let L; try { L = await api(`/api/live?c=${k}`); } catch (e) { return; }
   if (k !== DK.ck || view !== 'desk') return; DK.L = L; DK.at = Date.now();
@@ -2769,7 +2771,7 @@ async function dkLive() {                   /* every 30 s: new prices into the h
 function dkStat() {
   const L = DK.L; if (!L) return 'loading…';
   if (DK.cached) return `<i style="background:#f59e0b"></i>Saved copy · prices ${L.meta && L.meta.quotesAt ? fmtDT(L.meta.quotesAt) : '—'} · getting fresh data…`;
-  return `<i style="${L.live ? '' : 'background:var(--dmu)'}"></i>${L.live ? 'Live' : 'Market closed'} · same data as Market Live · prices ${L.meta && L.meta.quotesAt ? fmtDT(L.meta.quotesAt) : '—'} · page refreshes prices every 30 s`;
+  return `<i style="${L.live ? '' : 'background:var(--dmu)'}"></i>${L.live ? 'Live' : 'Market closed'} · same data as Market Live · prices ${L.meta && L.meta.quotesAt ? fmtDT(L.meta.quotesAt) : '—'} · page refreshes prices every 5 min`;
 }
 function dkRender() {
   const el = $('deskView'); if (!el) return;
